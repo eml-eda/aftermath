@@ -8,8 +8,10 @@ and a Qwen3-8B compression example.
 | [Reproduction commands](REPRODUCE.md) | Short benchmarks, LongBench, RULER, quantization, eviction, local preservation, and decode timing |
 | [Protocols](PROTOCOLS.md) | Data splits, training budgets, cache accounting, and comparison boundaries |
 | [Verification](VERIFICATION.md) | Executed checks, environment, and limits of CPU validation |
-| [Contributing](../CONTRIBUTING.md) | Development setup and test conventions |
-| [Third-party notices](../THIRD_PARTY_NOTICES.md) | Baseline attribution and upstream licenses |
+| [Contributing](../.github/CONTRIBUTING.md) | Development setup and test conventions |
+| [Third-party notices](THIRD_PARTY_NOTICES.md) | Baseline attribution and upstream licenses |
+| [RULER notice](RULER_NOTICE.md) | Upstream benchmark notice |
+| [BibTeX citation](CITATION.bib) | Current paper citation |
 | [Optional vLLM runtime](../inference/vllm_palu/README.md) | Separate inference environment and benchmark commands |
 
 Maintainer references: [source migration](MIGRATION.md),

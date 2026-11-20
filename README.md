@@ -8,7 +8,7 @@ method previously called **PALU++ / BeyondAttention**, with matched-budget
 baselines included. The package is `aftermath_kv`, installed as `aftermath-kv`.
 Released under the [MIT license](LICENSE). The current citation is the original
 StiefAttention preprint; an AfterMath-specific citation will follow. Checkpoint
-downloads are not currently hosted; see [CITATION.bib](CITATION.bib) and the
+downloads are not currently hosted; see [CITATION.bib](docs/CITATION.bib) and the
 [release checklist](docs/RELEASE.md).
 
 The core idea is to initialize grouped low-rank K/V factors with PALU, then optimize
@@ -221,9 +221,9 @@ The historical StiefAttention MLP+QR/DirectQR baselines are not renamed to After
 
 The original project code is available under [MIT](LICENSE). Third-party methods
 and code retain their own licenses and are attributed in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md).
 
-For now, cite the original StiefAttention preprint using [CITATION.bib](CITATION.bib)
+For now, cite the original StiefAttention preprint using [CITATION.bib](docs/CITATION.bib)
 or [CITATION.cff](CITATION.cff). This citation predates the AfterMath formulation
 and will be updated by the maintainers.
 

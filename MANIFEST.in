@@ -1,6 +1,6 @@
-include LICENSE THIRD_PARTY_NOTICES.md CITATION.bib CITATION.cff
-include CONTRIBUTING.md RULER_NOTICE.md uv.lock
-recursive-include docs *.md *.json
+include LICENSE CITATION.cff uv.lock
+include .github/CONTRIBUTING.md
+recursive-include docs *.md *.json *.bib
 recursive-include scripts *.sh *.py
 recursive-include configs *.toml
 recursive-include src/aftermath_kv/resources *.json
