@@ -1,0 +1,38 @@
+[experiment]
+name = "qwen3-14b-recalkv-budget"
+seed = 2
+output_root = "artifacts"
+
+[model]
+id = "Qwen/Qwen3-14B"
+revision = "40c069824f4251a91eefaf281ebe4c544efd3e18"
+family = "qwen3"
+cache_dir = "~/.cache/huggingface/hub"
+offline = false
+dtype = "float16"
+
+[calibration]
+dataset = "wikitext2"
+num_samples = 256
+sequence_length = 1024
+
+[update]
+dataset = "wikitext2"
+num_samples = 256
+sequence_length = 2048
+seed_offset = 10000
+
+[runtime]
+device = "0"
+multi_gpu = false
+devices = []
+
+[pipeline]
+methods = ["baseline"]
+stages = ["fit", "select", "build", "evaluate"]
+
+[evaluation]
+tasks = ["hellaswag", "mmlu", "wikitext2", "c4"]
+batch_size = 1
+num_fewshot = 0
+max_length = 2048

@@ -1,0 +1,34 @@
+# Initial milestone. Export both bundles and pass the matching validation gates.
+[benchmark]
+output = "artifacts/inference/qwen3-8b-ratio-0.7"
+prompt_lengths = [1024, 4096, 16384, 32768]
+concurrencies = [1, 4, 16, 32]
+output_tokens = 256
+requests = 30
+rounds = 3
+warmup_rounds = 2
+dtype = "float16"
+backend = "sdpa"
+numerics = "hf"
+graphs = false
+seed = 1373
+gpu_memory_utilization = 0.85
+max_num_batched_tokens = 2048
+
+[[models]]
+label = "Baseline"
+method = "baseline"
+model = "Qwen/Qwen3-8B"
+revision = "b968826d9c46dd6066d109eabc6255188de91218"
+
+[[models]]
+label = "PALU"
+method = "palu"
+model = "artifacts/inference/bundles/qwen3-8b-palu-0.7"
+validation = "artifacts/inference/validation/qwen3-8b-palu-0.7/validation.json"
+
+[[models]]
+label = "AfterMath"
+method = "palu_plus_plus"
+model = "artifacts/inference/bundles/qwen3-8b-palu-plus-plus-0.7"
+validation = "artifacts/inference/validation/qwen3-8b-palu-plus-plus-0.7/validation.json"

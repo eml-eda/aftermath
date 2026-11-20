@@ -1,0 +1,49 @@
+[campaign]
+name = "phi4-14b-diagnostic-v1"
+output_root = "artifacts"
+wall_clock_hours = 500
+finalization_reserve_hours = 2
+device = "0"
+failure_policy = "hybrid"
+retention = "results_only"
+require_clean_git = false
+min_free_gib = 60
+
+[models.phi4_14b]
+config = "../phi4-14b-recalkv-budget.toml"
+role = "primary"
+
+[models.phi4_14b_secondary]
+config = "../phi4-14b-recalkv-budget.toml"
+role = "secondary"
+
+[screening]
+layers = [0, 20, 39]
+ranks = [1020]
+representative_layer = 20
+representative_rank = 1020
+seeds = [1, 2, 3]
+calibration_samples = 64
+sequence_length = 1024
+max_steps = 64
+parameterizations = ["mlp_qr", "direct_qr"]
+initializations = ["random_orthogonal", "activation_svd"]
+
+[optimization]
+learning_rates = [0.00001, 0.00003, 0.0001, 0.0003]
+losses = ["layer_normalized"]
+short_steps = 64
+long_steps = 64
+
+[validation]
+candidate_ranks = [1280, 1150, 1020, 900, 770, 640]
+target_ratios = [1.0, 0.9, 0.7]
+final_seeds = [1, 2, 3]
+quantization_bits = [16]
+
+[refinement]
+steps = 64
+learning_rate = 0.00001
+batch_size = 4
+weight_decay = 0.0
+gradient_clip = 1.0

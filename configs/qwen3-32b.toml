@@ -1,0 +1,59 @@
+[experiment]
+name = "qwen3-32b"
+seed = 2
+output_root = "artifacts"
+
+[model]
+id = "Qwen/Qwen3-32B"
+revision = "9216db5781bf21249d130ec9da846c4624c16137"
+family = "qwen3"
+cache_dir = "~/.cache/huggingface/hub"
+offline = false
+dtype = "float16"
+
+[calibration]
+dataset = "wikitext2"
+num_samples = 512
+sequence_length = 2048
+
+[runtime]
+device = "0"
+multi_gpu = false
+devices = []
+
+[pipeline]
+methods = ["baseline", "eigen", "palu", "stief"]
+stages = ["fit", "select", "build", "evaluate", "plot"]
+
+[evaluation]
+tasks = ["hellaswag", "piqa", "mmlu", "wikitext2", "c4"]
+batch_size = 1
+num_fewshot = 0
+max_length = 2048
+
+[method.eigen]
+selection = "budget"
+error_budgets = [0.015, 0.030, 0.045, 0.060, 0.090]
+
+[method.palu]
+search = "fisher_uniform"
+decomposition = "whiten"
+head_group_size = 4
+rank_block_size = 32
+target_kv_ratios = [0.50, 0.60, 0.70, 0.80, 0.90]
+
+[method.stief]
+selection = "progressive_target"
+rank_k = [920, 816, 712, 608, 512]
+rank_v = [920, 816, 712, 608, 512]
+target_kv_ratios = [0.50, 0.60, 0.70, 0.80, 0.90]
+batch_size_k = 1
+batch_size_v = 8
+selection_batch_size = 8
+epochs = 50
+learning_rate_k = 0.005
+learning_rate_v = 0.005
+patience_k = 5
+patience_v = 10
+start_layer = 0
+end_layer = 64

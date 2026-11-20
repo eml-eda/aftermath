@@ -1,0 +1,23 @@
+[study]
+name = "qwen3-8b-cache-composition-v1"
+output_root = "artifacts/campaigns"
+model = "Qwen/Qwen3-8B"
+revision = "b968826d9c46dd6066d109eabc6255188de91218"
+cache_dir = "~/.cache/huggingface/hub"
+dtype = "float16"
+seed = 1
+ratios = [0.5, 0.6, 0.7]
+bits = [16, 4, 3]
+budgets = [0.25, 0.5]
+calibration_samples = 256
+calibration_length = 1024
+update_samples = 256
+update_length = 2048
+refinement_steps = 50
+refinement_learning_rate = 0.0003
+max_length = 16384
+window = 32
+kernel = 5
+tasks = ["longbench_qasper", "longbench_hotpotqa", "longbench_2wikimqa", "longbench_multi_news", "longbench_passage_retrieval_en"]
+recalkv_commit = "ea548d5c6c648316f009770a2e54b80fa16c6b06"
+snapkv_commit = "e216ddc84c5bd210378cbdbbba12ba02102aa640"

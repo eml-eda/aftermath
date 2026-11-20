@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "method_name": "AfterMath",
+  "legacy_method_names": ["PALU++", "BeyondAttention"],
+  "publication_metadata": "Current citation: arXiv:2601.21686; AfterMath-specific citation forthcoming",
+  "repository": "https://github.com/eml-eda/aftermath",
+  "results_bundled": false,
+  "ratio_convention": "retained KV-cache activation elements, not percentage removed",
+  "short": {
+    "profiles": ["qwen3_8b", "qwen3_14b", "qwen3_32b", "llama3_8b", "llama2_7b", "phi4_14b"],
+    "config_pattern": "paper/short/{model}.toml",
+    "calibration": "WikiText-2 train, 256 sequences x 1024 tokens",
+    "update": "WikiText-2 train, 256 sequences x 2048 tokens, sampler seed = training seed + 10000",
+    "tasks": ["hellaswag", "mmlu", "piqa", "wikitext2", "c4"],
+    "seed": 1,
+    "evaluation_length": 2048,
+    "eigen_note": "Matched-ratio search and fixed-epsilon curves are different protocols; do not merge them.",
+    "precision_note": "Archive Qwen3-32B BF16 recovery rows separately from FP16; no automatic mixed-precision score substitution."
+  },
+  "longbench": {
+    "tasks": 21,
+    "maximum_input_tokens": 32768,
+    "truncation": "PALU-style middle truncation",
+    "seed": 2,
+    "profiles": "configs/campaigns/longbench_*.toml",
+    "qwen3_8b_update_length": 2048,
+    "qwen3_32b_matched_update_length": 8192,
+    "phi4_14b_update_length": 2048,
+    "phi_runtime": "SDPA with corrected absolute RoPE cache positions"
+  },
+  "ruler": {
+    "protocol": "pilot, not full-size benchmark",
+    "tasks": 13,
+    "samples_per_task_per_length": 10,
+    "lengths": [4096, 8192, 16384, 32768],
+    "data_seed": 42,
+    "calibration_seed": 2,
+    "upstream_commit": "c3f5e3b4f87f97e048793bb510a3a6b19a46bf3a"
+  },
+  "cache_composition": {
+    "config": "campaigns/qwen3_8b_cache_composition.toml",
+    "model": "Qwen/Qwen3-8B",
+    "ratios": [0.5, 0.6, 0.7],
+    "bits": [16, 4, 3],
+    "quantization": "quality simulation plus packed-cache correctness checks; not a throughput claim",
+    "eviction": "layer-shared SnapKV adaptation, not unmodified upstream SnapKV"
+  },
+  "layer_preservation": {
+    "samples": 64,
+    "length": 2048,
+    "dataset_split": "WikiText-2 validation",
+    "seed": 2,
+    "dtype": "float16",
+    "prefix": "native teacher at every layer"
+  },
+  "latency": {
+    "scope": "attention-module decode microbenchmark, not full-model tokens/second",
+    "model": "meta-llama/Llama-2-7b-hf",
+    "head_group_size": 4,
+    "rounds": 3,
+    "warmups": 25,
+    "timed_calls": 100,
+    "prefix_lengths": [4096, 16384, 65536],
+    "length_scope": "operator timing; prefixes beyond Llama2's native 4096-token window are not long-context quality claims",
+    "main_policy": "growing cache"
+  },
+  "decoder_objective_ablation": {
+    "status": "independent experiment; no results assumed by this release",
+    "entrypoint": "aftermath_kv.research.decoder_objective_ablation",
+    "requires": "hash-pinned parent and archived preservation summary supplied by the researcher"
+  }
+}

@@ -1,0 +1,47 @@
+[campaign]
+name = "qwen3-8b-recalkv-only-v1"
+output_root = "artifacts"
+wall_clock_hours = 240
+finalization_reserve_hours = 2
+device = "0"
+failure_policy = "hybrid"
+retention = "results_only"
+require_clean_git = false
+min_free_gib = 100
+
+[models.qwen3_8b]
+config = "../qwen3-8b.toml"
+role = "primary"
+
+[models.qwen3_8b_secondary]
+config = "../qwen3-8b.toml"
+role = "secondary"
+
+[screening]
+layers = [0, 18, 35]
+ranks = [920, 816, 712]
+representative_layer = 18
+representative_rank = 816
+seeds = [2]
+calibration_samples = 128
+sequence_length = 1024
+max_steps = 128
+
+[optimization]
+learning_rates = [0.0001]
+losses = ["layer_normalized"]
+short_steps = 128
+long_steps = 128
+
+[validation]
+candidate_ranks = [1024, 920, 816, 712, 608]
+target_ratios = [0.9, 0.8, 0.7, 0.6]
+final_seeds = [1, 2, 3]
+quantization_bits = [16]
+
+[refinement]
+steps = 50
+learning_rate = 0.0003
+batch_size = 1
+weight_decay = 0.0
+gradient_clip = 1.0

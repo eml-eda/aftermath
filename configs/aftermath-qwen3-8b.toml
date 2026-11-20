@@ -1,0 +1,55 @@
+# AfterMath, the Qwen3-8B paper recipe at retained KV-cache ratio 0.7.
+# Algorithm/settings match paper/short/qwen3_8b.toml; no new tuning is implied.
+[experiment]
+name = "aftermath-qwen3-8b-seed-1"
+seed = 1
+output_root = "artifacts"
+
+[model]
+id = "Qwen/Qwen3-8B"
+revision = "b968826d9c46dd6066d109eabc6255188de91218"
+family = "qwen3"
+cache_dir = "~/.cache/huggingface/hub"
+offline = false
+dtype = "float16"
+
+[calibration]
+dataset = "wikitext2"
+num_samples = 256
+sequence_length = 1024
+
+[update]
+dataset = "wikitext2"
+num_samples = 256
+sequence_length = 2048
+seed_offset = 10000
+
+[runtime]
+device = "0"
+multi_gpu = false
+devices = []
+
+[pipeline]
+# Keep the existing PALU checkpoint format; decoder_finetune enables AfterMath.
+methods = ["palu"]
+stages = ["fit", "select", "build", "evaluate"]
+
+[evaluation]
+tasks = ["hellaswag", "mmlu", "piqa", "wikitext2", "c4"]
+batch_size = 1
+num_fewshot = 0
+max_length = 2048
+
+[method.palu]
+search = "fisher_uniform"
+head_group_size = 4
+rank_block_size = 8
+target_kv_ratios = [0.7]
+decoder_finetune = true
+finetune_steps = 50
+finetune_learning_rate = 0.0003
+finetune_batch_size = 1
+finetune_weight_decay = 0.0
+finetune_loss = "layer_normalized"
+finetune_output_lr_scale = 1.0
+gradient_clip = 1.0

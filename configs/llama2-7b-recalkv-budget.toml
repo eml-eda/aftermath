@@ -1,0 +1,38 @@
+[experiment]
+name = "llama2-7b-short"
+seed = 1
+output_root = "artifacts"
+
+[model]
+id = "meta-llama/Llama-2-7b-hf"
+revision = "01c7f73d771dfac7d292323805ebc428287df4f9"
+family = "llama"
+cache_dir = "~/.cache/huggingface/hub"
+offline = false
+dtype = "float16"
+
+[calibration]
+dataset = "wikitext2"
+num_samples = 256
+sequence_length = 1024
+
+[update]
+dataset = "wikitext2"
+num_samples = 256
+sequence_length = 2048
+seed_offset = 10000
+
+[runtime]
+device = "0"
+multi_gpu = false
+devices = []
+
+[pipeline]
+methods = ["baseline"]
+stages = ["fit", "select", "build", "evaluate"]
+
+[evaluation]
+tasks = ["hellaswag", "mmlu", "piqa", "wikitext2", "c4"]
+batch_size = 1
+num_fewshot = 0
+max_length = 2048

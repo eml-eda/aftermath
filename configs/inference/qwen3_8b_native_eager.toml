@@ -1,0 +1,22 @@
+# Match compressed timing workloads, dtype, cache budget and eager execution.
+[benchmark]
+output = "artifacts/inference/qwen3-8b-native-eager-e2e-v1"
+prompt_lengths = [1024, 4096]
+concurrencies = [1, 4]
+output_tokens = 128
+requests = 8
+rounds = 3
+warmup_rounds = 2
+max_warmup_rounds = 10
+dtype = "float16"
+graphs = false
+seed = 1373
+kv_cache_memory_bytes = 4294967296
+max_num_batched_tokens = 2048
+attention_backend = "TRITON_ATTN"
+
+[[models]]
+label = "Uncompressed Qwen3-8B native vLLM (eager)"
+method = "baseline"
+model = "Qwen/Qwen3-8B"
+revision = "b968826d9c46dd6066d109eabc6255188de91218"

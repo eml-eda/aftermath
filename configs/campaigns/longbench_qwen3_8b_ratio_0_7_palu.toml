@@ -1,0 +1,53 @@
+[campaign]
+name = "longbench-qwen3-8b-ratio-0.7-v2"
+output_root = "artifacts"
+wall_clock_hours = 1000
+finalization_reserve_hours = 2
+device = "0"
+failure_policy = "hybrid"
+retention = "results_only"
+require_clean_git = false
+min_free_gib = 40
+
+[models.qwen3_8b]
+config = "../qwen3-8b-recalkv-budget.toml"
+role = "primary"
+
+[models.qwen3_8b_secondary]
+config = "../qwen3-8b-recalkv-budget.toml"
+role = "secondary"
+
+[screening]
+layers = [0, 18, 35]
+ranks = [128, 96]
+representative_layer = 18
+representative_rank = 96
+seeds = [2]
+calibration_samples = 64
+sequence_length = 1024
+max_steps = 64
+parameterizations = ["mlp_qr"]
+initializations = ["random_orthogonal"]
+
+[optimization]
+learning_rates = [0.0003]
+losses = ["layer_normalized"]
+short_steps = 50
+long_steps = 256
+
+[validation]
+candidate_ranks = [128, 120, 112, 104, 96, 88, 80, 72, 64]
+target_ratios = [0.7]
+final_seeds = [2]
+quantization_bits = [16]
+
+[refinement]
+steps = 50
+learning_rate = 0.0003
+batch_size = 1
+weight_decay = 0.0
+gradient_clip = 1.0
+
+[longbench]
+calibration_seed = 2
+max_length = 32768

@@ -1,0 +1,1278 @@
+{
+  "research_commit": "7c9b0e42709f68b56653b0a807b0fba4dea7e93e",
+  "note": "Includes audited uncommitted source fixes; originals remain in the research checkout. No result archives are copied.",
+  "mappings": [
+    {
+      "source": "build_compressed_model.py",
+      "release": "src/aftermath_kv/commands/build_compressed_model.py"
+    },
+    {
+      "source": "build_eigen_model.py",
+      "release": "src/aftermath_kv/commands/build_eigen_model.py"
+    },
+    {
+      "source": "configs/campaigns/direct_qr_palu_b200.toml",
+      "release": "configs/campaigns/direct_qr_palu_b200.toml"
+    },
+    {
+      "source": "configs/campaigns/llama3_8b_matryoshka_only.toml",
+      "release": "configs/campaigns/llama3_8b_matryoshka_only.toml"
+    },
+    {
+      "source": "configs/campaigns/llama3_8b_recalkv_only.toml",
+      "release": "configs/campaigns/llama3_8b_recalkv_only.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_phi4_14b_ratio_0_6_fixed_rope_gpu0.toml",
+      "release": "configs/campaigns/longbench_phi4_14b_ratio_0_6_fixed_rope_gpu0.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_phi4_14b_ratio_0_6_fixed_rope_gpu1.toml",
+      "release": "configs/campaigns/longbench_phi4_14b_ratio_0_6_fixed_rope_gpu1.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_phi4_14b_ratio_0_7_fixed_rope_gpu0.toml",
+      "release": "configs/campaigns/longbench_phi4_14b_ratio_0_7_fixed_rope_gpu0.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_phi4_14b_ratio_0_7_fixed_rope_gpu1.toml",
+      "release": "configs/campaigns/longbench_phi4_14b_ratio_0_7_fixed_rope_gpu1.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_phi4_14b_ratio_0_7_postfix_gpu1.toml",
+      "release": "configs/campaigns/longbench_phi4_14b_ratio_0_7_postfix_gpu1.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_phi4_14b_ratio_0_8_fixed_rope_gpu0.toml",
+      "release": "configs/campaigns/longbench_phi4_14b_ratio_0_8_fixed_rope_gpu0.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_phi4_14b_ratio_0_8_fixed_rope_gpu1.toml",
+      "release": "configs/campaigns/longbench_phi4_14b_ratio_0_8_fixed_rope_gpu1.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_32b_ratio_0_6_matched_8k.toml",
+      "release": "configs/campaigns/longbench_qwen3_32b_ratio_0_6_matched_8k.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_32b_ratio_0_7.toml",
+      "release": "configs/campaigns/longbench_qwen3_32b_ratio_0_7.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_32b_ratio_0_7_keep_models.toml",
+      "release": "configs/campaigns/longbench_qwen3_32b_ratio_0_7_keep_models.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_32b_ratio_0_7_matched_8k.toml",
+      "release": "configs/campaigns/longbench_qwen3_32b_ratio_0_7_matched_8k.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_32b_ratio_0_7_matryoshka_kv_keep_model.toml",
+      "release": "configs/campaigns/longbench_qwen3_32b_ratio_0_7_matryoshka_kv_keep_model.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_32b_ratio_0_7_palu.toml",
+      "release": "configs/campaigns/longbench_qwen3_32b_ratio_0_7_palu.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_32b_ratio_0_7_recalkv_keep_model.toml",
+      "release": "configs/campaigns/longbench_qwen3_32b_ratio_0_7_recalkv_keep_model.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_32b_ratio_0_8_matched_8k.toml",
+      "release": "configs/campaigns/longbench_qwen3_32b_ratio_0_8_matched_8k.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_8b_palu_plus_plus_4k.toml",
+      "release": "configs/campaigns/longbench_qwen3_8b_palu_plus_plus_4k.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_8b_ratio_0_6_palu_pair_2k.toml",
+      "release": "configs/campaigns/longbench_qwen3_8b_ratio_0_6_palu_pair_2k.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_8b_ratio_0_6_recalkv_2k.toml",
+      "release": "configs/campaigns/longbench_qwen3_8b_ratio_0_6_recalkv_2k.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_8b_ratio_0_7_keep_models.toml",
+      "release": "configs/campaigns/longbench_qwen3_8b_ratio_0_7_keep_models.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_8b_ratio_0_7_matched_256_palu_pair.toml",
+      "release": "configs/campaigns/longbench_qwen3_8b_ratio_0_7_matched_256_palu_pair.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_8b_ratio_0_7_matched_256_recalkv.toml",
+      "release": "configs/campaigns/longbench_qwen3_8b_ratio_0_7_matched_256_recalkv.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_8b_ratio_0_7_matryoshka_kv_keep_model.toml",
+      "release": "configs/campaigns/longbench_qwen3_8b_ratio_0_7_matryoshka_kv_keep_model.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_8b_ratio_0_7_palu.toml",
+      "release": "configs/campaigns/longbench_qwen3_8b_ratio_0_7_palu.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_8b_ratio_0_7_recalkv_keep_model.toml",
+      "release": "configs/campaigns/longbench_qwen3_8b_ratio_0_7_recalkv_keep_model.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_8b_ratio_0_8_palu_pair_2k.toml",
+      "release": "configs/campaigns/longbench_qwen3_8b_ratio_0_8_palu_pair_2k.toml"
+    },
+    {
+      "source": "configs/campaigns/longbench_qwen3_8b_ratio_0_8_recalkv_2k.toml",
+      "release": "configs/campaigns/longbench_qwen3_8b_ratio_0_8_recalkv_2k.toml"
+    },
+    {
+      "source": "configs/campaigns/method_overview_llama3_8b.toml",
+      "release": "configs/campaigns/method_overview_llama3_8b.toml"
+    },
+    {
+      "source": "configs/campaigns/method_overview_qwen3_32b.toml",
+      "release": "configs/campaigns/method_overview_qwen3_32b.toml"
+    },
+    {
+      "source": "configs/campaigns/method_overview_qwen3_8b.toml",
+      "release": "configs/campaigns/method_overview_qwen3_8b.toml"
+    },
+    {
+      "source": "configs/campaigns/palu_refinement_length_qwen3_32b.toml",
+      "release": "configs/campaigns/palu_refinement_length_qwen3_32b.toml"
+    },
+    {
+      "source": "configs/campaigns/palu_refinement_length_qwen3_32b_longer.toml",
+      "release": "configs/campaigns/palu_refinement_length_qwen3_32b_longer.toml"
+    },
+    {
+      "source": "configs/campaigns/palu_refinement_length_qwen3_8b.toml",
+      "release": "configs/campaigns/palu_refinement_length_qwen3_8b.toml"
+    },
+    {
+      "source": "configs/campaigns/palu_stief_hybrid_b200.toml",
+      "release": "configs/campaigns/palu_stief_hybrid_b200.toml"
+    },
+    {
+      "source": "configs/campaigns/phi4_14b_diagnostic.toml",
+      "release": "configs/campaigns/phi4_14b_diagnostic.toml"
+    },
+    {
+      "source": "configs/campaigns/phi4_14b_postfix_short_palu_pair.toml",
+      "release": "configs/campaigns/phi4_14b_postfix_short_palu_pair.toml"
+    },
+    {
+      "source": "configs/campaigns/phi4_14b_postfix_short_recalkv.toml",
+      "release": "configs/campaigns/phi4_14b_postfix_short_recalkv.toml"
+    },
+    {
+      "source": "configs/campaigns/qwen3_32b_matryoshka_only.toml",
+      "release": "configs/campaigns/qwen3_32b_matryoshka_only.toml"
+    },
+    {
+      "source": "configs/campaigns/qwen3_32b_recalkv_only.toml",
+      "release": "configs/campaigns/qwen3_32b_recalkv_only.toml"
+    },
+    {
+      "source": "configs/campaigns/qwen3_8b_cache_composition.toml",
+      "release": "configs/campaigns/qwen3_8b_cache_composition.toml"
+    },
+    {
+      "source": "configs/campaigns/qwen3_8b_matryoshka_only.toml",
+      "release": "configs/campaigns/qwen3_8b_matryoshka_only.toml"
+    },
+    {
+      "source": "configs/campaigns/qwen3_8b_recalkv_only.toml",
+      "release": "configs/campaigns/qwen3_8b_recalkv_only.toml"
+    },
+    {
+      "source": "configs/campaigns/recalkv_budget_llama3_8b_all.toml",
+      "release": "configs/campaigns/recalkv_budget_llama3_8b_all.toml"
+    },
+    {
+      "source": "configs/campaigns/recalkv_budget_qwen3_14b_palu_pair.toml",
+      "release": "configs/campaigns/recalkv_budget_qwen3_14b_palu_pair.toml"
+    },
+    {
+      "source": "configs/campaigns/recalkv_budget_qwen3_14b_sota_pair.toml",
+      "release": "configs/campaigns/recalkv_budget_qwen3_14b_sota_pair.toml"
+    },
+    {
+      "source": "configs/campaigns/recalkv_budget_qwen3_32b_palu_pair.toml",
+      "release": "configs/campaigns/recalkv_budget_qwen3_32b_palu_pair.toml"
+    },
+    {
+      "source": "configs/campaigns/recalkv_budget_qwen3_32b_sota_pair.toml",
+      "release": "configs/campaigns/recalkv_budget_qwen3_32b_sota_pair.toml"
+    },
+    {
+      "source": "configs/campaigns/recalkv_budget_qwen3_8b_baseline_palu.toml",
+      "release": "configs/campaigns/recalkv_budget_qwen3_8b_baseline_palu.toml"
+    },
+    {
+      "source": "configs/campaigns/recalkv_budget_qwen3_8b_matryoshka_kv.toml",
+      "release": "configs/campaigns/recalkv_budget_qwen3_8b_matryoshka_kv.toml"
+    },
+    {
+      "source": "configs/campaigns/recalkv_budget_qwen3_8b_palu_plus_plus.toml",
+      "release": "configs/campaigns/recalkv_budget_qwen3_8b_palu_plus_plus.toml"
+    },
+    {
+      "source": "configs/campaigns/recalkv_budget_qwen3_8b_recalkv.toml",
+      "release": "configs/campaigns/recalkv_budget_qwen3_8b_recalkv.toml"
+    },
+    {
+      "source": "configs/campaigns/ruler_qwen3_32b_pilot.toml",
+      "release": "configs/campaigns/ruler_qwen3_32b_pilot.toml"
+    },
+    {
+      "source": "configs/campaigns/ruler_qwen3_8b.toml",
+      "release": "configs/campaigns/ruler_qwen3_8b.toml"
+    },
+    {
+      "source": "configs/campaigns/ruler_qwen3_8b_pilot.toml",
+      "release": "configs/campaigns/ruler_qwen3_8b_pilot.toml"
+    },
+    {
+      "source": "configs/campaigns/ruler_qwen3_8b_refinement_4k_pilot.toml",
+      "release": "configs/campaigns/ruler_qwen3_8b_refinement_4k_pilot.toml"
+    },
+    {
+      "source": "configs/campaigns/sota_llama3_8b.toml",
+      "release": "configs/campaigns/sota_llama3_8b.toml"
+    },
+    {
+      "source": "configs/campaigns/sota_qwen3_32b.toml",
+      "release": "configs/campaigns/sota_qwen3_32b.toml"
+    },
+    {
+      "source": "configs/campaigns/sota_qwen3_8b.toml",
+      "release": "configs/campaigns/sota_qwen3_8b.toml"
+    },
+    {
+      "source": "configs/campaigns/stief_simplification_b200.toml",
+      "release": "configs/campaigns/stief_simplification_b200.toml"
+    },
+    {
+      "source": "configs/inference/palu_vllm_experimental_decode.toml",
+      "release": "configs/inference/palu_vllm_experimental_decode.toml"
+    },
+    {
+      "source": "configs/inference/palu_vllm_fused_dispatch_pilot.toml",
+      "release": "configs/inference/palu_vllm_fused_dispatch_pilot.toml"
+    },
+    {
+      "source": "configs/inference/palu_vllm_hf_eager_match.toml",
+      "release": "configs/inference/palu_vllm_hf_eager_match.toml"
+    },
+    {
+      "source": "configs/inference/palu_vllm_hf_match.toml",
+      "release": "configs/inference/palu_vllm_hf_match.toml"
+    },
+    {
+      "source": "configs/inference/palu_vllm_paper_setup.toml",
+      "release": "configs/inference/palu_vllm_paper_setup.toml"
+    },
+    {
+      "source": "configs/inference/palu_vllm_qwen3_8b.toml",
+      "release": "configs/inference/palu_vllm_qwen3_8b.toml"
+    },
+    {
+      "source": "configs/inference/palu_vllm_score_decode_pilot.toml",
+      "release": "configs/inference/palu_vllm_score_decode_pilot.toml"
+    },
+    {
+      "source": "configs/inference/qwen3_8b_native_eager.toml",
+      "release": "configs/inference/qwen3_8b_native_eager.toml"
+    },
+    {
+      "source": "configs/llama2-7b-recalkv-budget.toml",
+      "release": "configs/llama2-7b-recalkv-budget.toml"
+    },
+    {
+      "source": "decompose/__init__.py",
+      "release": "src/aftermath_kv/decomposition/__init__.py"
+    },
+    {
+      "source": "decompose/allocation.py",
+      "release": "src/aftermath_kv/decomposition/allocation.py"
+    },
+    {
+      "source": "decompose/datasets.py",
+      "release": "src/aftermath_kv/data/projections.py"
+    },
+    {
+      "source": "decompose/eigen_attn.py",
+      "release": "src/aftermath_kv/decomposition/eigen_attn.py"
+    },
+    {
+      "source": "decompose/factors.py",
+      "release": "src/aftermath_kv/decomposition/factors.py"
+    },
+    {
+      "source": "decompose/grid_search.py",
+      "release": "src/aftermath_kv/decomposition/grid_search.py"
+    },
+    {
+      "source": "decompose/hooks.py",
+      "release": "src/aftermath_kv/decomposition/hooks.py"
+    },
+    {
+      "source": "decompose/nets.py",
+      "release": "src/aftermath_kv/decomposition/nets.py"
+    },
+    {
+      "source": "decompose/stief.py",
+      "release": "src/aftermath_kv/decomposition/stief.py"
+    },
+    {
+      "source": "decompose/svd.py",
+      "release": "src/aftermath_kv/decomposition/svd.py"
+    },
+    {
+      "source": "decompose/training.py",
+      "release": "src/aftermath_kv/training/stief.py"
+    },
+    {
+      "source": "decompose/training_utils.py",
+      "release": "src/aftermath_kv/training/losses.py"
+    },
+    {
+      "source": "eigen_budget.py",
+      "release": "src/aftermath_kv/commands/eigen_budget.py"
+    },
+    {
+      "source": "eval/__init__.py",
+      "release": "src/aftermath_kv/evaluation/__init__.py"
+    },
+    {
+      "source": "eval/datautils.py",
+      "release": "src/aftermath_kv/data/evaluation.py"
+    },
+    {
+      "source": "eval/evaluate.py",
+      "release": "src/aftermath_kv/evaluation/evaluate.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/attention_oracle.py",
+      "release": "inference/vllm_palu/src/palu_vllm/attention_oracle.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/backend.py",
+      "release": "inference/vllm_palu/src/palu_vllm/backend.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/benchmark.py",
+      "release": "inference/vllm_palu/src/palu_vllm/benchmark.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/cli.py",
+      "release": "inference/vllm_palu/src/palu_vllm/cli.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/decode_intermediates.py",
+      "release": "inference/vllm_palu/src/palu_vllm/decode_intermediates.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/decode_probe.py",
+      "release": "inference/vllm_palu/src/palu_vllm/decode_probe.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/doctor.py",
+      "release": "inference/vllm_palu/src/palu_vllm/doctor.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/kernel_benchmark.py",
+      "release": "inference/vllm_palu/src/palu_vllm/kernel_benchmark.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/kernels.py",
+      "release": "inference/vllm_palu/src/palu_vllm/kernels.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/microbenchmark.py",
+      "release": "inference/vllm_palu/src/palu_vllm/microbenchmark.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/mma.py",
+      "release": "inference/vllm_palu/src/palu_vllm/mma.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/mma_probe.py",
+      "release": "inference/vllm_palu/src/palu_vllm/mma_probe.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/model.py",
+      "release": "inference/vllm_palu/src/palu_vllm/model.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/numerics.py",
+      "release": "inference/vllm_palu/src/palu_vllm/numerics.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/prepare.py",
+      "release": "inference/vllm_palu/src/palu_vllm/prepare.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/quality.py",
+      "release": "inference/vllm_palu/src/palu_vllm/quality.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/reasoning.py",
+      "release": "inference/vllm_palu/src/palu_vllm/reasoning.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/reconstruction_dispatch.py",
+      "release": "inference/vllm_palu/src/palu_vllm/reconstruction_dispatch.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/reconstruction_kernels.py",
+      "release": "inference/vllm_palu/src/palu_vllm/reconstruction_kernels.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/reconstruction_probe.py",
+      "release": "inference/vllm_palu/src/palu_vllm/reconstruction_probe.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/score_decode.py",
+      "release": "inference/vllm_palu/src/palu_vllm/score_decode.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/sequential_trace.py",
+      "release": "inference/vllm_palu/src/palu_vllm/sequential_trace.py"
+    },
+    {
+      "source": "inference/vllm_palu/src/palu_vllm/validation.py",
+      "release": "inference/vllm_palu/src/palu_vllm/validation.py"
+    },
+    {
+      "source": "main_training.py",
+      "release": "src/aftermath_kv/commands/main_training.py"
+    },
+    {
+      "source": "matryoshka_native.py",
+      "release": "src/aftermath_kv/commands/matryoshka_native.py"
+    },
+    {
+      "source": "models/LMClass.py",
+      "release": "src/aftermath_kv/models/LMClass.py"
+    },
+    {
+      "source": "models/__init__.py",
+      "release": "src/aftermath_kv/models/__init__.py"
+    },
+    {
+      "source": "models/decompose_modules.py",
+      "release": "src/aftermath_kv/models/decompose_modules.py"
+    },
+    {
+      "source": "models/modeling_llama_low_rank.py",
+      "release": "src/aftermath_kv/models/modeling_llama_low_rank.py"
+    },
+    {
+      "source": "models/modeling_llama_palu.py",
+      "release": "src/aftermath_kv/models/modeling_llama_palu.py"
+    },
+    {
+      "source": "models/modeling_phi3_compressed.py",
+      "release": "src/aftermath_kv/models/modeling_phi3_compressed.py"
+    },
+    {
+      "source": "models/modeling_qwen3_low_rank.py",
+      "release": "src/aftermath_kv/models/modeling_qwen3_low_rank.py"
+    },
+    {
+      "source": "models/modeling_qwen3_palu.py",
+      "release": "src/aftermath_kv/models/modeling_qwen3_palu.py"
+    },
+    {
+      "source": "models/models_utils.py",
+      "release": "src/aftermath_kv/models/models_utils.py"
+    },
+    {
+      "source": "palu_pipeline.py",
+      "release": "src/aftermath_kv/commands/palu_pipeline.py"
+    },
+    {
+      "source": "plots/__init__.py",
+      "release": "src/aftermath_kv/reporting/__init__.py"
+    },
+    {
+      "source": "plots/datautils.py",
+      "release": "src/aftermath_kv/data/calibration.py"
+    },
+    {
+      "source": "plots/extract_latex_table.py",
+      "release": "src/aftermath_kv/reporting/extract_latex_table.py"
+    },
+    {
+      "source": "plots/extract_palu_bases.py",
+      "release": "src/aftermath_kv/reporting/extract_palu_bases.py"
+    },
+    {
+      "source": "plots/extract_svd_bases.py",
+      "release": "src/aftermath_kv/reporting/extract_svd_bases.py"
+    },
+    {
+      "source": "plots/plot_cache_composition.py",
+      "release": "src/aftermath_kv/reporting/plot_cache_composition.py"
+    },
+    {
+      "source": "plots/plot_comparison.py",
+      "release": "src/aftermath_kv/reporting/plot_comparison.py"
+    },
+    {
+      "source": "plots/plot_layer_preservation.py",
+      "release": "src/aftermath_kv/reporting/plot_layer_preservation.py"
+    },
+    {
+      "source": "plots/plot_method_overview.py",
+      "release": "src/aftermath_kv/reporting/plot_method_overview.py"
+    },
+    {
+      "source": "plots/plot_palu_llama2_latency.py",
+      "release": "src/aftermath_kv/reporting/plot_palu_llama2_latency.py"
+    },
+    {
+      "source": "plots/plot_policy_comparison.py",
+      "release": "src/aftermath_kv/reporting/plot_policy_comparison.py"
+    },
+    {
+      "source": "plots/plot_rank_profile.py",
+      "release": "src/aftermath_kv/reporting/plot_rank_profile.py"
+    },
+    {
+      "source": "plots/plot_results.py",
+      "release": "src/aftermath_kv/reporting/plot_results.py"
+    },
+    {
+      "source": "plots/plot_ruler.py",
+      "release": "src/aftermath_kv/reporting/plot_ruler.py"
+    },
+    {
+      "source": "plots/utils.py",
+      "release": "src/aftermath_kv/reporting/utils.py"
+    },
+    {
+      "source": "quantization/__init__.py",
+      "release": "src/aftermath_kv/cache/__init__.py"
+    },
+    {
+      "source": "quantization/fake_quant_ppl.py",
+      "release": "src/aftermath_kv/cache/fake_quant_ppl.py"
+    },
+    {
+      "source": "quantization/plot_quantization.py",
+      "release": "src/aftermath_kv/cache/plot_quantization.py"
+    },
+    {
+      "source": "recalkv_pipeline.py",
+      "release": "src/aftermath_kv/commands/recalkv_pipeline.py"
+    },
+    {
+      "source": "scripts/benchmark_palu_author_control.py",
+      "release": "src/aftermath_kv/benchmarks/benchmark_palu_author_control.py"
+    },
+    {
+      "source": "scripts/benchmark_palu_llama2_latency.py",
+      "release": "src/aftermath_kv/benchmarks/benchmark_palu_llama2_latency.py"
+    },
+    {
+      "source": "scripts/benchmark_recalkv_paper_protocol.py",
+      "release": "src/aftermath_kv/benchmarks/benchmark_recalkv_paper_protocol.py"
+    },
+    {
+      "source": "scripts/build_palu_paper_checkpoint.py",
+      "release": "src/aftermath_kv/benchmarks/build_palu_paper_checkpoint.py"
+    },
+    {
+      "source": "scripts/prepare_palu_paper_prompts.py",
+      "release": "src/aftermath_kv/benchmarks/prepare_palu_paper_prompts.py"
+    },
+    {
+      "source": "stief_attention/__init__.py",
+      "release": "src/aftermath_kv/__init__.py"
+    },
+    {
+      "source": "stief_attention/artifacts.py",
+      "release": "src/aftermath_kv/artifacts.py"
+    },
+    {
+      "source": "stief_attention/attention.py",
+      "release": "src/aftermath_kv/models/attention.py"
+    },
+    {
+      "source": "stief_attention/attention_layout.py",
+      "release": "src/aftermath_kv/models/attention_layout.py"
+    },
+    {
+      "source": "stief_attention/cache_composition.py",
+      "release": "src/aftermath_kv/cache/eviction.py"
+    },
+    {
+      "source": "stief_attention/cache_quantization.py",
+      "release": "src/aftermath_kv/cache/quantization.py"
+    },
+    {
+      "source": "stief_attention/cache_tail_training.py",
+      "release": "src/aftermath_kv/training/cache_tail.py"
+    },
+    {
+      "source": "stief_attention/campaign/__init__.py",
+      "release": "src/aftermath_kv/campaign/__init__.py"
+    },
+    {
+      "source": "stief_attention/campaign/allocation_experiment.py",
+      "release": "src/aftermath_kv/campaign/allocation_experiment.py"
+    },
+    {
+      "source": "stief_attention/campaign/cache_combined.py",
+      "release": "src/aftermath_kv/campaign/cache_combined.py"
+    },
+    {
+      "source": "stief_attention/campaign/cache_composition.py",
+      "release": "src/aftermath_kv/campaign/cache_composition.py"
+    },
+    {
+      "source": "stief_attention/campaign/config.py",
+      "release": "src/aftermath_kv/campaign/config.py"
+    },
+    {
+      "source": "stief_attention/campaign/decisions.py",
+      "release": "src/aftermath_kv/campaign/decisions.py"
+    },
+    {
+      "source": "stief_attention/campaign/eigen_decoder_output.py",
+      "release": "src/aftermath_kv/campaign/eigen_decoder_output.py"
+    },
+    {
+      "source": "stief_attention/campaign/eigen_epsilon.py",
+      "release": "src/aftermath_kv/campaign/eigen_epsilon.py"
+    },
+    {
+      "source": "stief_attention/campaign/eigen_epsilon_calibrate.py",
+      "release": "src/aftermath_kv/campaign/eigen_epsilon_calibrate.py"
+    },
+    {
+      "source": "stief_attention/campaign/engine.py",
+      "release": "src/aftermath_kv/campaign/engine.py"
+    },
+    {
+      "source": "stief_attention/campaign/focused.py",
+      "release": "src/aftermath_kv/campaign/focused.py"
+    },
+    {
+      "source": "stief_attention/campaign/hybrid.py",
+      "release": "src/aftermath_kv/campaign/hybrid.py"
+    },
+    {
+      "source": "stief_attention/campaign/llama2_short.py",
+      "release": "src/aftermath_kv/campaign/llama2_short.py"
+    },
+    {
+      "source": "stief_attention/campaign/longbench.py",
+      "release": "src/aftermath_kv/campaign/longbench.py"
+    },
+    {
+      "source": "stief_attention/campaign/matched_budget.py",
+      "release": "src/aftermath_kv/campaign/matched_budget.py"
+    },
+    {
+      "source": "stief_attention/campaign/overview.py",
+      "release": "src/aftermath_kv/campaign/overview.py"
+    },
+    {
+      "source": "stief_attention/campaign/phi_allocation.py",
+      "release": "src/aftermath_kv/campaign/phi_allocation.py"
+    },
+    {
+      "source": "stief_attention/campaign/phi_diagnostic.py",
+      "release": "src/aftermath_kv/campaign/phi_diagnostic.py"
+    },
+    {
+      "source": "stief_attention/campaign/phi_grouping.py",
+      "release": "src/aftermath_kv/campaign/phi_grouping.py"
+    },
+    {
+      "source": "stief_attention/campaign/phi_joint_distill.py",
+      "release": "src/aftermath_kv/campaign/phi_joint_distill.py"
+    },
+    {
+      "source": "stief_attention/campaign/refinement_length.py",
+      "release": "src/aftermath_kv/campaign/refinement_length.py"
+    },
+    {
+      "source": "stief_attention/campaign/report.py",
+      "release": "src/aftermath_kv/campaign/report.py"
+    },
+    {
+      "source": "stief_attention/campaign/ruler.py",
+      "release": "src/aftermath_kv/campaign/ruler.py"
+    },
+    {
+      "source": "stief_attention/campaign/sota.py",
+      "release": "src/aftermath_kv/campaign/sota.py"
+    },
+    {
+      "source": "stief_attention/campaign/state.py",
+      "release": "src/aftermath_kv/campaign/state.py"
+    },
+    {
+      "source": "stief_attention/campaign/tasks.py",
+      "release": "src/aftermath_kv/campaign/tasks.py"
+    },
+    {
+      "source": "stief_attention/campaign/weekend_short.py",
+      "release": "src/aftermath_kv/campaign/short_benchmarks.py"
+    },
+    {
+      "source": "stief_attention/campaign_controls.py",
+      "release": "src/aftermath_kv/campaign_controls.py"
+    },
+    {
+      "source": "stief_attention/cli.py",
+      "release": "src/aftermath_kv/cli.py"
+    },
+    {
+      "source": "stief_attention/config.py",
+      "release": "src/aftermath_kv/config.py"
+    },
+    {
+      "source": "stief_attention/decoder_objective_ablation.py",
+      "release": "src/aftermath_kv/research/decoder_objective_ablation.py"
+    },
+    {
+      "source": "stief_attention/eigen_budget.py",
+      "release": "src/aftermath_kv/decomposition/eigen_budget.py"
+    },
+    {
+      "source": "stief_attention/eigen_piqa_precision.py",
+      "release": "src/aftermath_kv/research/eigen_piqa_precision.py"
+    },
+    {
+      "source": "stief_attention/eval_numerics.py",
+      "release": "src/aftermath_kv/evaluation/numerics.py"
+    },
+    {
+      "source": "stief_attention/eval_precision_diagnostic.py",
+      "release": "src/aftermath_kv/research/eval_precision_diagnostic.py"
+    },
+    {
+      "source": "stief_attention/inference_decode_diagnostic.py",
+      "release": "src/aftermath_kv/research/inference_decode_diagnostic.py"
+    },
+    {
+      "source": "stief_attention/inference_layer_diagnostic.py",
+      "release": "src/aftermath_kv/research/inference_layer_diagnostic.py"
+    },
+    {
+      "source": "stief_attention/inference_reference.py",
+      "release": "src/aftermath_kv/runtime/inference_reference.py"
+    },
+    {
+      "source": "stief_attention/layer_preservation.py",
+      "release": "src/aftermath_kv/evaluation/layer_preservation.py"
+    },
+    {
+      "source": "stief_attention/longbench.py",
+      "release": "src/aftermath_kv/evaluation/longbench.py"
+    },
+    {
+      "source": "stief_attention/matryoshka.py",
+      "release": "src/aftermath_kv/decomposition/matryoshka.py"
+    },
+    {
+      "source": "stief_attention/matryoshka_loading.py",
+      "release": "src/aftermath_kv/runtime/matryoshka_loading.py"
+    },
+    {
+      "source": "stief_attention/matryoshka_runtime.py",
+      "release": "src/aftermath_kv/models/matryoshka_runtime.py"
+    },
+    {
+      "source": "stief_attention/memory.py",
+      "release": "src/aftermath_kv/runtime/memory.py"
+    },
+    {
+      "source": "stief_attention/methods/__init__.py",
+      "release": "src/aftermath_kv/methods/__init__.py"
+    },
+    {
+      "source": "stief_attention/methods/baseline.py",
+      "release": "src/aftermath_kv/methods/baseline.py"
+    },
+    {
+      "source": "stief_attention/methods/common.py",
+      "release": "src/aftermath_kv/methods/common.py"
+    },
+    {
+      "source": "stief_attention/methods/eigen.py",
+      "release": "src/aftermath_kv/methods/eigen.py"
+    },
+    {
+      "source": "stief_attention/methods/matryoshka_kv.py",
+      "release": "src/aftermath_kv/methods/matryoshka_kv.py"
+    },
+    {
+      "source": "stief_attention/methods/palu.py",
+      "release": "src/aftermath_kv/methods/palu.py"
+    },
+    {
+      "source": "stief_attention/methods/recalkv.py",
+      "release": "src/aftermath_kv/methods/recalkv.py"
+    },
+    {
+      "source": "stief_attention/methods/stief.py",
+      "release": "src/aftermath_kv/methods/stief.py"
+    },
+    {
+      "source": "stief_attention/modeling.py",
+      "release": "src/aftermath_kv/runtime/loading.py"
+    },
+    {
+      "source": "stief_attention/palu.py",
+      "release": "src/aftermath_kv/decomposition/palu.py"
+    },
+    {
+      "source": "stief_attention/palu_finetune.py",
+      "release": "src/aftermath_kv/training/palu.py"
+    },
+    {
+      "source": "stief_attention/phi_allocation.py",
+      "release": "src/aftermath_kv/research/phi_allocation.py"
+    },
+    {
+      "source": "stief_attention/phi_block_refine.py",
+      "release": "src/aftermath_kv/research/phi_block_refine.py"
+    },
+    {
+      "source": "stief_attention/phi_equivalence.py",
+      "release": "src/aftermath_kv/research/phi_equivalence.py"
+    },
+    {
+      "source": "stief_attention/phi_factor_precision.py",
+      "release": "src/aftermath_kv/research/phi_factor_precision.py"
+    },
+    {
+      "source": "stief_attention/phi_fullrank_precision.py",
+      "release": "src/aftermath_kv/research/phi_fullrank_precision.py"
+    },
+    {
+      "source": "stief_attention/phi_grouping.py",
+      "release": "src/aftermath_kv/research/phi_grouping.py"
+    },
+    {
+      "source": "stief_attention/phi_hparam_screen.py",
+      "release": "src/aftermath_kv/research/phi_hparam_screen.py"
+    },
+    {
+      "source": "stief_attention/phi_joint_distill.py",
+      "release": "src/aftermath_kv/research/phi_joint_distill.py"
+    },
+    {
+      "source": "stief_attention/phi_preservation.py",
+      "release": "src/aftermath_kv/research/phi_preservation.py"
+    },
+    {
+      "source": "stief_attention/phi_rank_audit.py",
+      "release": "src/aftermath_kv/research/phi_rank_audit.py"
+    },
+    {
+      "source": "stief_attention/phi_runtime_isolation.py",
+      "release": "src/aftermath_kv/research/phi_runtime_isolation.py"
+    },
+    {
+      "source": "stief_attention/phi_streaming.py",
+      "release": "src/aftermath_kv/research/phi_streaming.py"
+    },
+    {
+      "source": "stief_attention/phi_testset_audit.py",
+      "release": "src/aftermath_kv/research/phi_testset_audit.py"
+    },
+    {
+      "source": "stief_attention/pipeline.py",
+      "release": "src/aftermath_kv/pipeline.py"
+    },
+    {
+      "source": "stief_attention/recalkv.py",
+      "release": "src/aftermath_kv/decomposition/recalkv.py"
+    },
+    {
+      "source": "stief_attention/registry.py",
+      "release": "src/aftermath_kv/registry.py"
+    },
+    {
+      "source": "stief_attention/ruler.py",
+      "release": "src/aftermath_kv/evaluation/ruler.py"
+    },
+    {
+      "source": "tests/test_allocation.py",
+      "release": "tests/test_allocation.py"
+    },
+    {
+      "source": "tests/test_artifacts.py",
+      "release": "tests/test_artifacts.py"
+    },
+    {
+      "source": "tests/test_attention_sdpa.py",
+      "release": "tests/test_attention_sdpa.py"
+    },
+    {
+      "source": "tests/test_build_compressed_model.py",
+      "release": "tests/test_build_compressed_model.py"
+    },
+    {
+      "source": "tests/test_cache_composition.py",
+      "release": "tests/test_cache_composition.py"
+    },
+    {
+      "source": "tests/test_cache_composition_campaign.py",
+      "release": "tests/test_cache_composition_campaign.py"
+    },
+    {
+      "source": "tests/test_campaign.py",
+      "release": "tests/test_campaign.py"
+    },
+    {
+      "source": "tests/test_campaign_controls.py",
+      "release": "tests/test_campaign_controls.py"
+    },
+    {
+      "source": "tests/test_campaign_retention.py",
+      "release": "tests/test_campaign_retention.py"
+    },
+    {
+      "source": "tests/test_cli.py",
+      "release": "tests/test_cli.py"
+    },
+    {
+      "source": "tests/test_decoder_objective_ablation.py",
+      "release": "tests/test_decoder_objective_ablation.py"
+    },
+    {
+      "source": "tests/test_dependencies.py",
+      "release": "tests/test_dependencies.py"
+    },
+    {
+      "source": "tests/test_eigen_decoder_budget.py",
+      "release": "tests/test_eigen_decoder_budget.py"
+    },
+    {
+      "source": "tests/test_eigen_epsilon.py",
+      "release": "tests/test_eigen_epsilon.py"
+    },
+    {
+      "source": "tests/test_eigen_epsilon_calibrate.py",
+      "release": "tests/test_eigen_epsilon_calibrate.py"
+    },
+    {
+      "source": "tests/test_eval_cpu_offload.py",
+      "release": "tests/test_eval_cpu_offload.py"
+    },
+    {
+      "source": "tests/test_eval_numerics.py",
+      "release": "tests/test_eval_numerics.py"
+    },
+    {
+      "source": "tests/test_eval_precision_diagnostic.py",
+      "release": "tests/test_eval_precision_diagnostic.py"
+    },
+    {
+      "source": "tests/test_evaluation.py",
+      "release": "tests/test_evaluation.py"
+    },
+    {
+      "source": "tests/test_factors.py",
+      "release": "tests/test_factors.py"
+    },
+    {
+      "source": "tests/test_focused_campaign.py",
+      "release": "tests/test_focused_campaign.py"
+    },
+    {
+      "source": "tests/test_hybrid_campaign.py",
+      "release": "tests/test_hybrid_campaign.py"
+    },
+    {
+      "source": "tests/test_inference_decode_diagnostic.py",
+      "release": "tests/test_inference_decode_diagnostic.py"
+    },
+    {
+      "source": "tests/test_inference_layer_diagnostic.py",
+      "release": "tests/test_inference_layer_diagnostic.py"
+    },
+    {
+      "source": "tests/test_layer_preservation.py",
+      "release": "tests/test_layer_preservation.py"
+    },
+    {
+      "source": "tests/test_llama2_short.py",
+      "release": "tests/test_llama2_short.py"
+    },
+    {
+      "source": "tests/test_longbench.py",
+      "release": "tests/test_longbench.py"
+    },
+    {
+      "source": "tests/test_matryoshka.py",
+      "release": "tests/test_matryoshka.py"
+    },
+    {
+      "source": "tests/test_matryoshka_loading.py",
+      "release": "tests/test_matryoshka_loading.py"
+    },
+    {
+      "source": "tests/test_matryoshka_runtime.py",
+      "release": "tests/test_matryoshka_runtime.py"
+    },
+    {
+      "source": "tests/test_matryoshka_training_runtime.py",
+      "release": "tests/test_matryoshka_training_runtime.py"
+    },
+    {
+      "source": "tests/test_modeling.py",
+      "release": "tests/test_modeling.py"
+    },
+    {
+      "source": "tests/test_palu.py",
+      "release": "tests/test_palu.py"
+    },
+    {
+      "source": "tests/test_palu_author_control.py",
+      "release": "tests/test_palu_author_control.py"
+    },
+    {
+      "source": "tests/test_palu_decode_intermediates.py",
+      "release": "tests/test_palu_decode_intermediates.py"
+    },
+    {
+      "source": "tests/test_palu_extraction.py",
+      "release": "tests/test_palu_extraction.py"
+    },
+    {
+      "source": "tests/test_palu_inference.py",
+      "release": "tests/test_palu_inference.py"
+    },
+    {
+      "source": "tests/test_palu_inference_vllm.py",
+      "release": "tests/test_palu_inference_vllm.py"
+    },
+    {
+      "source": "tests/test_palu_llama2_latency.py",
+      "release": "tests/test_palu_llama2_latency.py"
+    },
+    {
+      "source": "tests/test_palu_memory.py",
+      "release": "tests/test_palu_memory.py"
+    },
+    {
+      "source": "tests/test_palu_mma.py",
+      "release": "tests/test_palu_mma.py"
+    },
+    {
+      "source": "tests/test_palu_numerics.py",
+      "release": "tests/test_palu_numerics.py"
+    },
+    {
+      "source": "tests/test_palu_quality.py",
+      "release": "tests/test_palu_quality.py"
+    },
+    {
+      "source": "tests/test_palu_qwen.py",
+      "release": "tests/test_palu_qwen.py"
+    },
+    {
+      "source": "tests/test_palu_reconstruction_dispatch.py",
+      "release": "tests/test_palu_reconstruction_dispatch.py"
+    },
+    {
+      "source": "tests/test_palu_reconstruction_probe.py",
+      "release": "tests/test_palu_reconstruction_probe.py"
+    },
+    {
+      "source": "tests/test_palu_reference_consistency.py",
+      "release": "tests/test_palu_reference_consistency.py"
+    },
+    {
+      "source": "tests/test_palu_score_decode.py",
+      "release": "tests/test_palu_score_decode.py"
+    },
+    {
+      "source": "tests/test_palu_triton_decode.py",
+      "release": "tests/test_palu_triton_decode.py"
+    },
+    {
+      "source": "tests/test_phi3_runtime.py",
+      "release": "tests/test_phi3_runtime.py"
+    },
+    {
+      "source": "tests/test_phi_allocation.py",
+      "release": "tests/test_phi_allocation.py"
+    },
+    {
+      "source": "tests/test_phi_equivalence.py",
+      "release": "tests/test_phi_equivalence.py"
+    },
+    {
+      "source": "tests/test_phi_factor_precision.py",
+      "release": "tests/test_phi_factor_precision.py"
+    },
+    {
+      "source": "tests/test_phi_fullrank_precision.py",
+      "release": "tests/test_phi_fullrank_precision.py"
+    },
+    {
+      "source": "tests/test_phi_grouping.py",
+      "release": "tests/test_phi_grouping.py"
+    },
+    {
+      "source": "tests/test_phi_grouping_campaign.py",
+      "release": "tests/test_phi_grouping_campaign.py"
+    },
+    {
+      "source": "tests/test_phi_hparam_screen.py",
+      "release": "tests/test_phi_hparam_screen.py"
+    },
+    {
+      "source": "tests/test_phi_joint_campaign.py",
+      "release": "tests/test_phi_joint_campaign.py"
+    },
+    {
+      "source": "tests/test_phi_joint_distill.py",
+      "release": "tests/test_phi_joint_distill.py"
+    },
+    {
+      "source": "tests/test_phi_preservation.py",
+      "release": "tests/test_phi_preservation.py"
+    },
+    {
+      "source": "tests/test_phi_rank_audit.py",
+      "release": "tests/test_phi_rank_audit.py"
+    },
+    {
+      "source": "tests/test_phi_runtime_isolation.py",
+      "release": "tests/test_phi_runtime_isolation.py"
+    },
+    {
+      "source": "tests/test_phi_streaming.py",
+      "release": "tests/test_phi_streaming.py"
+    },
+    {
+      "source": "tests/test_phi_testset_audit.py",
+      "release": "tests/test_phi_testset_audit.py"
+    },
+    {
+      "source": "tests/test_qwen3_low_rank_cache.py",
+      "release": "tests/test_qwen3_low_rank_cache.py"
+    },
+    {
+      "source": "tests/test_qwen_eigen.py",
+      "release": "tests/test_qwen_eigen.py"
+    },
+    {
+      "source": "tests/test_recalkv.py",
+      "release": "tests/test_recalkv.py"
+    },
+    {
+      "source": "tests/test_recalkv_paper_protocol.py",
+      "release": "tests/test_recalkv_paper_protocol.py"
+    },
+    {
+      "source": "tests/test_recalkv_runtime.py",
+      "release": "tests/test_recalkv_runtime.py"
+    },
+    {
+      "source": "tests/test_recalkv_update.py",
+      "release": "tests/test_recalkv_update.py"
+    },
+    {
+      "source": "tests/test_registry.py",
+      "release": "tests/test_registry.py"
+    },
+    {
+      "source": "tests/test_ruler.py",
+      "release": "tests/test_ruler.py"
+    },
+    {
+      "source": "tests/test_sota_campaign.py",
+      "release": "tests/test_sota_campaign.py"
+    },
+    {
+      "source": "tests/test_stief_attention.py",
+      "release": "tests/test_stief_attention.py"
+    },
+    {
+      "source": "tests/test_training_diagnostics.py",
+      "release": "tests/test_training_diagnostics.py"
+    },
+    {
+      "source": "tests/test_weekend_short.py",
+      "release": "tests/test_weekend_short.py"
+    },
+    {
+      "source": "utils.py",
+      "release": "src/aftermath_kv/utils.py"
+    }
+  ],
+  "archived_not_shipped": [
+    "configs/campaigns/longbench_phi4_14b_ratio_0_7_gpu0.toml",
+    "configs/campaigns/longbench_phi4_14b_ratio_0_7_gpu1.toml",
+    "configs/campaigns/phi4_14b_baseline_eigen.toml",
+    "configs/campaigns/phi4_14b_fused_palu_pair.toml",
+    "configs/campaigns/phi4_14b_fused_recalkv.toml",
+    "configs/campaigns/phi4_14b_fused_stief_pair.toml",
+    "configs/campaigns/phi4_14b_palu_pair.toml",
+    "configs/campaigns/phi4_14b_sota_pair.toml",
+    "configs/campaigns/phi4_14b_stief_pair.toml",
+    "plots/atlas_combined.py",
+    "plots/atlas_data.py",
+    "plots/atlas_eviction.py",
+    "plots/atlas_quantization.py",
+    "plots/plot_phi_tuning.py",
+    "plots/plot_presentation.py",
+    "plots/plot_results_atlas.py",
+    "stief_attention/campaign/eigen_migrate.py",
+    "stief_attention/campaign/eigen_piqa_bf16.py",
+    "stief_attention/campaign/llama2_recalkv_recovery.py",
+    "stief_attention/campaign/phi_recovery.py",
+    "stief_attention/campaign/phi_short_completion.py",
+    "stief_attention/campaign/phi_tuned_short.py",
+    "stief_attention/campaign/qwen32_bf16_recovery.py",
+    "stief_attention/inference_sequential_trace.py",
+    "stief_attention/paper_snapshot.py",
+    "stief_attention/reasoning_comparison.py",
+    "stief_attention/reasoning_gates.py",
+    "stief_attention/reasoning_hf.py",
+    "stief_attention/reasoning_parallel.py",
+    "stief_attention/reasoning_pilot.py",
+    "stief_attention/reasoning_protocol.py",
+    "stief_attention/reasoning_vllm.py",
+    "tests/test_atlas_combined.py",
+    "tests/test_atlas_eviction.py",
+    "tests/test_atlas_quantization.py",
+    "tests/test_eigen_piqa_bf16.py",
+    "tests/test_inference_sequential_trace.py",
+    "tests/test_palu_benchmark_warmup.py",
+    "tests/test_palu_decode_runner.py",
+    "tests/test_palu_library_control.py",
+    "tests/test_palu_paper_setup.py",
+    "tests/test_palu_validation_gate.py",
+    "tests/test_palu_wrapper_control.py",
+    "tests/test_paper_handoff.py",
+    "tests/test_paper_snapshot.py",
+    "tests/test_paper_style.py",
+    "tests/test_phi_short_completion.py",
+    "tests/test_qwen32_bf16_recovery.py",
+    "tests/test_reasoning_comparison.py",
+    "tests/test_reasoning_gates.py",
+    "tests/test_reasoning_hf.py",
+    "tests/test_reasoning_parallel.py",
+    "tests/test_reasoning_pilot.py",
+    "tests/test_reasoning_protocol.py",
+    "tests/test_results_atlas.py",
+    "tests/test_single_method_campaigns.py",
+    "tests/test_vllm_reasoning_guard.py",
+    "tests/test_weekend_recovery.py"
+  ]
+}

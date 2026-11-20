@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: "If you use AfterMath, please cite the paper below. This is the current maintainer-supplied citation; an AfterMath-specific citation will follow."
+title: "AfterMath: Decoder-Output-Aware KV-Cache Compression"
+type: software
+version: 0.2.0
+license: MIT
+authors:
+  - family-names: Benfenati
+    given-names: Luca
+  - family-names: Risso
+    given-names: Matteo
+  - family-names: Vannozzi
+    given-names: Andrea
+  - family-names: Yüzügüler
+    given-names: Ahmet Caner
+  - family-names: Cavigelli
+    given-names: Lukas
+  - family-names: Macii
+    given-names: Enrico
+  - family-names: Pagliari
+    given-names: Daniele Jahier
+  - family-names: Burrello
+    given-names: Alessio
+preferred-citation:
+  type: preprint
+  title: "Don't be so Stief! Learning KV Cache low-rank approximation over the Stiefel manifold"
+  authors:
+    - family-names: Benfenati
+      given-names: Luca
+    - family-names: Risso
+      given-names: Matteo
+    - family-names: Vannozzi
+      given-names: Andrea
+    - family-names: Yüzügüler
+      given-names: Ahmet Caner
+    - family-names: Cavigelli
+      given-names: Lukas
+    - family-names: Macii
+      given-names: Enrico
+    - family-names: Pagliari
+      given-names: Daniele Jahier
+    - family-names: Burrello
+      given-names: Alessio
+  year: 2026
+  url: "https://arxiv.org/abs/2601.21686"
+repository-code: "https://github.com/eml-eda/aftermath"
+url: "https://github.com/eml-eda/aftermath"

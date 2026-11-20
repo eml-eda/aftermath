@@ -1,0 +1,16 @@
+# Frozen short-benchmark recipe; not a hyperparameter search.
+[paper]
+model = "llama2_7b"
+model_config = "../../llama2-7b-recalkv-budget.toml"
+seed = 1
+ratios = [0.9,0.7,0.6,0.5]
+head_group_size = 4
+
+[refinement]
+finetune_steps = 64
+finetune_learning_rate = 0.00001
+finetune_batch_size = 4
+finetune_weight_decay = 0.0
+finetune_loss = "layer_normalized"
+finetune_output_lr_scale = 1.0
+gradient_clip = 1.0

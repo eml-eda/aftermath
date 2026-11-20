@@ -1,0 +1,26 @@
+# Fixed PALU latency shape: retain 25% of K and 75% of V, 50% overall.
+# Full-model lengths match Table 4; 64K is measured separately for attention.
+[benchmark]
+output = "artifacts/inference/palu-paper-setup-oct26-v1/full-model-vllm"
+prompt_lengths = [4096, 8192, 16384, 32768]
+concurrencies = [1]
+output_tokens = 128
+requests = 1
+rounds = 3
+warmup_rounds = 2
+max_warmup_rounds = 10
+dtype = "float16"
+numerics = "hf"
+decode_splits = 1
+graphs = false
+seed = 1373
+kv_cache_memory_bytes = 8589934592
+max_num_batched_tokens = 2048
+tokens_file = "artifacts/inference/palu-paper-setup-oct26-v1/tokens.json"
+
+[[models]]
+label = "PALU fixed K25 V75 score-staged decoder"
+method = "palu"
+backend = "triton_scores"
+model = "artifacts/inference/palu-paper-setup-oct26-v1/bundle"
+validation = "artifacts/inference/palu-paper-setup-oct26-v1/validation-native-context/validation.json"

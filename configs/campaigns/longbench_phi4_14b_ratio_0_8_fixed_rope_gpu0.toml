@@ -1,0 +1,54 @@
+[campaign]
+name = "longbench-phi4-14b-ratio-0.8-fixed-rope-gpu0-v1"
+output_root = "artifacts"
+wall_clock_hours = 500
+finalization_reserve_hours = 2
+device = "0"
+failure_policy = "hybrid"
+retention = "results_only"
+require_clean_git = false
+min_free_gib = 60
+
+[models.phi4_14b]
+config = "../phi4-14b-recalkv-budget.toml"
+role = "primary"
+
+[models.phi4_14b_secondary]
+config = "../phi4-14b-recalkv-budget.toml"
+role = "secondary"
+
+[screening]
+layers = [0]
+ranks = [1280, 1020]
+representative_layer = 0
+representative_rank = 1020
+seeds = [2]
+calibration_samples = 256
+sequence_length = 1024
+max_steps = 256
+
+[optimization]
+learning_rates = [0.0001]
+losses = ["layer_normalized"]
+short_steps = 256
+long_steps = 256
+
+[validation]
+candidate_ranks = [1280, 1150, 1020, 900, 770, 640]
+target_ratios = [0.8]
+final_seeds = [2]
+quantization_bits = [16]
+
+[refinement]
+steps = 64
+learning_rate = 0.00001
+batch_size = 4
+weight_decay = 0.0
+gradient_clip = 1.0
+
+[longbench]
+calibration_seed = 2
+max_length = 14336
+head_group_size = 5
+methods = ["palu"]
+include_baseline = false
