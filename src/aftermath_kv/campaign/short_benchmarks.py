@@ -35,11 +35,11 @@ SHORT_TASKS = ("hellaswag", "mmlu", "wikitext2", "c4", "piqa")
 MATH_TASKS = ("aime25", "hendrycks_math500")
 SEED = 1
 MODEL_CONFIGS = {
-    "phi4_14b": "phi4-14b-recalkv-budget.toml",
-    "llama3_8b": "llama3-8b-recalkv-budget.toml",
-    "qwen3_8b": "qwen3-8b-recalkv-budget.toml",
-    "qwen3_14b": "qwen3-14b-recalkv-budget.toml",
-    "qwen3_32b": "qwen3-32b-recalkv-budget.toml",
+    "phi4_14b": "models/phi4-14b-recalkv-budget.toml",
+    "llama3_8b": "models/llama3-8b-recalkv-budget.toml",
+    "qwen3_8b": "models/qwen3-8b-recalkv-budget.toml",
+    "qwen3_14b": "models/qwen3-14b-recalkv-budget.toml",
+    "qwen3_32b": "models/qwen3-32b-recalkv-budget.toml",
 }
 REFINEMENT = {
     "phi4_14b": (64, 1e-5, 4),

@@ -10,11 +10,11 @@ require_clean_git = false
 min_free_gib = 60
 
 [models.phi4_14b]
-config = "../../phi4-14b-recalkv-budget.toml"
+config = "../../models/phi4-14b-recalkv-budget.toml"
 role = "primary"
 
 [models.phi4_14b_secondary]
-config = "../../phi4-14b-recalkv-budget.toml"
+config = "../../models/phi4-14b-recalkv-budget.toml"
 role = "secondary"
 
 [screening]

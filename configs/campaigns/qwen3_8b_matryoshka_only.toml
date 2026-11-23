@@ -10,11 +10,11 @@ require_clean_git = false
 min_free_gib = 100
 
 [models.qwen3_8b]
-config = "../qwen3-8b.toml"
+config = "../models/qwen3-8b.toml"
 role = "primary"
 
 [models.qwen3_8b_secondary]
-config = "../qwen3-8b.toml"
+config = "../models/qwen3-8b.toml"
 role = "secondary"
 
 [screening]

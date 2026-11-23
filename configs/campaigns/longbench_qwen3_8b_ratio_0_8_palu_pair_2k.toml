@@ -11,11 +11,11 @@ require_clean_git = false
 min_free_gib = 40
 
 [models.primary]
-config = "../qwen3-8b-recalkv-budget.toml"
+config = "../models/qwen3-8b-recalkv-budget.toml"
 role = "primary"
 
 [models.secondary]
-config = "../qwen3-8b-recalkv-budget.toml"
+config = "../models/qwen3-8b-recalkv-budget.toml"
 role = "secondary"
 
 [screening]

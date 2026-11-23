@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from aftermath_kv.config import ExperimentConfig
+from aftermath_kv.paths import config_path
 
 
 def write_config(tmp_path: Path, body: str) -> Path:
@@ -65,9 +66,26 @@ def test_config_rejects_invalid_values(tmp_path, body, message):
 
 
 def test_committed_configs_parse():
-    for path in Path("configs").glob("*.toml"):
+    paths = [*Path("configs").glob("*.toml"), *Path("configs/models").glob("*.toml")]
+    for path in paths:
         config = ExperimentConfig.from_toml(path)
         assert config.model.cache_dir.name == "hub"
+
+
+@pytest.mark.parametrize("filename", (
+    "qwen3-8b.toml", "qwen3-8b-recalkv-budget.toml", "phi4-14b-recalkv-budget.toml",
+))
+def test_grouped_model_configs_preserve_previous_paths(filename):
+    canonical = config_path(f"models/{filename}")
+    assert config_path(filename) == canonical
+    assert config_path(f"configs/{filename}") == canonical
+    assert config_path(canonical.parent.parent / filename) == canonical
+    assert canonical.is_file()
+
+
+def test_missing_absolute_config_does_not_select_a_bundled_namesake(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        config_path(tmp_path / "qwen3-8b.toml")
 
 
 def test_config_loads_separate_update_budget(tmp_path):

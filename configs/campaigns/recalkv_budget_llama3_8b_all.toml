@@ -10,11 +10,11 @@ require_clean_git = false
 min_free_gib = 100
 
 [models.llama3_8b]
-config = "../llama3-8b-recalkv-budget.toml"
+config = "../models/llama3-8b-recalkv-budget.toml"
 role = "primary"
 
 [models.llama3_8b_secondary]
-config = "../llama3-8b-recalkv-budget.toml"
+config = "../models/llama3-8b-recalkv-budget.toml"
 role = "secondary"
 
 [screening]

@@ -36,14 +36,27 @@ def config_path(name: str | Path) -> Path:
     name = Path(name).expanduser()
     if name.is_file():
         return name.resolve()
-    relative = str(name).removeprefix("configs/")
-    if name.is_absolute() or ".." in Path(relative).parts:
+    roots = (Path(__file__).resolve().parents[2] / "configs",
+             Path(str(files("aftermath_kv.resources") / "configs")))
+    # Old release commands used loose model configs in configs/. Only redirect
+    # that exact location; a missing arbitrary absolute path must still fail.
+    if name.is_absolute():
+        for root in roots:
+            if name.parent == root:
+                relocated = root / "models" / name.name
+                if relocated.is_file():
+                    return relocated
         raise FileNotFoundError(name)
-    source = Path(__file__).resolve().parents[2] / "configs" / relative
-    bundled = Path(str(files("aftermath_kv.resources") / "configs" / relative))
-    for candidate in (source, bundled):
-        if candidate.is_file():
-            return candidate
+    relative = str(name).removeprefix("configs/")
+    if ".." in Path(relative).parts:
+        raise FileNotFoundError(name)
+    for root in roots:
+        candidates = [root / relative]
+        if len(Path(relative).parts) == 1:
+            candidates.append(root / "models" / relative)
+        for candidate in candidates:
+            if candidate.is_file():
+                return candidate
     raise FileNotFoundError(f"Unknown config: {name}")
 
 

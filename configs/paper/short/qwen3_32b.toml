@@ -1,7 +1,7 @@
 # Frozen short-benchmark recipe; not a hyperparameter search.
 [paper]
 model = "qwen3_32b"
-model_config = "../../qwen3-32b-recalkv-budget.toml"
+model_config = "../../models/qwen3-32b-recalkv-budget.toml"
 seed = 1
 ratios = [0.9,0.8,0.7,0.6,0.5]
 head_group_size = 4

@@ -11,11 +11,11 @@ require_clean_git = false
 min_free_gib = 120
 
 [models.primary]
-config = "../../qwen3-32b-longbench-8k-matched.toml"
+config = "../../models/qwen3-32b-longbench-8k-matched.toml"
 role = "primary"
 
 [models.secondary]
-config = "../../qwen3-32b-longbench-8k-matched.toml"
+config = "../../models/qwen3-32b-longbench-8k-matched.toml"
 role = "secondary"
 
 [screening]

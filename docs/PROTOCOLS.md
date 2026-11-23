@@ -5,9 +5,6 @@ grouped-factor method. Its canonical package is `aftermath_kv`; `stief_attention
 remains an import compatibility alias. MLP+QR and DirectQR remain historical
 StiefAttention controls, not aliases for AfterMath. PALU remains an attributed
 baseline and the initialization for AfterMath.
-The full numerical implementation is retained, including corrected Phi SDPA,
-absolute cached RoPE positions, explicit Qwen head dimensions, finite-logit checks,
-Accelerate offload hooks, and legacy artifact readers.
 
 ## Calibration is not evaluation
 
@@ -55,5 +52,5 @@ padding and metadata. Mean token cosine changes are absolute, not percentages.
 LongBench scores are reported on the conventional 0–100 scale (raw scores ×100).
 Do not average incomplete task coverage into a complete benchmark score.
 
-See `aftermath-paper list` for pinned protocol metadata. Final publication scope and
-downloadable token/checkpoint manifests still require maintainer confirmation.
+See `aftermath-paper list` for pinned protocol metadata. Pretrained compressed
+checkpoints and token archives are currently regenerated from the recipes.

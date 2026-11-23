@@ -18,6 +18,8 @@ or private paths/credentials. Put all generated work under `artifacts/`.
 Do not hand-edit `artifact.json`/`run.json` or reuse a result directory after
 changing its protocol. Report achieved ratios, dtype and incomplete coverage.
 
+See [development](../docs/DEVELOPMENT.md) for the code layout and validation scope.
+
 Keep commits focused and explain numerical/protocol changes in the PR. Do not
 claim a successful CPU smoke test reproduces a GPU paper result. Publication,
 licensing, history cleanup and remote pushes require maintainer review.

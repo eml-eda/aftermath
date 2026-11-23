@@ -2,7 +2,7 @@ include LICENSE CITATION.cff uv.lock
 include .github/CONTRIBUTING.md
 recursive-include docs *.md *.json *.bib
 recursive-include scripts *.sh *.py
-recursive-include configs *.toml
+recursive-include configs *.toml *.md
 recursive-include src/aftermath_kv/resources *.json
 prune artifacts
 prune inference

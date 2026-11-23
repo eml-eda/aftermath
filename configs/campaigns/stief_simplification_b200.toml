@@ -10,15 +10,15 @@ require_clean_git = false
 min_free_gib = 150
 
 [models.qwen3_8b]
-config = "../qwen3-8b.toml"
+config = "../models/qwen3-8b.toml"
 role = "primary"
 
 [models.llama3_8b]
-config = "../llama3-8b.toml"
+config = "../models/llama3-8b.toml"
 role = "secondary"
 
 [models.qwen3_32b]
-config = "../qwen3-32b.toml"
+config = "../models/qwen3-32b.toml"
 role = "scaling"
 
 [screening]

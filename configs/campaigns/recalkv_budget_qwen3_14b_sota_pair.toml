@@ -10,11 +10,11 @@ require_clean_git = false
 min_free_gib = 100
 
 [models.qwen3_14b]
-config = "../qwen3-14b-recalkv-budget.toml"
+config = "../models/qwen3-14b-recalkv-budget.toml"
 role = "primary"
 
 [models.qwen3_14b_secondary]
-config = "../qwen3-14b-recalkv-budget.toml"
+config = "../models/qwen3-14b-recalkv-budget.toml"
 role = "secondary"
 
 [screening]

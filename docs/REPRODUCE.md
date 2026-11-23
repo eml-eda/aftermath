@@ -6,6 +6,42 @@ The GPU argument sets `CUDA_VISIBLE_DEVICES`; each process then uses logical GPU
 Run different output roots on different GPUs. Do not let two processes write the
 same campaign/model directory.
 
+## Data and saved checkpoints
+
+Recipes download base models and WikiText-2/C4 through the Hugging Face cache.
+Set `[model].cache_dir` to use another location, and authenticate for gated
+models with `hf auth login`. To freeze the exact sampled tokens for repeated
+comparisons, prepare them once:
+
+```bash
+scripts/prepare_data.sh --config configs/models/qwen3-8b-recalkv-budget.toml \
+  --seed 1 --output artifacts/data/qwen3_8b_seed1 --include-ppl
+export AFTERMATH_DATA_DIR="$PWD/artifacts/data/qwen3_8b_seed1"
+export AFTERMATH_PPL_INPUTS="$AFTERMATH_DATA_DIR/ppl_inputs.pt"
+```
+
+Add `--download-model` to cache the base model too. The generated manifest records
+token hashes; loaders verify the dataset, seed, length, revision, and checksums.
+Unset these variables before switching to another data budget or model. Optional
+`AFTERMATH_WIKITEXT_REVISION` and `AFTERMATH_C4_REVISION` pin dataset revisions.
+Historical bit-identical replay requires the original token manifests.
+C4 uses the fixed 256 document IDs and offsets shipped in `resources/c4_windows.json`.
+If multiple cached C4 validation Arrow files exist, select one with
+`AFTERMATH_C4_VALIDATION_ARROW`.
+
+Evaluate an existing PALU/AfterMath checkpoint without training it again:
+
+```bash
+aftermath-evaluate \
+  --model_path artifacts/aftermath-qwen3-8b-seed-1/palu/models/target_kv_ratio_0.7 \
+  --model_type palu --tasks hellaswag,mmlu,piqa,wikitext2,c4 \
+  --max_length 2048 --batch_size 1 --num_fewshot 0 --device 0 \
+  --output_path artifacts/reevaluation/qwen3_8b
+```
+
+For individual pipeline stages, use `aftermath-kv fit`, `select`, `build`, or
+`evaluate` with `--config`. Use `--help` on any command to inspect its options.
+
 ## Short benchmarks
 
 ```bash
