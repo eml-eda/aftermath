@@ -15,7 +15,7 @@ PARTITIONS = {
     "baseline_palu": ("palu", 4, 13),
     "recalkv": ("recalkv", 3, 12),
     "matryoshka_kv": ("matryoshka_kv", 3, 12),
-    "palu_plus_plus": ("palu_decoder_refined", 3, 12),
+    "aftermath": ("aftermath", 3, 12),
 }
 
 
@@ -23,14 +23,14 @@ MULTI_MODEL_PARTITIONS = (
     (
         "recalkv_budget_llama3_8b_all.toml",
         "all",
-        ["palu", "palu_decoder_refined", "matryoshka_kv", "recalkv"],
+        ["palu", "aftermath", "matryoshka_kv", "recalkv"],
         13,
         49,
     ),
     (
         "recalkv_budget_qwen3_14b_palu_pair.toml",
         "palu_pair",
-        ["palu", "palu_decoder_refined"],
+        ["palu", "aftermath"],
         7,
         25,
     ),
@@ -38,7 +38,7 @@ MULTI_MODEL_PARTITIONS = (
     (
         "recalkv_budget_qwen3_32b_palu_pair.toml",
         "palu_pair",
-        ["palu", "palu_decoder_refined"],
+        ["palu", "aftermath"],
         7,
         25,
     ),
@@ -71,7 +71,7 @@ def test_generated_config_contains_both_data_budgets(tmp_path):
     campaign_path = REPO_ROOT / "configs/campaigns/recalkv_budget_qwen3_8b_recalkv.toml"
     runner = CampaignRunner(CampaignConfig.from_toml(campaign_path), REPO_ROOT)
     object.__setattr__(runner, "root", tmp_path)
-    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/qwen3-8b-recalkv-budget.toml")
+    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/models/qwen3-8b-recalkv-budget.toml")
     payload = runner._generated_config(
         experiment,
         name="recalkv",
@@ -117,8 +117,8 @@ def test_multi_model_matched_budget_dry_runs(capsys, filename, partition, method
 @pytest.mark.parametrize(
     "experiment_path,expected",
     (
-        ("configs/qwen3-14b-recalkv-budget.toml", False),
-        ("configs/qwen3-32b-recalkv-budget.toml", True),
+        ("configs/models/qwen3-14b-recalkv-budget.toml", False),
+        ("configs/models/qwen3-32b-recalkv-budget.toml", True),
     ),
 )
 def test_matryoshka_checkpointing_is_enabled_only_for_32b(tmp_path, experiment_path, expected):
@@ -150,7 +150,7 @@ def test_phi4_generated_configs_preserve_bfloat16_and_group_size(tmp_path):
     campaign_path = REPO_ROOT / "configs/campaigns/phi4_14b_postfix_short_palu_pair.toml"
     runner = CampaignRunner(CampaignConfig.from_toml(campaign_path), REPO_ROOT)
     object.__setattr__(runner, "root", tmp_path)
-    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/phi4-14b-recalkv-budget.toml")
+    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/models/phi4-14b-recalkv-budget.toml")
     payload = runner._generated_config(
         experiment, name="palu", method="palu", parameterization="unused",
         initialization="activation_svd", learning_rate=0.0, loss="layer_normalized",

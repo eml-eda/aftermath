@@ -7,7 +7,7 @@ from aftermath_kv.campaign import short_benchmarks as base
 
 def test_plan_covers_requested_combinations_once():
     variants = [variant for group in campaign.PLAN.values() for variant in group]
-    expected = {(method, ratio) for method in ("palu", "palu_plus_plus", "recalkv", "eigen")
+    expected = {(method, ratio) for method in ("palu", "aftermath", "recalkv", "eigen")
                 for ratio in (0.5, 0.6, 0.7, 0.9)} | {("baseline", None)}
     assert len(variants) == len(set(variants)) == 17
     assert set(variants) == expected
@@ -27,14 +27,14 @@ def test_context_restores_original_campaign_and_rewrites_worker(tmp_path):
 
 def test_matched_data_revision_and_refinement(tmp_path):
     with campaign.campaign_context():
-        for method in ("palu", "palu_plus_plus", "recalkv", "eigen"):
+        for method in ("palu", "aftermath", "recalkv", "eigen"):
             config = base.experiment(tmp_path, campaign.MODEL, method, 0.7)
             assert config.model.model_id == "meta-llama/Llama-2-7b-hf"
             assert config.model.revision == "01c7f73d771dfac7d292323805ebc428287df4f9"
             assert config.seed == 1
             assert (config.calibration.num_samples, config.calibration.sequence_length) == (256, 1024)
             assert (config.update.num_samples, config.update.sequence_length) == (256, 2048)
-            if method == "palu_plus_plus":
+            if method == "aftermath":
                 options = config.method_options["palu"]
                 assert options["finetune_learning_rate"] == 1e-5
                 assert options["finetune_steps"] == 64
@@ -71,7 +71,7 @@ def test_worker_resolves_scripts_from_repository(tmp_path, monkeypatch):
     assert captured == [Path.cwd()]
     from aftermath_kv.paths import module_file, python_command
     assert module_file("aftermath_kv.commands.palu_pipeline").is_file()
-    assert python_command("palu_pipeline.py")[1:] == ["-m", "aftermath_kv.commands.palu_pipeline"]
+    assert python_command("aftermath_kv.commands.palu_pipeline")[1:] == ["-m", "aftermath_kv.commands.palu_pipeline"]
 
 
 def test_recalkv_recovery_only_runs_requested_method(tmp_path, monkeypatch):

@@ -18,14 +18,14 @@ max_num_batched_tokens = 2048
 
 [[models]]
 label = "AfterMath SDPA compatibility"
-method = "palu_plus_plus"
+method = "aftermath"
 backend = "sdpa"
-model = "artifacts/inference/bundles/qwen3-8b-palu-plus-plus-0.7"
+model = "artifacts/inference/bundles/qwen3-8b-aftermath-0.7"
 validation = "artifacts/inference/validation/qwen3-8b-0.7-compatible-final/validation.json"
 
 [[models]]
 label = "AfterMath experimental Triton decode (uncertified)"
-method = "palu_plus_plus"
+method = "aftermath"
 backend = "triton_decode"
-model = "artifacts/inference/bundles/qwen3-8b-palu-plus-plus-0.7"
+model = "artifacts/inference/bundles/qwen3-8b-aftermath-0.7"
 validation = "artifacts/inference/validation/qwen3-8b-0.7-triton-decode-v2/validation.json"

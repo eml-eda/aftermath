@@ -58,13 +58,13 @@ def _ratios(context) -> list[float]:
 
 
 def fit(context) -> None:
-    context.run_python("recalkv_pipeline.py", "fit", *_common_args(context))
+    context.run_python("aftermath_kv.commands.recalkv_pipeline", "fit", *_common_args(context))
 
 
 def select(context) -> None:
     for ratio in _ratios(context):
         context.run_python(
-            "recalkv_pipeline.py", "select", *_common_args(context), "--target_kv_ratio", ratio
+            "aftermath_kv.commands.recalkv_pipeline", "select", *_common_args(context), "--target_kv_ratio", ratio
         )
 
 
@@ -73,7 +73,7 @@ def build(context) -> None:
     for ratio in _ratios(context):
         model_dir = context.paths.models / f"target_kv_ratio_{ratio}"
         context.run_python(
-            "recalkv_pipeline.py",
+            "aftermath_kv.commands.recalkv_pipeline",
             "build",
             *_common_args(context),
             "--palu_config",

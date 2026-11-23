@@ -22,7 +22,7 @@ from aftermath_kv.reporting.utils import prepare_paper_figure, save_paper_figure
 METRICS = (("attention_relative_frobenius", "Attention output", "Relative error ↓"),
            ("decoder_relative_frobenius", "Decoder-layer output", "Relative error ↓"),
            ("decoder_cosine", "Output alignment", "Cosine similarity ↑"))
-ORDER = ("palu", "recalkv", "palu_decoder_refined")
+ORDER = ("palu", "recalkv", "aftermath")
 
 
 def read_results(source: Path) -> tuple[dict, list[dict]]:
@@ -45,7 +45,7 @@ def read_results(source: Path) -> tuple[dict, list[dict]]:
             raise ValueError("Invalid cosine similarity")
         indexed[key] = row
     methods = {row["method"] for row in rows}
-    if not {"palu", "palu_decoder_refined"} <= methods:
+    if not {"palu", "aftermath"} <= methods:
         raise ValueError("The paired PALU/AfterMath control is required")
     for method in methods:
         if {row["layer"] for row in rows if row["method"] == method} != set(range(protocol["num_layers"])):
@@ -92,7 +92,7 @@ def build(source: Path, output: Path) -> None:
                       for metric, _, _ in METRICS} for method in ORDER if any(row["method"] == method for row in rows)}
     changes = {}
     for metric, _, _ in METRICS:
-        palu, ours = means["palu"][metric], means["palu_decoder_refined"][metric]
+        palu, ours = means["palu"][metric], means["aftermath"][metric]
         changes[metric] = (ours - palu if metric == "decoder_cosine" else
                            100 * (ours / palu - 1) if palu else None)
     summary = {"layer_means": means, "ours_minus_palu": changes,
@@ -119,7 +119,7 @@ def build(source: Path, output: Path) -> None:
         "Both native and compressed layers see teacher-prefix inputs; do not describe these curves as cumulative error. "
         "Attention errors are normalized by attention-output norm, and decoder errors by decoder-output norm. "
         "Residuals make these different scales; compare methods within each panel, not panel heights. "
-        "No old StiefAttention numbers or percentages were reused. Report cosine changes in absolute units, "
+        "No old LearnedQR numbers or percentages were reused. Report cosine changes in absolute units, "
         "not ambiguous percentages. Filled areas beneath curves are decorative, not uncertainty intervals.\n\n"
         "See summary.json for measured layer means and signed PALU-to-Ours changes. "
         "Do not claim improved metrics, deeper-layer patterns, causal error amplification, or proxy-objective "

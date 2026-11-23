@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import torch
 
-from aftermath_kv.training.stief import _tensor_outlier_stats
+from aftermath_kv.training.learned_qr import _tensor_outlier_stats
 
 
 def test_outlier_stats_use_a_bounded_sample_and_exact_max():

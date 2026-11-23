@@ -210,7 +210,7 @@ def run(args):
     try:
         for ratio in args.ratios:
             model_root = (args.models if args.models is not None else
-                          args.campaign / "experiments/llama2_7b-palu_plus_plus/palu/models")
+                          args.campaign / "experiments/llama2_7b-aftermath/palu/models")
             checkpoint = model_root / f"target_kv_ratio_{ratio:g}"
             pc_path = checkpoint / "palu_config.json"
             pc = json.loads(pc_path.read_text())
@@ -305,13 +305,13 @@ def run(args):
                             raise ValueError(f"Kernel correctness gate failed: {check}")
                         functions = {"hf_eager": lambda baseline=baseline: baseline("eager"),
                                      "hf_sdpa": lambda baseline=baseline: baseline("sdpa"),
-                                     "palu_plus_plus_triton": compressed}
+                                     "aftermath_triton": compressed}
                         for round_id in range(args.rounds):
                             order = list(functions)
                             shift = round_id % len(order)
                             order = order[shift:] + order[:shift]
                             for backend in order:
-                                measured = timing(functions[backend], cache if backend == "palu_plus_plus_triton" else dense_cache,
+                                measured = timing(functions[backend], cache if backend == "aftermath_triton" else dense_cache,
                                                   args.warmups, args.repeats)
                                 report["rows"].append({**check, "backend": backend, "round": round_id,
                                                        "actual_model_ratio": pc["actual_ratio"],

@@ -1,5 +1,5 @@
 [experiment]
-name = "qwen3-8b-palu-plus-plus-4k"
+name = "qwen3-8b-aftermath-4k"
 seed = 2
 output_root = "artifacts"
 

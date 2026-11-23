@@ -146,7 +146,7 @@ def run_hybrid_comparison(
             specifications.append(
                 (
                     f"direct_qr-seed_{seed}",
-                    "stief",
+                    "learned_qr",
                     "direct_qr",
                     "direct_qr",
                     "fisher_uniform",
@@ -216,7 +216,7 @@ def run_hybrid_comparison(
                     destination.mkdir(parents=True, exist_ok=True)
                     for metrics in method_state.glob("finetune_*.jsonl"):
                         shutil.copy2(metrics, destination / metrics.name)
-                for method_dir in ("stief", "palu"):
+                for method_dir in ("learned_qr", "palu"):
                     for child in ("models", "state"):
                         path = experiment / method_dir / child
                         if path.is_dir():

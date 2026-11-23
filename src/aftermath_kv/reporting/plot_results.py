@@ -22,10 +22,10 @@ TASKS = {
 STYLES = {
     "baseline": {"color": colors['palette'][4], "marker": "s", "label": "Baseline", "ls": "--"},
     "eigen": {"color": colors['palette'][3], "marker": "o", "label": "EigenAttention", "ls": "-"},
-    "stief": {"color": colors['palette'][1], "marker": "^", "label": "StiefAttention", "ls": "-"},
+    "learned_qr": {"color": colors['palette'][1], "marker": "^", "label": "LearnedQR", "ls": "-"},
     "palu": {"color": colors["palette"][0], "marker": "P", "label": "Palu", "ls": "-"},
     "eigen_uniform": {"color": colors['palette'][5], "marker": "v", "label": "EigenAttention\n(uniform)", "ls": "-"},
-    "stief_uniform": {"color": colors['palette'][2], "marker": "D", "label": "StiefAttention\n(uniform)", "ls": "-"},
+    "learned_qr_uniform": {"color": colors['palette'][2], "marker": "D", "label": "LearnedQR\n(uniform)", "ls": "-"},
 }
 
 UNIFORM_RANKS = [512, 608, 712, 816, 920]
@@ -54,7 +54,7 @@ def load_method_results(base: Path, method: str) -> dict:
     files = [base] if base.is_file() else list(base.rglob("results_*.json"))
     for f in files:
         try:
-            if method in {"eigen", "stief"} and any(part.startswith("uniform_rank_") for part in f.parts):
+            if method in {"eigen", "learned_qr"} and any(part.startswith("uniform_rank_") for part in f.parts):
                 continue
 
             with open(f) as handle:
@@ -117,13 +117,13 @@ def load_uniform_results(base_dir: str, method: str) -> dict:
     return merged.get(method, {})
 
 
-def load_results(baseline_dir: str, eigen_dir: str, stief_dir: str, palu_dir: str, include_uniform: bool = False) -> dict:
-    """Load explicitly provided baseline, EigenAttention, and StiefAttention results."""
+def load_results(baseline_dir: str, eigen_dir: str, learned_qr_dir: str, palu_dir: str, include_uniform: bool = False) -> dict:
+    """Load explicitly provided baseline, EigenAttention, and LearnedQR results."""
     all_results = {}
     for method, folder in [
         ("baseline", baseline_dir),
         ("eigen", eigen_dir),
-        ("stief", stief_dir),
+        ("learned_qr", learned_qr_dir),
         ("palu", palu_dir),
     ]:
         results = load_method_results(Path(folder), method)
@@ -131,7 +131,7 @@ def load_results(baseline_dir: str, eigen_dir: str, stief_dir: str, palu_dir: st
             all_results[method] = results
     if include_uniform:
         merge_results(all_results, "eigen_uniform", load_uniform_results(eigen_dir, "eigen_uniform"))
-        merge_results(all_results, "stief_uniform", load_uniform_results(stief_dir, "stief_uniform"))
+        merge_results(all_results, "learned_qr_uniform", load_uniform_results(learned_qr_dir, "learned_qr_uniform"))
     return all_results
 
 
@@ -196,7 +196,7 @@ def plot_results(all_results: dict, output_dir: str):
                 ax.scatter([100], [baseline_acc], color=s["color"], marker=s["marker"], s=100, zorder=5, alpha=0.9)
             
             # Plot other methods
-            for method in ["eigen", "stief", "palu", "eigen_uniform", "stief_uniform"]:
+            for method in ["eigen", "learned_qr", "palu", "eigen_uniform", "learned_qr_uniform"]:
                 if method not in all_results or task not in all_results[method]:
                     continue
                 s = STYLES[method]
@@ -248,7 +248,7 @@ def plot_results(all_results: dict, output_dir: str):
                 ax.scatter([100], [baselines[task]], color=s["color"], marker=s["marker"], s=100, zorder=5, alpha=0.9)
             
             # Plot other methods
-            for method in ["eigen", "stief", "palu", "eigen_uniform", "stief_uniform"]:
+            for method in ["eigen", "learned_qr", "palu", "eigen_uniform", "learned_qr_uniform"]:
                 if method not in all_results or task not in all_results[method]:
                     continue
                 s = STYLES[method]
@@ -292,7 +292,7 @@ def save_summary_csv(all_results: dict, output_path: str):
     all_tasks = sorted(set(t for r in all_results.values() for t in r))
     
     rows = []
-    for method in ["baseline", "eigen", "stief", "palu", "eigen_uniform", "stief_uniform"]:
+    for method in ["baseline", "eigen", "learned_qr", "palu", "eigen_uniform", "learned_qr_uniform"]:
         if method not in all_results:
             continue
         
@@ -332,7 +332,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--baseline_dir", required=True, help="Baseline result file or directory")
     p.add_argument("--eigen_dir", required=True, help="EigenAttention result directory")
-    p.add_argument("--stief_dir", required=True, help="StiefAttention result directory")
+    p.add_argument("--learned_qr_dir", required=True, help="LearnedQR result directory")
     p.add_argument("--palu_dir", required=True, help="Palu result directory")
     p.add_argument("--uniform", action="store_true", help="Also plot uniform-rank 512/608/712/816/920 results")
     p.add_argument("--exclude_tasks", default="", help="Comma-separated task IDs to omit")
@@ -341,7 +341,7 @@ def main():
     args = p.parse_args()
     
     results = load_results(
-        args.baseline_dir, args.eigen_dir, args.stief_dir, args.palu_dir,
+        args.baseline_dir, args.eigen_dir, args.learned_qr_dir, args.palu_dir,
         include_uniform=args.uniform,
     )
     excluded_tasks = {task.strip() for task in args.exclude_tasks.split(",") if task.strip()}

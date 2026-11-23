@@ -1,7 +1,7 @@
 """
-StiefAttention: Stief MLP-based KV cache compression.
+LearnedQR: LearnedQR MLP-based KV cache compression.
 
-This module trains stief projection bases for each layer.
+This module trains learned_qr projection bases for each layer.
 The bases are saved to disk for later use by grid_search and evaluation.
 Supports both Llama and Qwen3 architectures.
 """
@@ -11,7 +11,7 @@ import gc
 import torch
 import torch.nn as nn
 
-from aftermath_kv.training.stief import train_stief_layer
+from aftermath_kv.training.learned_qr import train_learned_qr_layer
 
 # Cache for rotary embeddings
 _rotary_emb_cache = {}
@@ -88,12 +88,12 @@ def _build_layer_kwargs(layer, hidden_states, attention_mask, position_ids, mode
     return kwargs
 
 
-def _stief_common(lm, args, dataloader, logger, model_family):
-    """Common implementation for StiefAttention training."""
+def _learned_qr_common(lm, args, dataloader, logger, model_family):
+    """Common implementation for LearnedQR training."""
     # Get bases_dir from args
     bases_dir = getattr(args, 'bases_dir', 'decomposed_bases')
     
-    logger.info(f"Starting StiefAttention for {model_family.upper()}...")
+    logger.info(f"Starting LearnedQR for {model_family.upper()}...")
     logger.info(f"Training bases for ranks K={args.rank_k_list}, V={args.rank_v_list}")
     logger.info(f"Bases will be saved to: {bases_dir}")
 
@@ -171,7 +171,7 @@ def _stief_common(lm, args, dataloader, logger, model_family):
         logger.info(f"Layer {i} device: {layer_device}")
         
         with torch.autograd.set_detect_anomaly(True):
-            layer_bases = train_stief_layer(
+            layer_bases = train_learned_qr_layer(
                 layer, inps, args, num_heads, i, 
                 attention_mask, position_ids, 
                 ori_model_config=config, 
@@ -206,33 +206,20 @@ def _stief_common(lm, args, dataloader, logger, model_family):
     return all_layer_bases
 
 
-def stief_llama(lm, args, dataloader, logger=None):
-    """StiefAttention training for Llama aftermath_kv.models."""
+def learned_qr_llama(lm, args, dataloader, logger=None):
+    """LearnedQR training for Llama aftermath_kv.models."""
     if "llama" not in args.net.lower():
         raise ValueError(f"Expected Llama model. Got: {args.net}")
-    return _stief_common(lm, args, dataloader, logger, model_family="llama")
+    return _learned_qr_common(lm, args, dataloader, logger, model_family="llama")
 
 
-def stief_qwen(lm, args, dataloader, logger=None):
-    """StiefAttention training for Qwen3 aftermath_kv.models."""
+def learned_qr_qwen(lm, args, dataloader, logger=None):
+    """LearnedQR training for Qwen3 aftermath_kv.models."""
     if "qwen" not in args.net.lower():
         raise ValueError(f"Expected Qwen model. Got: {args.net}")
-    return _stief_common(lm, args, dataloader, logger, model_family="qwen")
+    return _learned_qr_common(lm, args, dataloader, logger, model_family="qwen")
 
 
-def stief_phi3(lm, args, dataloader, logger=None):
-    """StiefAttention training for Phi-3-family models, including Phi-4."""
-    return _stief_common(lm, args, dataloader, logger, model_family="phi3")
-
-
-# Backward compatibility
-def stief(lm, args, dataloader, logger=None):
-    """Legacy interface - auto-detects model family."""
-    if "llama" in args.net.lower():
-        return stief_llama(lm, args, dataloader, logger)
-    elif "qwen" in args.net.lower():
-        return stief_qwen(lm, args, dataloader, logger)
-    elif "phi" in args.net.lower():
-        return stief_phi3(lm, args, dataloader, logger)
-    else:
-        raise ValueError(f"Unknown model family for: {args.net}")
+def learned_qr_phi3(lm, args, dataloader, logger=None):
+    """LearnedQR training for Phi-3-family models, including Phi-4."""
+    return _learned_qr_common(lm, args, dataloader, logger, model_family="phi3")

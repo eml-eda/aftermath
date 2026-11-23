@@ -18,7 +18,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from aftermath_kv.paths import source_file, work_root
+from aftermath_kv.paths import module_file, work_root
 
 
 def atomic_json(path: Path, payload: dict) -> None:
@@ -83,9 +83,9 @@ def run(args: argparse.Namespace) -> None:
     # Invalidate cached probes if numerical implementation or calibration changes.
     inputs = {key: getattr(args, key) for key in
               ("model", "net", "revision", "dtype", "calib_dataset", "nsamples", "seqlen", "seed")}
-    files = [source_file(name) for name in ("main_training.py", "decompose/eigen_attn.py",
-                                     "decompose/svd.py", "decompose/hooks.py", "models/decompose_modules.py",
-                                     "models/modeling_phi3_compressed.py", "aftermath_kv/modeling.py")]
+    files = [module_file(name) for name in ("aftermath_kv.commands.main_training", "aftermath_kv.decomposition.eigen_attn",
+                                     "aftermath_kv.decomposition.svd", "aftermath_kv.decomposition.hooks", "aftermath_kv.models.decompose_modules",
+                                     "aftermath_kv.models.modeling_phi3_compressed", "aftermath_kv.runtime.loading")]
     inputs["source"] = [hashlib.sha256(p.read_bytes()).hexdigest() for p in files]
     inputs["versions"] = {name: importlib.metadata.version(name) for name in ("torch", "transformers")}
     selection_path = args.save_dir / "eigen_selection.json"

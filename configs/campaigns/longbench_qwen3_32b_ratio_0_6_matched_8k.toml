@@ -52,5 +52,5 @@ gradient_clip = 1.0
 [longbench]
 calibration_seed = 2
 max_length = 32768
-methods = ["palu", "palu_decoder_refined", "recalkv"]
+methods = ["palu", "aftermath", "recalkv"]
 include_baseline = false

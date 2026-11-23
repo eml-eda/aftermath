@@ -87,7 +87,7 @@ def test_adapter_records_original_decoder_selected_rank_profile(tmp_path):
     context.run_python = lambda *args: seen.append(args)
     eigen.fit(context)
     assert len(seen) == 1
-    assert seen[0][0] == "main_training.py"
+    assert seen[0][0] == "aftermath_kv.commands.main_training"
     assert seen[0][seen[0].index("--eigen_profile_report") + 1] == profile
     assert "--eigen_profile_only" not in seen[0]
 
@@ -137,8 +137,8 @@ def calibrated_bundle(tmp_path):
     config = campaign.configuration(tmp_path, "llama2_7b", 0.045).to_dict()
     return {"schema_version": 1, "models": {"llama2_7b": {
         "calibration_configuration": config, "layers": 1, "full_cache_rank": 200,
-        "numerical_source_sha256": {"main_training.py": hashlib.sha256(
-            __import__("aftermath_kv.paths", fromlist=["source_file"]).source_file("main_training.py").read_bytes()).hexdigest()},
+        "numerical_source_sha256": {"aftermath_kv.commands.main_training": hashlib.sha256(
+            __import__("aftermath_kv.paths", fromlist=["module_file"]).module_file("aftermath_kv.commands.main_training").read_bytes()).hexdigest()},
         "selection": [{"target_ratio": target, "epsilon": epsilon, "achieved_ratio": target,
                        "within_tolerance": True, "rank_config": [[rank, rank]]}
                       for target, epsilon, rank in [(0.9, 0.0116589767621, 90),

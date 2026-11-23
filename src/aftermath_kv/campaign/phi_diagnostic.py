@@ -21,8 +21,8 @@ PARAMETERIZATIONS = ("mlp_qr", "direct_qr")
 PALU_VARIANTS = (
     ("palu_fisher", "fisher_uniform", False, (1.0, 0.9, 0.7)),
     ("palu_uniform", "uniform", False, (1.0, 0.9, 0.7)),
-    ("palu_plus_plus_fisher", "fisher_uniform", True, (0.9, 0.7)),
-    ("palu_plus_plus_uniform", "uniform", True, (0.9, 0.7)),
+    ("aftermath_fisher", "fisher_uniform", True, (0.9, 0.7)),
+    ("aftermath_uniform", "uniform", True, (0.9, 0.7)),
 )
 EVALUATION_TASKS = ("hellaswag", "mmlu", "wikitext2", "c4")
 
@@ -243,7 +243,7 @@ def run_phi_diagnostic_campaign(
             if winner is not None:
                 specs.append(
                     (
-                        f"{parameterization}_best-seed_2", "stief", parameterization,
+                        f"{parameterization}_best-seed_2", "learned_qr", parameterization,
                         "uniform", False, (0.9, 0.7), parameterization,
                         "activation_svd" if parameterization == "direct_qr" else "random_orthogonal",
                         float(winner["learning_rate"]), 1,
@@ -282,7 +282,7 @@ def run_phi_diagnostic_campaign(
                 stage="phi_end_to_end",
                 name=name,
                 expected_hours=(
-                    2 if method == "baseline" else 24 if method == "stief"
+                    2 if method == "baseline" else 24 if method == "learned_qr"
                     else 18 if refined else 10
                 ),
                 priority=40,
@@ -298,7 +298,7 @@ def run_phi_diagnostic_campaign(
                     _copy_palu_diagnostics(runner.root, name)
                 if runner.config.retention == "results_only":
                     experiment = runner.root / "experiments" / name
-                    for method_dir in ("palu", "stief"):
+                    for method_dir in ("palu", "learned_qr"):
                         for child in ("models", "state"):
                             path = experiment / method_dir / child
                             if path.is_dir():

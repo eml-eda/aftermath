@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 
 from aftermath_kv import methods as _methods  # noqa: F401
-from aftermath_kv.branding import legacy_method_id
 from aftermath_kv.config import SUPPORTED_STAGES, ExperimentConfig
 from aftermath_kv.pipeline import run_pipeline, run_plots
 from aftermath_kv.registry import get_method, list_methods
@@ -64,18 +63,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     campaign_parser.add_argument(
         "--matched-partition",
-        type=legacy_method_id,
         choices=(
             "all",
             "baseline_eigen",
-            "stief_pair",
+            "learned_qr_pair",
             "palu_pair",
             "palu_pair_no_baseline",
             "sota_pair",
             "baseline_palu",
             "recalkv",
             "matryoshka_kv",
-            "palu_plus_plus",
+            "aftermath",
         ),
         help="Independent GPU partition for the ReCalKV-budget matched campaign",
     )

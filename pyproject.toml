@@ -59,10 +59,6 @@ dev = [
 aftermath-kv = "aftermath_kv.cli:main"
 aftermath-evaluate = "aftermath_kv.evaluation.evaluate:main"
 aftermath-paper = "aftermath_kv.reproduce:main"
-# Compatibility entry points for existing research scripts.
-stief-attention = "aftermath_kv.cli:main"
-stief-evaluate = "aftermath_kv.evaluation.evaluate:main"
-stief-paper = "aftermath_kv.reproduce:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -70,7 +66,7 @@ include-package-data = true
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["aftermath_kv*", "stief_attention*"]
+include = ["aftermath_kv*"]
 namespaces = true
 
 [tool.setuptools.package-data]

@@ -75,13 +75,13 @@ def _ratios(context) -> list[float]:
 
 
 def fit(context) -> None:
-    context.run_python("matryoshka_native.py", "fit", *_common_args(context))
+    context.run_python("aftermath_kv.commands.matryoshka_native", "fit", *_common_args(context))
 
 
 def select(context) -> None:
     for ratio in _ratios(context):
         context.run_python(
-            "matryoshka_native.py",
+            "aftermath_kv.commands.matryoshka_native",
             "select",
             *_common_args(context),
             "--target_kv_ratio",
@@ -94,7 +94,7 @@ def build(context) -> None:
         model_dir = context.paths.models / f"target_kv_ratio_{ratio}"
         config_path = context.paths.state / f"matryoshka_config_target_{ratio}.json"
         context.run_python(
-            "matryoshka_native.py",
+            "aftermath_kv.commands.matryoshka_native",
             "build",
             *_common_args(context),
             "--method_config",

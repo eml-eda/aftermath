@@ -16,9 +16,9 @@ from aftermath_kv.research.decoder_objective_ablation import (
     verify_parent,
     verify_reproduction,
 )
+from aftermath_kv.training.learned_qr import _build_layer_kwargs, _forward_with_attention
 from aftermath_kv.training.losses import reconstruction_loss
 from aftermath_kv.training.palu import palu_trainable_parameters, refine_layer
-from aftermath_kv.training.stief import _build_layer_kwargs, _forward_with_attention
 
 
 def fixture():

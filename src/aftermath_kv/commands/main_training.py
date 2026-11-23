@@ -15,7 +15,7 @@ from aftermath_kv.models.LMClass import LMClass
 torch.backends.cudnn.benchmark = True
 
 # Available training methods
-METHOD_CHOICES = ["eigen", "stief", "grid_search"]
+METHOD_CHOICES = ["eigen", "learned_qr", "grid_search"]
 
 
 def _configure_runtime_device(args):
@@ -78,8 +78,8 @@ def main():
     parser.add_argument("--bases_dir", default="decomposed_bases", help="path to save the trained bases")
     
     # Method selection
-    parser.add_argument("--method", type=str, default="stief", choices=METHOD_CHOICES,
-        help="Training method: 'eigen' (PCA-based), 'stief' (MLP-based), or 'grid_search'")
+    parser.add_argument("--method", type=str, default="learned_qr", choices=METHOD_CHOICES,
+        help="Training method: 'eigen' (PCA-based), 'learned_qr' (MLP-based), or 'grid_search'")
     
     # Eigen-attention (PCA) specific arguments
     parser.add_argument("--error_budget", type=float, default=0.025,
@@ -95,7 +95,7 @@ def main():
     parser.add_argument("--load_low_rank", action="store_true", 
         help="Load pre-compressed low-rank model")
     
-    # Stief method specific arguments
+    # LearnedQR method specific arguments
     parser.add_argument("--batch_size_model", type=int, default=1, help="Batch size for model inference")
     parser.add_argument("--batch_size_k", type=int, default=1, help="Batch size for keys training")
     parser.add_argument("--batch_size_v", type=int, default=4, help="Batch size for values training")
@@ -285,19 +285,19 @@ def main():
         if not args.eigen_profile_only:
             _save_eigen_model(lm, args, logger)
         
-    elif args.method == "stief":
-        # Stief MLP-based method (StiefAttention)
+    elif args.method == "learned_qr":
+        # LearnedQR MLP-based method (LearnedQR)
         if args.model_family == "llama":
-            from aftermath_kv.decomposition.stief import stief_llama as stief
+            from aftermath_kv.decomposition.learned_qr import learned_qr_llama as learned_qr
         elif args.model_family == "qwen":
-            from aftermath_kv.decomposition.stief import stief_qwen as stief
+            from aftermath_kv.decomposition.learned_qr import learned_qr_qwen as learned_qr
         elif args.model_family == "phi3":
-            from aftermath_kv.decomposition.stief import stief_phi3 as stief
+            from aftermath_kv.decomposition.learned_qr import learned_qr_phi3 as learned_qr
         
-        stief(lm, args, dataloader, logger)
+        learned_qr(lm, args, dataloader, logger)
         
         logger.info("=" * 70)
-        logger.info("StiefAttention training complete.")
+        logger.info("LearnedQR training complete.")
         logger.info(f"Bases saved to: {args.bases_dir}")
         logger.info("=" * 70)
         

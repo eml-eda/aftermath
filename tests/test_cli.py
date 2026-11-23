@@ -16,7 +16,7 @@ def test_methods_command(capsys):
 
     assert "baseline" in output
     assert "EigenAttention" in output
-    assert "StiefAttention" in output
+    assert "LearnedQR" in output
 
 
 def test_dry_run_does_not_create_artifacts(tmp_path, capsys):
@@ -34,7 +34,7 @@ family = "llama"
 offline = true
 
 [pipeline]
-methods = ["baseline", "stief"]
+methods = ["baseline", "learned_qr"]
 stages = ["evaluate"]
 """
     )

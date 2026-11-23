@@ -26,8 +26,8 @@ RATIOS = (0.9, 0.7, 0.6, 0.5)
 PLAN = {
     "huawei": (("baseline", None), ("palu", 0.6), ("eigen", 0.6),
                ("palu", 0.5), ("eigen", 0.5)),
-    "rene0": (("palu_plus_plus", 0.9), ("palu_plus_plus", 0.7),
-              ("palu_plus_plus", 0.6), ("palu_plus_plus", 0.5),
+    "rene0": (("aftermath", 0.9), ("aftermath", 0.7),
+              ("aftermath", 0.6), ("aftermath", 0.5),
               ("palu", 0.9), ("palu", 0.7)),
     "rene1": (("recalkv", 0.9), ("recalkv", 0.7), ("recalkv", 0.6),
               ("recalkv", 0.5), ("eigen", 0.9), ("eigen", 0.7)),
@@ -46,7 +46,7 @@ def campaign_context():
         return result
 
     updates = {
-        "MODEL_CONFIGS": {MODEL: "llama2-7b-recalkv-budget.toml"},
+        "MODEL_CONFIGS": {MODEL: "models/llama2-7b-recalkv-budget.toml"},
         "REFINEMENT": {MODEL: (64, 1e-5, 4)},
         "RATIOS": RATIOS, "MATH_TASKS": (), "SEED": 1,
         "_command": command,
@@ -121,7 +121,7 @@ def run(root: Path, partition: str, method: str | None = None) -> None:
                 for task in base.SHORT_TASKS:
                     job(label, None, "evaluate", task)
                 continue
-            fit_label = "palu" if label == "palu_plus_plus" else label
+            fit_label = "palu" if label == "aftermath" else label
             if fit_label not in fits:
                 if not job(fit_label, None, "fit"):
                     continue
@@ -191,7 +191,7 @@ def main():
     parser.add_argument("--root", type=Path, default=Path("artifacts/campaigns/llama2-7b-short-v1"))
     parser.add_argument("--partition", choices=list(PLAN))
     parser.add_argument("--model", choices=[MODEL])
-    parser.add_argument("--method", choices=["eigen", "palu", "palu_plus_plus", "recalkv"])
+    parser.add_argument("--method", choices=["eigen", "palu", "aftermath", "recalkv"])
     parser.add_argument("--stage", choices=["fit", "select", "build"])
     parser.add_argument("--ratio", type=float)
     parser.add_argument("--report-root", type=Path, action="append", default=[])

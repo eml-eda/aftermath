@@ -208,19 +208,3 @@ def get_kqv(layer, fp_inps, args, attention_mask, position_ids, model_family="ll
         torch.cuda.empty_cache()
     
     return torch.stack(avg_k), torch.stack(avg_q), torch.stack(avg_v)
-
-
-# Backward compatibility aliases
-def get_kqv_llama(layer, fp_inps, args, attention_mask, position_ids, config=None):
-    """Extract K, Q, V from Llama layer."""
-    return get_kqv(layer, fp_inps, args, attention_mask, position_ids, model_family="llama", config=config)
-
-
-def get_kqv_qwen(layer, fp_inps, args, attention_mask, position_ids, config=None):
-    """Extract K, Q, V from Qwen3 layer."""
-    return get_kqv(layer, fp_inps, args, attention_mask, position_ids, model_family="qwen", config=config)
-
-
-def get_kqv_phi3(layer, fp_inps, args, attention_mask, position_ids, config=None):
-    """Extract logical K, Q, V tensors from the fused Phi-3/Phi-4 projection."""
-    return get_kqv(layer, fp_inps, args, attention_mask, position_ids, model_family="phi3", config=config)

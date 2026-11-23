@@ -11,7 +11,7 @@ from pathlib import Path
 from aftermath_kv.campaign import short_benchmarks as base
 from aftermath_kv.campaign.state import CampaignState
 
-MODELS = {**base.MODEL_CONFIGS, "llama2_7b": "llama2-7b-recalkv-budget.toml"}
+MODELS = {**base.MODEL_CONFIGS, "llama2_7b": "models/llama2-7b-recalkv-budget.toml"}
 
 
 @contextmanager

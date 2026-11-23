@@ -181,12 +181,12 @@ def compute_kv_compression_ratio(model_path: str, model_type: str, config=None) 
     """
     Compute KV cache compression ratio from saved config files.
     
-    For compressed models (eigen/stief), compares the per-layer ranks
+    For compressed models (eigen/learned_qr), compares the per-layer ranks
     to the original full-rank dimensions.
     
     Args:
         model_path: Path to the model directory
-        model_type: One of "baseline", "eigen", "stief"
+        model_type: One of "baseline", "eigen", "learned_qr"
         config: Optional HuggingFace config (loaded if not provided)
         
     Returns:
@@ -224,7 +224,7 @@ def compute_kv_compression_ratio(model_path: str, model_type: str, config=None) 
             "model_type": "baseline",
         }
     
-    if model_type not in {"eigen", "stief", "palu", "recalkv", "matryoshka_kv"}:
+    if model_type not in {"eigen", "learned_qr", "palu", "recalkv", "matryoshka_kv"}:
         raise ValueError(f"Unknown model_type: {model_type}")
 
     if model_type in {"palu", "recalkv", "matryoshka_kv"}:
@@ -393,7 +393,7 @@ def reset_eval_memory_stats(device_ids):
 
 def load_model(args):
     """
-    Load model based on model_type (baseline, eigen, stief).
+    Load model based on model_type (baseline, eigen, learned_qr).
     Supports both Llama and Qwen3 model families.
     """
     from transformers import AutoConfig, AutoTokenizer
@@ -429,7 +429,7 @@ def load_model(args):
             revision=args.revision,
         )
         
-    elif args.model_type in {"eigen", "stief"}:
+    elif args.model_type in {"eigen", "learned_qr"}:
         from aftermath_kv.runtime.loading import load_low_rank_model
 
         rank_config = load_rank_config(args.model_path)
@@ -502,8 +502,8 @@ def setup_parser() -> argparse.ArgumentParser:
                         help="Path to model (HF model name or local path)")
     parser.add_argument("--revision", type=str, default=None, help="Pinned Hugging Face revision")
     parser.add_argument("--model_type", type=str, default="baseline",
-                        choices=["baseline", "eigen", "stief", "palu", "recalkv", "matryoshka_kv"],
-                        help="Checkpoint adapter; use palu for PALU/AfterMath, stief for MLP+QR/DirectQR")
+                        choices=["baseline", "eigen", "learned_qr", "palu", "recalkv", "matryoshka_kv"],
+                        help="Checkpoint adapter; use palu for PALU/AfterMath, learned_qr for MLP+QR/DirectQR")
     parser.add_argument("--cache_dir", type=str, default="./HF_cache",
                         help="Cache directory for models and datasets")
     parser.add_argument("--dtype", choices=("float16", "bfloat16", "float32"), default=None,

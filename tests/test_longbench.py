@@ -156,7 +156,7 @@ def test_qwen3_32b_matched_8k_longbench_campaign(capsys, ratio):
     main(["campaign", "longbench", "--config", str(path), "--dry-run"])
     payload = json.loads(capsys.readouterr().out)
     assert payload["target_ratio"] == ratio
-    assert payload["methods"] == ["palu", "palu_decoder_refined", "recalkv"]
+    assert payload["methods"] == ["palu", "aftermath", "recalkv"]
     assert payload["build_tasks"] == 3
     assert payload["evaluation_tasks"] == 63
 
@@ -165,7 +165,7 @@ def test_qwen3_32b_matched_8k_longbench_campaign(capsys, ratio):
     ("gpu", "methods", "build_tasks"),
     (
         (0, ["baseline", "palu"], 1),
-        (1, ["recalkv", "palu_decoder_refined"], 2),
+        (1, ["recalkv", "aftermath"], 2),
     ),
 )
 def test_phi4_14b_longbench_campaign_dry_run(capsys, gpu, methods, build_tasks):

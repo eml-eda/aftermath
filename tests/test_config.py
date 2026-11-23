@@ -27,10 +27,10 @@ revision = "abc123"
 family = "qwen3"
 
 [pipeline]
-methods = ["baseline", "stief"]
+methods = ["baseline", "learned_qr"]
 stages = ["evaluate"]
 
-[method.stief]
+[method.learned_qr]
 epochs = 3
 """,
     )
@@ -42,8 +42,8 @@ epochs = 3
     assert config.model.revision == "abc123"
     assert config.calibration.num_samples == 128
     assert config.evaluation.max_length == 2048
-    assert config.methods == ("baseline", "stief")
-    assert config.options_for("stief")["epochs"] == 3
+    assert config.methods == ("baseline", "learned_qr")
+    assert config.options_for("learned_qr")["epochs"] == 3
 
 
 @pytest.mark.parametrize(
@@ -73,19 +73,18 @@ def test_committed_configs_parse():
 
 
 @pytest.mark.parametrize("filename", (
-    "qwen3-8b.toml", "qwen3-8b-recalkv-budget.toml", "phi4-14b-recalkv-budget.toml",
+    "models/qwen3-8b.toml", "models/qwen3-8b-recalkv-budget.toml", "models/phi4-14b-recalkv-budget.toml",
 ))
-def test_grouped_model_configs_preserve_previous_paths(filename):
-    canonical = config_path(f"models/{filename}")
-    assert config_path(filename) == canonical
+def test_grouped_model_configs_resolve(filename):
+    canonical = config_path(filename)
     assert config_path(f"configs/{filename}") == canonical
-    assert config_path(canonical.parent.parent / filename) == canonical
+    assert config_path(canonical) == canonical
     assert canonical.is_file()
 
 
 def test_missing_absolute_config_does_not_select_a_bundled_namesake(tmp_path):
     with pytest.raises(FileNotFoundError):
-        config_path(tmp_path / "qwen3-8b.toml")
+        config_path(tmp_path / "models/qwen3-8b.toml")
 
 
 def test_config_loads_separate_update_budget(tmp_path):

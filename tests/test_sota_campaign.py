@@ -17,7 +17,7 @@ def test_sota_campaign_matrices_are_complete(capsys) -> None:
     for path in CONFIGS:
         main(["campaign", "sota", "--config", str(path), "--dry-run"])
         payload = json.loads(capsys.readouterr().out)
-        assert payload["methods"] == ["palu_plus_plus", "matryoshka_kv", "recalkv"]
+        assert payload["methods"] == ["aftermath", "matryoshka_kv", "recalkv"]
         assert payload["target_ratios"] == [0.9, 0.8, 0.7, 0.6]
         expected_seeds = 1 if "32b" in path.name else 3
         assert payload["pipeline_tasks"] == expected_seeds * 3 + 1
@@ -28,7 +28,7 @@ def test_generated_configs_encode_new_method_options(tmp_path) -> None:
     campaign = CampaignConfig.from_toml(CONFIGS[0])
     runner = CampaignRunner(campaign, REPO_ROOT)
     object.__setattr__(runner, "root", tmp_path)
-    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/qwen3-8b.toml")
+    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/models/qwen3-8b.toml")
     common = dict(
         experiment=experiment,
         parameterization="unused",

@@ -140,7 +140,7 @@ class ExperimentConfig:
                 max_length=int(evaluation.get("max_length", 2048)),
                 limit=(float(evaluation["limit"]) if evaluation.get("limit") is not None else None),
             ),
-            methods=_csv_strings(pipeline.get("methods"), ("stief",)),
+            methods=_csv_strings(pipeline.get("methods"), ("learned_qr",)),
             stages=_csv_strings(pipeline.get("stages"), ("fit", "select", "build", "evaluate")),
             method_options={str(k).lower(): dict(v) for k, v in raw.get("method", {}).items()},
             source_path=source_path,

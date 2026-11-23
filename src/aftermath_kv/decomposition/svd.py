@@ -114,10 +114,12 @@ def decompose_llama_layer(layer, fp_inps, args, num_heads, layer_id, attention_m
             - basis_v: SVD basis vectors for values (per head) [num_heads, head_dim, head_dim]
             - eval_v: Normalized singular values for values [num_heads, head_dim]
     """
-    from aftermath_kv.decomposition.hooks import get_kqv_llama
+    from aftermath_kv.decomposition.hooks import get_kqv
     
     # Extract K, Q, V activations using forward hooks
-    feat_k, feat_q, feat_v = get_kqv_llama(layer, fp_inps, args, attention_mask, position_ids)
+    feat_k, feat_q, feat_v = get_kqv(
+        layer, fp_inps, args, attention_mask, position_ids, model_family="llama"
+    )
     
     threshold = args.eigen_attn_params['threshold']
     
@@ -168,7 +170,7 @@ def decompose_qwen_layer(layer, fp_inps, args, num_heads, layer_id, attention_ma
             - basis_v: SVD basis vectors for values (per head) [num_heads, head_dim, head_dim]
             - eval_v: Normalized singular values for values [num_heads, head_dim]
     """
-    from aftermath_kv.decomposition.hooks import get_kqv_qwen
+    from aftermath_kv.decomposition.hooks import get_kqv
     
     # Extract K, Q, V activations using forward hooks
     # Note: For Qwen3, we need to pass the config for position embeddings in transformers 4.57+
@@ -176,7 +178,9 @@ def decompose_qwen_layer(layer, fp_inps, args, num_heads, layer_id, attention_ma
     if config is None and hasattr(layer, 'self_attn') and hasattr(layer.self_attn, 'config'):
         config = layer.self_attn.config
     
-    feat_k, feat_q, feat_v = get_kqv_qwen(layer, fp_inps, args, attention_mask, position_ids, config=config)
+    feat_k, feat_q, feat_v = get_kqv(
+        layer, fp_inps, args, attention_mask, position_ids, model_family="qwen", config=config
+    )
     
     threshold = args.eigen_attn_params['threshold']
     
@@ -204,10 +208,10 @@ def decompose_qwen_layer(layer, fp_inps, args, num_heads, layer_id, attention_ma
 
 def decompose_phi3_layer(layer, fp_inps, args, num_heads, layer_id, attention_mask, position_ids, model_family="phi3"):
     """PCA bases for Phi-3-family fused-QKV attention."""
-    from aftermath_kv.decomposition.hooks import get_kqv_phi3
+    from aftermath_kv.decomposition.hooks import get_kqv
     config = getattr(layer.self_attn, "config", getattr(args, "model_config", None))
-    feat_k, _feat_q, feat_v = get_kqv_phi3(
-        layer, fp_inps, args, attention_mask, position_ids, config=config
+    feat_k, _feat_q, feat_v = get_kqv(
+        layer, fp_inps, args, attention_mask, position_ids, model_family="phi3", config=config
     )
     threshold = args.eigen_attn_params["threshold"]
     basis_kq, eval_kq = generate_basis_vectors_per_layer(

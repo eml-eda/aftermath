@@ -61,7 +61,7 @@ def test_new_adapter_does_not_call_uniform_basis_extraction(tmp_path):
     eigen.fit(context)
     eigen.build(context)
     assert len(commands) == 1
-    assert commands[0][0] == "eigen_budget.py"
+    assert commands[0][0] == "aftermath_kv.commands.eigen_budget"
     assert "--target_kv_ratio" in commands[0]
 
 

@@ -70,7 +70,7 @@ def diagnostic_fixture(tmp_path):
     rows = [{"method": method, "layer": layer, "samples": 2, "tokens": 16,
              "attention_relative_frobenius": .2, "decoder_relative_frobenius": .1,
              "decoder_cosine": .99}
-            for method in ("palu", "palu_decoder_refined") for layer in range(3)]
+            for method in ("palu", "aftermath") for layer in range(3)]
     path = tmp_path / "results.json"
     path.write_text(json.dumps({"status": "succeeded", "protocol": protocol, "rows": rows}))
     return path

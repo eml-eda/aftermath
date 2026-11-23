@@ -10,8 +10,8 @@ attention, residual connections, and the MLP.
 [Paper](https://arxiv.org/abs/2601.21686) · [Reproduce experiments](docs/REPRODUCE.md) ·
 [Protocols](docs/PROTOCOLS.md) · [MIT license](LICENSE)
 
-The linked paper is the original StiefAttention preprint; the AfterMath citation
-will be updated. Earlier experiments call AfterMath **PALU++**.
+The linked preprint is the current citation; an AfterMath-specific citation
+will be added when available.
 
 ## Install
 

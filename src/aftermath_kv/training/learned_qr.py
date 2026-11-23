@@ -1,5 +1,5 @@
 """
-Training functions for stief projection aftermath_kv.models.
+Training functions for learned_qr projection aftermath_kv.models.
 
 Supports both Llama and Qwen3 architectures.
 """
@@ -15,8 +15,8 @@ from tqdm import tqdm
 
 from aftermath_kv.data.projections import (
     EarlyStopping,
+    LearnedQRProjectionDataset,
     MultiHeadProjectionDataset,
-    StiefProjectionDataset,
 )
 from aftermath_kv.decomposition.factors import (
     factor_diagnostics,
@@ -38,14 +38,14 @@ from aftermath_kv.training.losses import (
 def get_decoder_layer_class(model_family):
     """Get the appropriate decoder layer class for the model family."""
     if model_family == "llama":
-        from aftermath_kv.models.decompose_modules import LlamaStiefAttnDecoderLayer
-        return LlamaStiefAttnDecoderLayer
+        from aftermath_kv.models.decompose_modules import LlamaLearnedQRAttnDecoderLayer
+        return LlamaLearnedQRAttnDecoderLayer
     elif model_family == "qwen":
-        from aftermath_kv.models.decompose_modules import Qwen3StiefAttnDecoderLayer
-        return Qwen3StiefAttnDecoderLayer
+        from aftermath_kv.models.decompose_modules import Qwen3LearnedQRAttnDecoderLayer
+        return Qwen3LearnedQRAttnDecoderLayer
     elif model_family == "phi3":
-        from aftermath_kv.models.decompose_modules import Phi3StiefAttnDecoderLayer
-        return Phi3StiefAttnDecoderLayer
+        from aftermath_kv.models.decompose_modules import Phi3LearnedQRAttnDecoderLayer
+        return Phi3LearnedQRAttnDecoderLayer
     else:
         raise ValueError(f"Unknown model family: {model_family}")
 
@@ -275,7 +275,7 @@ def train_model_keys(
     early_stopping_patience=None,
     early_stopping_min_delta=1e-6
 ):
-    """Train a stief projection model for attention keys."""
+    """Train a learned_qr projection model for attention keys."""
     training_started = time.monotonic()
     DecoderLayer = get_decoder_layer_class(model_family)
     
@@ -352,7 +352,7 @@ def train_model_keys(
             output_hr_list.append(_extract_hidden_states(layer(inp, **kwargs)).detach().cpu())
         output_hr = torch.cat(output_hr_list, dim=0)
 
-    dataset = StiefProjectionDataset(X, fp_inps, output_hr)
+    dataset = LearnedQRProjectionDataset(X, fp_inps, output_hr)
     dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True, num_workers=0)
     total_steps = max(1, len(dataloader) * num_epochs)
     max_steps = int(getattr(args, "max_steps", 0))
@@ -557,7 +557,7 @@ def train_all_values_jointly(
     early_stopping_patience=None,
     early_stopping_min_delta=1e-6
 ):
-    """Train stief projection models for all attention heads jointly."""
+    """Train learned_qr projection models for all attention heads jointly."""
     training_started = time.monotonic()
     DecoderLayer = get_decoder_layer_class(model_family)
     
@@ -852,7 +852,7 @@ def train_all_values_jointly(
     return value_factor
 
 
-def train_stief_layer(
+def train_learned_qr_layer(
     layer, 
     fp_inps, 
     args, 
@@ -865,7 +865,7 @@ def train_stief_layer(
     logger=None
 ):
     """
-    Train stief projections for a single decoder layer.
+    Train learned_qr projections for a single decoder layer.
     
     Supports both Llama and Qwen3 architectures.
     """
@@ -934,10 +934,3 @@ def train_stief_layer(
         logger.info(f"Layer {layer_id}: Saved bases for rank K={rk}, V={rv}")
     
     return layer_bases
-
-
-# Backward compatibility alias
-def train_stief_llama_layer(*args, **kwargs):
-    """Legacy function - calls train_stief_layer with model_family='llama'."""
-    kwargs['model_family'] = 'llama'
-    return train_stief_layer(*args, **kwargs)

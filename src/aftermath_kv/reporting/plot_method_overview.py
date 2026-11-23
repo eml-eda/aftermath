@@ -47,15 +47,13 @@ STYLES = {
         "label": "PALU",
         "ls": "-",
     },
-    "palu_decoder_refined": {
+    "aftermath": {
         "color": COLORS["palette"][2],
         "marker": "D",
         "label": METHOD_NAME,
         "ls": "-",
     },
-    "palu_plus_plus": {"color": COLORS["palette"][2], "marker": "D", "label": METHOD_NAME, "ls": "-"},
-    "aftermath": {"color": COLORS["palette"][2], "marker": "D", "label": METHOD_NAME, "ls": "-"},
-    "palu_decoder_refined_tuned": {
+    "aftermath_tuned": {
         "color": "#008B8B", "marker": "o", "label": f"{METHOD_NAME} (tuned)", "ls": "--",
     },
     "matryoshka_kv": {"color": COLORS["palette"][3], "marker": "X", "label": "MatryoshkaKV", "ls": "-"},
@@ -68,10 +66,8 @@ METHOD_ORDER = (
     "matryoshka_kv",
     "recalkv",
     "palu",
-    "palu_decoder_refined",
-    "palu_plus_plus",
     "aftermath",
-    "palu_decoder_refined_tuned",
+    "aftermath_tuned",
 )
 
 

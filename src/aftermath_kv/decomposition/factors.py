@@ -1,4 +1,4 @@
-"""Trainable low-rank factor parameterizations used by StiefAttention.
+"""Trainable low-rank factor parameterizations used by LearnedQR.
 
 The original implementation represented every compression using an orthogonal
 basis ``U`` and reconstructed activations with ``U @ U.T``.  This module makes

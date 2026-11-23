@@ -87,7 +87,7 @@ def _result_rows(
             if ratio is not None:
                 achieved = ratio
         if all(value is not None for value in values.values()) and achieved is not None:
-            row_label = label or (method if method != "stief" else name.split("-seed_", 1)[0])
+            row_label = label or (method if method != "learned_qr" else name.split("-seed_", 1)[0])
             rows.append(
                 {
                     "method": row_label,
@@ -232,7 +232,7 @@ def run_focused_comparison(
                 (
                     (
                         f"mlp_qr-seed_{seed}",
-                        "stief",
+                        "learned_qr",
                         "mlp_qr",
                         "random_orthogonal",
                         0.005,
@@ -241,7 +241,7 @@ def run_focused_comparison(
                     ),
                     (
                         f"direct_qr-seed_{seed}",
-                        "stief",
+                        "learned_qr",
                         "direct_qr",
                         str(decision["initialization"]),
                         float(decision["learning_rate"]),
@@ -293,7 +293,7 @@ def run_focused_comparison(
                 config_path,
                 stage="method_comparison",
                 name=name,
-                expected_hours=18 if method == "stief" else (8 if method == "palu" else 2),
+                expected_hours=18 if method == "learned_qr" else (8 if method == "palu" else 2),
                 priority=40,
             )
             runner._run_tasks(state, (task,))
@@ -304,7 +304,7 @@ def run_focused_comparison(
                     row["pipeline_seconds"] = elapsed
                 comparison_rows.extend(new_rows)
                 experiment = runner.root / "experiments" / name
-                for method_dir in ("stief", "palu"):
+                for method_dir in ("learned_qr", "palu"):
                     for child in ("models", "state"):
                         path = experiment / method_dir / child
                         if path.is_dir():

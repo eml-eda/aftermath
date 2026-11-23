@@ -141,19 +141,19 @@ def run_plots(config: ExperimentConfig, *, dry_run: bool = False) -> None:
     repo_root = work_root()
     baseline = ArtifactPaths.for_method(config.output_root, config.name, "baseline").results
     eigen = ArtifactPaths.for_method(config.output_root, config.name, "eigen").results
-    stief = ArtifactPaths.for_method(config.output_root, config.name, "stief").results
+    learned_qr = ArtifactPaths.for_method(config.output_root, config.name, "learned_qr").results
     palu = ArtifactPaths.for_method(config.output_root, config.name, "palu").results
     output = config.output_root / config.name / "plots"
     command = [
-        *python_command("plots/plot_results.py"),
+        *python_command("aftermath_kv.reporting.plot_results"),
         "--baseline_dir",
         str(baseline),
         "--eigen_dir",
         str(eigen),
         "--palu_dir",
         str(palu),
-        "--stief_dir",
-        str(stief),
+        "--learned_qr_dir",
+        str(learned_qr),
         "--output_dir",
         str(output),
     ]

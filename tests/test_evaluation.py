@@ -43,12 +43,12 @@ def test_ppl_forwards_requested_sequence_length(monkeypatch):
 
 def test_fake_quant_loader_forwards_revision():
     args = setup_parser().parse_args(
-        ["--stief_model", "local-model", "--revision", "pinned-commit"]
+        ["--learned_qr_model", "local-model", "--revision", "pinned-commit"]
     )
-    loader_args = make_loader_args(args, "local-model", "stief")
+    loader_args = make_loader_args(args, "local-model", "learned_qr")
     assert loader_args.revision == "pinned-commit"
 
 
 def test_fake_quant_loader_revision_defaults_to_none():
-    args = setup_parser().parse_args(["--stief_model", "local-model"])
-    assert make_loader_args(args, "local-model", "stief").revision is None
+    args = setup_parser().parse_args(["--learned_qr_model", "local-model"])
+    assert make_loader_args(args, "local-model", "learned_qr").revision is None

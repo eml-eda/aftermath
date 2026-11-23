@@ -16,7 +16,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from aftermath_kv.artifacts import sha256_file
-from aftermath_kv.paths import source_file, work_root
+from aftermath_kv.paths import module_file, work_root
 from aftermath_kv.research.common import TASKS, _metric, _save, development_gate
 from aftermath_kv.research.phi_allocation import ALLOCATIONS, allocation_profile
 from aftermath_kv.research.phi_preservation import MODEL, REVISION, VARIANTS
@@ -119,14 +119,14 @@ def run(args: argparse.Namespace) -> None:
     root.mkdir(parents=True, exist_ok=True)
     with (root / "runner.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        files = ("aftermath_kv/campaign/phi_allocation.py", "aftermath_kv/phi_allocation.py",
-                 "aftermath_kv/phi_preservation.py", "aftermath_kv/palu_finetune.py",
-                 "aftermath_kv/phi_hparam_screen.py", "aftermath_kv/phi_fullrank_precision.py",
-                 "aftermath_kv/phi_streaming.py", "aftermath_kv/modeling.py", "aftermath_kv/palu.py",
-                 "aftermath_kv/campaign/phi_recovery.py", "models/modeling_phi3_compressed.py",
-                 "eval/evaluate.py")
+        files = ("aftermath_kv.campaign.phi_allocation", "aftermath_kv.research.phi_allocation",
+                 "aftermath_kv.research.phi_preservation", "aftermath_kv.training.palu",
+                 "aftermath_kv.research.phi_hparam_screen", "aftermath_kv.research.phi_fullrank_precision",
+                 "aftermath_kv.research.phi_streaming", "aftermath_kv.runtime.loading", "aftermath_kv.decomposition.palu",
+                 "aftermath_kv.research.common", "aftermath_kv.models.modeling_phi3_compressed",
+                 "aftermath_kv.evaluation.evaluate")
         manifest = {"config": identity, "inputs": fingerprints, "profiles": profiles,
-                    "source_sha256": {file: sha256_file(source_file(file)) for file in files}}
+                    "source_sha256": {file: sha256_file(module_file(file)) for file in files}}
         manifest = json.loads(json.dumps(manifest))
         manifest_path = root / "manifest.json"
         if manifest_path.exists() and json.loads(manifest_path.read_text()) != manifest:

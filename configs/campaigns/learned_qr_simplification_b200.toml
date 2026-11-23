@@ -1,5 +1,5 @@
 [campaign]
-name = "stief-simplification-b200-results-only-v4"
+name = "learned_qr-simplification-b200-results-only-v4"
 output_root = "artifacts"
 wall_clock_hours = 336
 finalization_reserve_hours = 2

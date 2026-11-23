@@ -10,7 +10,7 @@ def test_new_artifact_rank_config_round_trip(tmp_path):
     write_artifact_manifest(
         tmp_path,
         artifact_type="compressed_model",
-        method_id="stief",
+        method_id="learned_qr",
         model_id="local/model",
         model_revision="abc",
         rank_config=ranks,
@@ -30,7 +30,7 @@ def test_legacy_rank_configs_remain_readable(tmp_path):
 
 def test_sha256_is_stable(tmp_path):
     path = tmp_path / "data.bin"
-    path.write_bytes(b"stief")
+    path.write_bytes(b"learned_qr")
 
-    assert sha256_file(path) == "ba354685ca962d1a4cc7d7d6034789e0ba2d19f6bac23b5916680390948859be"
+    assert sha256_file(path) == "64a22c3915077d73e1db81c81ce0eca5244384f6e538ba5d78dc349321e522ba"
 

@@ -37,10 +37,10 @@ def test_evaluation_only_never_trains_or_runs_math(tmp_path, monkeypatch):
     jobs = []
     monkeypatch.setattr(weekend_short, "_valid_build", lambda *args: True)
     monkeypatch.setattr(weekend_short, "_run_job", lambda root, state, job, **kwargs: jobs.append(job))
-    weekend_short.run(tmp_path, "rene1", evaluate_only=True, method="palu_plus_plus")
+    weekend_short.run(tmp_path, "rene1", evaluate_only=True, method="aftermath")
     assert len(jobs) == 50
     assert all(job.stage == "evaluate" and job.task in SHORT_TASKS for job in jobs)
-    assert all(job.method == "palu_plus_plus" for job in jobs)
+    assert all(job.method == "aftermath" for job in jobs)
 
 
 def test_evaluation_only_rejects_missing_checkpoint_before_launch(tmp_path, monkeypatch):
@@ -48,7 +48,7 @@ def test_evaluation_only_rejects_missing_checkpoint_before_launch(tmp_path, monk
 
     monkeypatch.setattr(weekend_short, "_valid_build", lambda *args: False)
     with pytest.raises(RuntimeError, match="retained checkpoints"):
-        weekend_short.run(tmp_path, "rene1", evaluate_only=True, method="palu_plus_plus")
+        weekend_short.run(tmp_path, "rene1", evaluate_only=True, method="aftermath")
     assert not (tmp_path / "partitions").exists()
 
 
@@ -69,7 +69,7 @@ def test_paused_math_does_not_claim_task_or_launch_process(tmp_path, capsys):
 
 def test_refined_palu_uses_same_fit_state_and_one_seed(tmp_path):
     base = experiment(tmp_path, "qwen3_8b", "palu", 0.5)
-    refined = experiment(tmp_path, "qwen3_8b", "palu_plus_plus", 0.5)
+    refined = experiment(tmp_path, "qwen3_8b", "aftermath", 0.5)
     assert base.seed == refined.seed == 1
     assert base.calibration.num_samples == refined.calibration.num_samples == 256
     assert refined.update.num_samples == 256

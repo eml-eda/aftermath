@@ -49,14 +49,14 @@ REFINEMENT = {
     "qwen3_32b": (50, 3e-4, 1),
 }
 PARTITIONS = {
-    "local": {"qwen3_8b": ("baseline", "eigen", "palu", "palu_plus_plus")},
+    "local": {"qwen3_8b": ("baseline", "eigen", "palu", "aftermath")},
     "rene1": {
-        "llama3_8b": ("baseline", "eigen", "palu", "palu_plus_plus", "recalkv"),
-        "qwen3_14b": ("baseline", "eigen", "palu", "palu_plus_plus", "recalkv"),
+        "llama3_8b": ("baseline", "eigen", "palu", "aftermath", "recalkv"),
+        "qwen3_14b": ("baseline", "eigen", "palu", "aftermath", "recalkv"),
         "qwen3_8b": ("recalkv",),
     },
     "rene0": {
-        "qwen3_32b": ("baseline", "eigen", "palu", "palu_plus_plus", "recalkv"),
+        "qwen3_32b": ("baseline", "eigen", "palu", "aftermath", "recalkv"),
     },
 }
 
@@ -66,7 +66,7 @@ def _digest(value: Any) -> str:
 
 
 def _method_id(label: str) -> str:
-    return "palu" if label == "palu_plus_plus" else label
+    return "palu" if label == "aftermath" else label
 
 
 def _ratio_key(ratio: float | None) -> str:
@@ -90,7 +90,7 @@ def experiment(root: Path, model: str, label: str, ratio: float | None) -> Exper
             "rank_block_size": 8,
             "target_kv_ratios": [ratio or RATIOS[0]],
         }
-        if label == "palu_plus_plus":
+        if label == "aftermath":
             steps, rate, batch_size = REFINEMENT[model]
             options.update(
                 decoder_finetune=True,
@@ -200,7 +200,7 @@ def _model_weights(path: Path) -> bool:
         if config.get("model_type") != "phi3" or not artifact.get("model", {}).get("revision"):
             return False
         method = artifact.get("method")
-        if method in {"eigen", "stief"}:
+        if method in {"eigen", "learned_qr"}:
             ranks = json.loads((path / "rank_config.json").read_text())
             required = {"q_proj.weight", "k_proj_low.weight", "k_proj_up.weight",
                         "v_proj_low.weight", "o_proj_up.weight"}
@@ -475,7 +475,7 @@ def run(root: Path, partition: str, *, dry_run: bool = False,
             for method in methods:
                 if method == "baseline":
                     continue
-                if method != "palu_plus_plus" and not _run_job(
+                if method != "aftermath" and not _run_job(
                     root, state, Job(model, method, None, "fit"), reserve_gib=reserve
                 ):
                     continue
@@ -484,10 +484,10 @@ def run(root: Path, partition: str, *, dry_run: bool = False,
                         root, state, Job(model, method, ratio, "select"), reserve_gib=reserve
                     ):
                         continue
-                    if method == "palu_plus_plus" and not _expected(
+                    if method == "aftermath" and not _expected(
                         root, Job(model, "palu", ratio, "select")
                     ):
-                        print(f"DEFER {model}-palu_plus_plus-{ratio}: PALU selection missing", flush=True)
+                        print(f"DEFER {model}-aftermath-{ratio}: PALU selection missing", flush=True)
                         continue
                     if not _run_job(
                         root, state, Job(model, method, ratio, "build"), reserve_gib=reserve
@@ -563,7 +563,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--root", default="artifacts/campaigns/weekend-short-v1")
     parser.add_argument("--partition", choices=tuple(PARTITIONS))
     parser.add_argument("--model", choices=tuple(MODEL_CONFIGS))
-    parser.add_argument("--method", choices=("baseline", "eigen", "palu", "palu_plus_plus", "recalkv"))
+    parser.add_argument("--method", choices=("baseline", "eigen", "palu", "aftermath", "recalkv"))
     parser.add_argument("--ratio", type=float)
     parser.add_argument("--stage", choices=("fit", "select", "build"))
     parser.add_argument("--dry-run", action="store_true")

@@ -8,9 +8,9 @@ import torch
 import torch.nn as nn
 
 from aftermath_kv.models.decompose_modules import (
-    LlamaStiefAttnDecoderLayer,
-    Phi3StiefAttnDecoderLayer,
-    Qwen3StiefAttnDecoderLayer,
+    LlamaLearnedQRAttnDecoderLayer,
+    Phi3LearnedQRAttnDecoderLayer,
+    Qwen3LearnedQRAttnDecoderLayer,
 )
 from aftermath_kv.runtime.loading import full_kv_rank
 
@@ -232,11 +232,11 @@ def _grid_search_common(
     num_layers = len(layers)
     
     if model_family == "llama":
-        DecoderLayer = LlamaStiefAttnDecoderLayer
+        DecoderLayer = LlamaLearnedQRAttnDecoderLayer
     elif model_family == "qwen":
-        DecoderLayer = Qwen3StiefAttnDecoderLayer
+        DecoderLayer = Qwen3LearnedQRAttnDecoderLayer
     elif model_family == "phi3":
-        DecoderLayer = Phi3StiefAttnDecoderLayer
+        DecoderLayer = Phi3LearnedQRAttnDecoderLayer
     else:
         raise ValueError(f"Unknown model family: {model_family}")
 
@@ -591,7 +591,7 @@ def _grid_search_common(
             ax.set_yticklabels(rank_k_list_sorted)
             ax.set_xlabel('Rank V')
             ax.set_ylabel('Rank K')
-            ax.set_title(f'Layer {i} - Stief Reconstruction Error')
+            ax.set_title(f'Layer {i} - LearnedQR Reconstruction Error')
             plt.colorbar(im, ax=ax, label='Relative Error')
 
             for ik in range(len(rank_k_list_sorted)):
@@ -633,7 +633,7 @@ def _grid_search_common(
             with open(meta_path, 'w') as fh:
                 json.dump(meta, fh, indent=2)
 
-            logger.info(f"Saved stief error heatmap and results to {results_dir}")
+            logger.info(f"Saved learned_qr error heatmap and results to {results_dir}")
         except Exception as e:
             logger.error(f"Failed to save results for layer {i}: {e}")
 

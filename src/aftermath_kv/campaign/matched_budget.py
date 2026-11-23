@@ -9,16 +9,16 @@ _EIGEN = EIGEN_METHOD
 _MLP_QR = next(row for row in OVERVIEW_METHODS if row[0] == "mlp_qr")
 _DIRECT_QR = next(row for row in OVERVIEW_METHODS if row[0] == "direct_qr")
 _PALU = next(row for row in OVERVIEW_METHODS if row[0] == "palu")
-_PALU_PLUS_PLUS = next(row for row in OVERVIEW_METHODS if row[0] == "palu_decoder_refined")
+_AFTERMATH = next(row for row in OVERVIEW_METHODS if row[0] == "aftermath")
 PARTITIONS = {
     "baseline_eigen": ((_EIGEN,), True),
-    "stief_pair": ((_MLP_QR, _DIRECT_QR), False),
+    "learned_qr_pair": ((_MLP_QR, _DIRECT_QR), False),
     "all": (
-        (_PALU, _PALU_PLUS_PLUS, SOTA_METHOD_BY_ID["matryoshka_kv"], SOTA_METHOD_BY_ID["recalkv"]),
+        (_PALU, _AFTERMATH, SOTA_METHOD_BY_ID["matryoshka_kv"], SOTA_METHOD_BY_ID["recalkv"]),
         True,
     ),
-    "palu_pair": ((_PALU, _PALU_PLUS_PLUS), True),
-    "palu_pair_no_baseline": ((_PALU, _PALU_PLUS_PLUS), False),
+    "palu_pair": ((_PALU, _AFTERMATH), True),
+    "palu_pair_no_baseline": ((_PALU, _AFTERMATH), False),
     "sota_pair": (
         (SOTA_METHOD_BY_ID["matryoshka_kv"], SOTA_METHOD_BY_ID["recalkv"]),
         False,
@@ -26,7 +26,7 @@ PARTITIONS = {
     "baseline_palu": ((_PALU,), True),
     "recalkv": ((SOTA_METHOD_BY_ID["recalkv"],), False),
     "matryoshka_kv": ((SOTA_METHOD_BY_ID["matryoshka_kv"],), False),
-    "palu_plus_plus": ((_PALU_PLUS_PLUS,), False),
+    "aftermath": ((_AFTERMATH,), False),
 }
 
 

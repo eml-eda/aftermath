@@ -231,7 +231,7 @@ def test_phi3_low_rank_sidecar_round_trip(tmp_path) -> None:
     artifact.mkdir()
     compressed.config.save_pretrained(artifact)
     torch.save(attention_states(compressed), artifact / "phi3_attention_state.pt")
-    _write_sidecar_manifest(artifact, base, "stief")
+    _write_sidecar_manifest(artifact, base, "learned_qr")
     loaded = load_low_rank_model(
         str(artifact),
         config=compressed.config,
@@ -382,7 +382,7 @@ def test_phi3_bf16_sidecar_cached_prefill_and_decode_match_uncached(tmp_path, ki
     compressed = copy.deepcopy(original)
     if kind == "low_rank":
         _install_low_rank(compressed, rank=32)
-        method = "stief"
+        method = "learned_qr"
     else:
         _install_palu(compressed, rank=16)
         method = "palu"
@@ -429,13 +429,13 @@ def test_phi3_bf16_sidecar_cached_prefill_and_decode_match_uncached(tmp_path, ki
             assert cache.get_seq_length() == tokens.shape[-1]
 
 
-def test_phi3_stief_training_layer_full_rank_equivalence() -> None:
+def test_phi3_learned_qr_training_layer_full_rank_equivalence() -> None:
     from types import SimpleNamespace
 
     from transformers.models.phi3.modeling_phi3 import Phi3RotaryEmbedding
 
-    import aftermath_kv.training.stief  # noqa: F401
-    from aftermath_kv.models.decompose_modules import Phi3StiefAttnDecoderLayer
+    import aftermath_kv.training.learned_qr  # noqa: F401
+    from aftermath_kv.models.decompose_modules import Phi3LearnedQRAttnDecoderLayer
 
     torch.manual_seed(5)
     config = tiny_phi3_config()
@@ -443,7 +443,7 @@ def test_phi3_stief_training_layer_full_rank_equivalence() -> None:
     model = Phi3ForCausalLM(config).eval()
     source = model.model.layers[0]
     identity = torch.eye(16)
-    target = Phi3StiefAttnDecoderLayer(
+    target = Phi3LearnedQRAttnDecoderLayer(
         source, SimpleNamespace(), identity, 32, identity, 32, model.config, 0
     ).eval()
     hidden = torch.randn(1, 4, 64)

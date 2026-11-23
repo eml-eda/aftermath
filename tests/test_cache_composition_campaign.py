@@ -25,7 +25,7 @@ def settings():
 
 
 def test_matrix(settings):
-    ours = planned_jobs(settings, "palu_plus_plus", "all")
+    ours = planned_jobs(settings, "aftermath", "all")
     theirs = planned_jobs(settings, "recalkv", "all")
     assert len(ours) == 70
     assert len(theirs) == 53
@@ -35,7 +35,7 @@ def test_matrix(settings):
     assert len([x for x in theirs if x.get("mode") == "tiered"]) == 10
 
 
-@pytest.mark.parametrize("method", ["palu_plus_plus", "recalkv"])
+@pytest.mark.parametrize("method", ["aftermath", "recalkv"])
 def test_pipeline_configuration(settings, tmp_path, method):
     payload = experiment_payload(settings, method, 0.5, tmp_path)
     path = tmp_path / "experiment.toml"
@@ -45,7 +45,7 @@ def test_pipeline_configuration(settings, tmp_path, method):
     assert parsed.calibration.num_samples == 256
     assert parsed.update.sequence_length == 2048
     assert parsed.options_for(parsed.methods[0])["target_kv_ratios"] == [0.5]
-    if method == "palu_plus_plus":
+    if method == "aftermath":
         assert parsed.options_for("palu")["decoder_finetune"]
 
 
@@ -53,7 +53,7 @@ def test_dry_run_does_not_create_root(tmp_path, settings, capsys):
     settings["output_root"] = str(tmp_path / "absent")
     path = tmp_path / "study.toml"
     path.write_text(toml_text({"study": settings}))
-    main(["--config", str(path), "--method", "palu_plus_plus", "--dry-run"])
+    main(["--config", str(path), "--method", "aftermath", "--dry-run"])
     result = json.loads(capsys.readouterr().out)
     assert result["evaluation_jobs"] == 70
     assert not Path(settings["output_root"]).exists()
@@ -65,7 +65,7 @@ def test_checkpoint_rejects_plain_palu(settings, tmp_path):
     atomic_json(model / "artifact.json", {"method": "palu", "model": {
         "id": settings["model"], "revision": settings["revision"],
     }})
-    payload = experiment_payload(settings, "palu_plus_plus", 0.7, tmp_path)
+    payload = experiment_payload(settings, "aftermath", 0.7, tmp_path)
     payload["method"]["palu"]["decoder_finetune"] = False
     atomic_json(model.parent.parent / "run_manifest.json", {"config": payload})
     with pytest.raises(ValueError, match="recipe mismatch|decoder-refined"):
@@ -153,7 +153,7 @@ def test_report_tables_and_plots(tmp_path):
 
     from aftermath_kv.reporting.plot_cache_composition import report
 
-    for method in ("palu_plus_plus", "recalkv"):
+    for method in ("aftermath", "recalkv"):
         for mode in ("none", "evict", "tiered"):
             spec = {"kind": "longbench", "ratio": 0.7, "mode": mode,
                     "task": "longbench_qasper", **({"budget": 0.5} if mode != "none" else {})}

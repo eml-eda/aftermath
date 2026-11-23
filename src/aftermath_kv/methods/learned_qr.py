@@ -1,4 +1,4 @@
-"""StiefAttention method adapter."""
+"""LearnedQR method adapter."""
 
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ def fit(context) -> None:
     args.extend(
         (
             "--method",
-            "stief",
+            "learned_qr",
             "--batch_size_k",
             int(options.get("batch_size_k", 1)),
             "--batch_size_v",
@@ -103,7 +103,7 @@ def fit(context) -> None:
         args.extend(("--checkpoint_dir", context.paths.state / "checkpoints"))
     if bool(options.get("deterministic", True)):
         args.append("--deterministic")
-    context.run_python("main_training.py", *args)
+    context.run_python("aftermath_kv.commands.main_training", *args)
 
 
 def select(context) -> None:
@@ -122,12 +122,12 @@ def select(context) -> None:
     )
     if mode == "progressive_target":
         for ratio in as_list(options, "target_kv_ratios", (0.5, 0.6, 0.7, 0.8, 0.9)):
-            context.run_python("main_training.py", *args, "--target_kv_ratio", ratio)
+            context.run_python("aftermath_kv.commands.main_training", *args, "--target_kv_ratio", ratio)
     elif mode == "progressive":
         for budget in as_list(options, "error_budgets", (0.015, 0.03, 0.06, 0.09)):
-            context.run_python("main_training.py", *args, "--error_budget", budget)
+            context.run_python("aftermath_kv.commands.main_training", *args, "--error_budget", budget)
     else:
-        context.run_python("main_training.py", *args)
+        context.run_python("aftermath_kv.commands.main_training", *args)
 
 
 def _build_one(context, strategy: str, label: str, extra_args: list[object]) -> None:
@@ -152,7 +152,7 @@ def _build_one(context, strategy: str, label: str, extra_args: list[object]) -> 
         context.config.seed,
         *extra_args,
     ]
-    context.run_python("build_compressed_model.py", *args)
+    context.run_python("aftermath_kv.commands.build_compressed_model", *args)
     if not context.dry_run:
         write_model_metadata(context, model_dir)
 
@@ -185,21 +185,21 @@ def build(context) -> None:
                 ["--rank_k", rank, "--rank_v", rank],
             )
     else:
-        raise ValueError(f"Unsupported StiefAttention selection strategy: {strategy}")
+        raise ValueError(f"Unsupported LearnedQR selection strategy: {strategy}")
 
 
 def evaluate(context) -> None:
     variants = model_variants(context)
     if not variants:
-        raise FileNotFoundError(f"No StiefAttention models found in {context.paths.models}")
+        raise FileNotFoundError(f"No LearnedQR models found in {context.paths.models}")
     for model_dir in variants:
         evaluate_model(context, model_dir, context.paths.results / model_dir.name)
 
 
 register_method(
     MethodSpec(
-        method_id="stief",
-        display_name="StiefAttention",
+        method_id="learned_qr",
+        display_name="LearnedQR",
         description="Learned orthonormal low-rank KV-cache projections",
         handlers={"fit": fit, "select": select, "build": build, "evaluate": evaluate},
     )

@@ -38,7 +38,7 @@ def _get_qwen3_rope_theta(config):
     return 1000000.0
 
 class Qwen3LowRankAttention(nn.Module):
-    """Qwen3 stief attention with low-rank projections."""
+    """Qwen3 learned_qr attention with low-rank projections."""
     
     def __init__(self, rank_kq, rank_v, config: Qwen3Config, layer_idx: int | None = None):
         super().__init__()

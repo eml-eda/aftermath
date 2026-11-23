@@ -59,10 +59,10 @@ def _fuse_compact_linears(*modules: nn.Linear) -> nn.Linear:
 
 
 def _positions(cache: Any, layer_idx: int, position_ids: torch.Tensor) -> torch.Tensor:
-    values = getattr(cache, "stief_position_cache", None)
+    values = getattr(cache, "learned_qr_position_cache", None)
     if values is None:
         values = []
-        cache.stief_position_cache = values
+        cache.learned_qr_position_cache = values
     while len(values) <= layer_idx:
         values.append(None)
     current = position_ids[:1].detach()
@@ -84,7 +84,7 @@ def _sdpa_attention(module, query, key, value, attention_mask):
 
 
 class Phi3LowRankAttention(nn.Module):
-    """Shared-key/per-head-value projection used by Eigen and Stief variants."""
+    """Shared-key/per-head-value projection used by Eigen and LearnedQR variants."""
 
     def __init__(self, config, layer_idx: int, rank_k: int, rank_v: int) -> None:
         super().__init__()

@@ -64,7 +64,7 @@ def evaluate_model(context: RunContext, model_path: str | Path, result_dir: Path
     if context.config.runtime.multi_gpu:
         args.append("--multigpu")
         args.extend(("--devices", ",".join(str(x) for x in context.config.runtime.devices)))
-    context.run_python("eval/evaluate.py", *args)
+    context.run_python("aftermath_kv.evaluation.evaluate", *args)
 
 
 def write_model_metadata(context: RunContext, model_dir: Path) -> None:
@@ -72,11 +72,11 @@ def write_model_metadata(context: RunContext, model_dir: Path) -> None:
     # artifact manifest describes the previous checkpoint until this function
     # rewrites it, so it must not take precedence over metadata emitted by the
     # build that just completed.
-    stief_config_path = model_dir / "stief_config.json"
-    if context.method.method_id == "stief" and stief_config_path.exists():
+    learned_qr_config_path = model_dir / "learned_qr_config.json"
+    if context.method.method_id == "learned_qr" and learned_qr_config_path.exists():
         ranks = [
             [int(rank_k), int(rank_v)]
-            for rank_k, rank_v in json.loads(stief_config_path.read_text())
+            for rank_k, rank_v in json.loads(learned_qr_config_path.read_text())
         ]
     else:
         ranks = load_rank_config(model_dir)

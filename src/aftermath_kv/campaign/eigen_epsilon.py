@@ -69,8 +69,8 @@ def load_calibrated_selections(root: Path) -> dict:
             if not math.isclose(ratio, point["achieved_ratio"], abs_tol=1e-12):
                 raise ValueError(f"Inconsistent calibration cache ratio for {model}")
         for name, expected in entry["numerical_source_sha256"].items():
-            from aftermath_kv.paths import source_file
-            actual = hashlib.sha256(source_file(name).read_bytes()).hexdigest()
+            from aftermath_kv.paths import module_file
+            actual = hashlib.sha256(module_file(name).read_bytes()).hexdigest()
             if actual != expected:
                 raise ValueError(f"Calibration numerical source changed: {name}")
     return bundle["models"]

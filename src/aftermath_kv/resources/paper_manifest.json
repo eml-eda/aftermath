@@ -1,7 +1,6 @@
 {
   "schema_version": 1,
   "method_name": "AfterMath",
-  "legacy_method_names": ["PALU++", "BeyondAttention"],
   "publication_metadata": "Current citation: arXiv:2601.21686; AfterMath-specific citation forthcoming",
   "repository": "https://github.com/eml-eda/aftermath",
   "results_bundled": false,

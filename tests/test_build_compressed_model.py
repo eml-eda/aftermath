@@ -6,7 +6,7 @@ import torch
 from transformers import Qwen3Config
 
 from aftermath_kv.artifacts import load_rank_config
-from aftermath_kv.commands.build_compressed_model import build_stief_config_progressive_target
+from aftermath_kv.commands.build_compressed_model import build_learned_qr_config_progressive_target
 from aftermath_kv.methods.common import write_model_metadata
 from aftermath_kv.runtime.loading import attention_head_dim, full_kv_rank
 
@@ -32,20 +32,20 @@ def test_build_rejects_selection_saved_with_wrong_full_rank(tmp_path):
     )
     logger = SimpleNamespace(info=lambda _message: None)
 
-    with pytest.raises(ValueError, match="Rerun the Stief select stage"):
-        build_stief_config_progressive_target(tmp_path, 0.8, 64, logger, full_rank=1024)
+    with pytest.raises(ValueError, match="Rerun the LearnedQR select stage"):
+        build_learned_qr_config_progressive_target(tmp_path, 0.8, 64, logger, full_rank=1024)
 
 
-def test_stief_metadata_uses_fresh_build_config_over_stale_manifest(tmp_path):
+def test_learned_qr_metadata_uses_fresh_build_config_over_stale_manifest(tmp_path):
     stale_ranks = [[512, 512], [512, 512]]
     fresh_ranks = [[816, 712], [712, 712]]
     (tmp_path / "artifact.json").write_text(
-        json.dumps({"method": "stief", "rank_config": stale_ranks})
+        json.dumps({"method": "learned_qr", "rank_config": stale_ranks})
     )
-    (tmp_path / "stief_config.json").write_text(json.dumps(fresh_ranks))
+    (tmp_path / "learned_qr_config.json").write_text(json.dumps(fresh_ranks))
 
     context = SimpleNamespace(
-        method=SimpleNamespace(method_id="stief"),
+        method=SimpleNamespace(method_id="learned_qr"),
         config=SimpleNamespace(
             model=SimpleNamespace(model_id="Qwen/Qwen3-32B", revision="9216db5")
         ),

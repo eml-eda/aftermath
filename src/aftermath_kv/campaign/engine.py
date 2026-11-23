@@ -326,7 +326,7 @@ class CampaignRunner:
                 shutil.rmtree(path)
 
     def _prune_experiment_artifacts(self, experiment_name: str) -> None:
-        root = self.root / "experiments" / experiment_name / "stief"
+        root = self.root / "experiments" / experiment_name / "learned_qr"
         for name in ("models", "state"):
             path = root / name
             if path.is_dir():
@@ -596,11 +596,11 @@ class CampaignRunner:
                 'selection = "decoder_output"',
                 f"target_kv_ratios = {json.dumps(list(ratios))}",
             ))
-        elif method == "stief":
+        elif method == "learned_qr":
             factor, regularization, regularization_weight = variant_options(parameterization)
             lines.extend(
                 (
-                    "[method.stief]",
+                    "[method.learned_qr]",
                     'selection = "progressive_target"',
                     f"rank_k = {json.dumps(list(ranks))}",
                     f"rank_v = {json.dumps(list(ranks))}",
@@ -718,7 +718,7 @@ class CampaignRunner:
         dependency: str,
     ) -> list[TaskSpec]:
         tasks = []
-        root = self.root / "experiments" / experiment_name / "stief"
+        root = self.root / "experiments" / experiment_name / "learned_qr"
         for ratio in ratios:
             model = root / "models" / f"target_kv_ratio_{ratio}"
             for dataset in ("wikitext2", "c4"):
@@ -730,7 +730,7 @@ class CampaignRunner:
                         command=(
                             sys.executable,
                             "-m", "aftermath_kv.cache.fake_quant_ppl",
-                            "--stief_model",
+                            "--learned_qr_model",
                             str(model),
                             "--cache_dir",
                             str(experiment.model.cache_dir),
@@ -766,7 +766,7 @@ class CampaignRunner:
         dependency: str,
     ) -> list[TaskSpec]:
         tasks = []
-        bases = self.root / "experiments" / experiment_name / "stief" / "state" / "bases"
+        bases = self.root / "experiments" / experiment_name / "learned_qr" / "state" / "bases"
         model_name = experiment.model.model_id.rsplit("/", 1)[-1]
         for ratio in ratios:
             summary = bases / (f"grid_search_summary_progressive_target_{ratio}_{model_name}.json")
@@ -821,7 +821,7 @@ class CampaignRunner:
         ratios = self.config.validation.target_ratios[:2]
         for parameterization in finalists:
             experiment_name = f"qwen3_8b-{parameterization}-seed_2"
-            results = self.root / "experiments" / experiment_name / "stief" / "results"
+            results = self.root / "experiments" / experiment_name / "learned_qr" / "results"
             for ratio in ratios:
                 result_dir = results / f"target_kv_ratio_{ratio}"
                 for dataset in ("wikitext2", "c4"):
@@ -862,12 +862,12 @@ class CampaignRunner:
         group_sizes = tuple(group_sizes)
         rows = []
         for group_size in group_sizes:
-            experiment_name = f"qwen3_8b-stief-value_group_{group_size}"
+            experiment_name = f"qwen3_8b-learned_qr-value_group_{group_size}"
             result_dir = (
                 self.root
                 / "experiments"
                 / experiment_name
-                / "stief"
+                / "learned_qr"
                 / "results"
                 / "target_kv_ratio_0.8"
             )
@@ -1007,7 +1007,7 @@ class CampaignRunner:
                 config_path = self._generated_config(
                     primary,
                     name=name,
-                    method="stief",
+                    method="learned_qr",
                     parameterization=finalist,
                     initialization="random_orthogonal",
                     learning_rate=best_lr,
@@ -1055,7 +1055,7 @@ class CampaignRunner:
             llama_config = self._generated_config(
                 secondary,
                 name=llama_name,
-                method="stief",
+                method="learned_qr",
                 parameterization=winner,
                 initialization="random_orthogonal",
                 learning_rate=best_lr,
@@ -1115,11 +1115,11 @@ class CampaignRunner:
 
             group_sizes = (1, 2, 4, 8)
             for group_size in group_sizes:
-                group_name = f"qwen3_8b-stief-value_group_{group_size}"
+                group_name = f"qwen3_8b-learned_qr-value_group_{group_size}"
                 group_config = self._generated_config(
                     primary,
                     name=group_name,
-                    method="stief",
+                    method="learned_qr",
                     parameterization=winner,
                     initialization=best_initialization,
                     learning_rate=best_lr,
@@ -1163,7 +1163,7 @@ class CampaignRunner:
                 final_config = self._generated_config(
                     primary,
                     name=final_name,
-                    method="stief",
+                    method="learned_qr",
                     parameterization=winner,
                     initialization=best_initialization,
                     learning_rate=best_lr,

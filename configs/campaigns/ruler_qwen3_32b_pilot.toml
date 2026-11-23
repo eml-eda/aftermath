@@ -56,5 +56,5 @@ calibration_seed = 2
 lengths = [4096, 8192, 16384, 32768]
 chunk_size = 512
 eval_hours = 24
-methods = ["palu", "recalkv", "palu_plus_plus"]
+methods = ["palu", "recalkv", "aftermath"]
 include_baseline = true

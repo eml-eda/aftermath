@@ -48,7 +48,7 @@ def test_generated_baseline_and_palu_configs_are_method_specific(tmp_path):
     campaign = CampaignConfig.from_toml(FOCUSED_CONFIG)
     runner = CampaignRunner(campaign, REPO_ROOT)
     object.__setattr__(runner, "root", tmp_path)
-    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/qwen3-8b.toml")
+    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/models/qwen3-8b.toml")
     common = {
         "experiment": experiment,
         "parameterization": "unused",
@@ -65,13 +65,13 @@ def test_generated_baseline_and_palu_configs_are_method_specific(tmp_path):
     palu = runner._generated_config(name="palu", method="palu", group_size=4, **common).read_text()
 
     assert "[method.palu]" not in baseline
-    assert "[method.stief]" not in baseline
+    assert "[method.learned_qr]" not in baseline
     assert "[method.palu]" in palu
     assert "head_group_size = 4" in palu
 
 
 def test_result_rows_report_achieved_ratio(tmp_path):
-    result = tmp_path / "experiments/run/stief/results/target_kv_ratio_0.8"
+    result = tmp_path / "experiments/run/learned_qr/results/target_kv_ratio_0.8"
     result.mkdir(parents=True)
     for dataset, payload in {
         "wikitext2": {"ppl": {"wikitext2": 10.0}},
@@ -82,7 +82,7 @@ def test_result_rows_report_achieved_ratio(tmp_path):
         payload["compression"] = {"ratio": 0.797}
         (result / f"results_{dataset}.json").write_text(json.dumps(payload))
 
-    rows = _result_rows(tmp_path, "run", "stief", 3)
+    rows = _result_rows(tmp_path, "run", "learned_qr", 3)
 
     assert rows == [
         {

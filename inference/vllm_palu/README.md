@@ -45,7 +45,7 @@ numerical gates before timing any experimental backend.
 
 ```bash
 uv run --project inference/vllm_palu --no-sync palu-vllm prepare \
-  --palu-root PATH_TO_PALU_MODELS --palu-plus-plus-root PATH_TO_PALU_PLUS_PLUS_MODELS \
+  --palu-root PATH_TO_PALU_MODELS --aftermath-root PATH_TO_AFTERMATH_MODELS \
   --ratios 0.9 0.8 0.7 0.6 --output artifacts/inference/comparison
 
 CUDA_VISIBLE_DEVICES=0 uv run --project inference/vllm_palu --no-sync palu-vllm validate-campaign \

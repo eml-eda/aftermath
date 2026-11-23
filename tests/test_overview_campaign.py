@@ -22,7 +22,7 @@ def test_overview_dry_runs_describe_complete_matrix(capsys):
         description = json.loads(capsys.readouterr().out)
         assert description["model"] == expected_model
         assert description["methods"] == [
-            "mlp_qr", "direct_qr", "palu", "palu_decoder_refined",
+            "mlp_qr", "direct_qr", "palu", "aftermath",
         ]
         assert description["target_ratios"] == [0.9, 0.8, 0.7, 0.6]
         assert description["pipeline_tasks"] == 13
@@ -33,7 +33,7 @@ def test_overview_generated_configs_encode_the_four_methods(tmp_path):
     campaign = CampaignConfig.from_toml(CONFIGS[0][0])
     runner = CampaignRunner(campaign, REPO_ROOT)
     object.__setattr__(runner, "root", tmp_path)
-    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/qwen3-8b.toml")
+    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/models/qwen3-8b.toml")
 
     common = dict(
         experiment=experiment,
@@ -46,11 +46,11 @@ def test_overview_generated_configs_encode_the_four_methods(tmp_path):
         evaluation_tasks=("hellaswag", "mmlu", "wikitext2", "c4"),
     )
     mlp = runner._generated_config(
-        **common, name="mlp", method="stief", parameterization="mlp_qr",
+        **common, name="mlp", method="learned_qr", parameterization="mlp_qr",
         initialization="random_orthogonal", learning_rate=0.005,
     ).read_text()
     direct = runner._generated_config(
-        **common, name="direct", method="stief", parameterization="direct_qr",
+        **common, name="direct", method="learned_qr", parameterization="direct_qr",
         initialization="activation_svd", learning_rate=0.005,
     ).read_text()
     palu = runner._generated_config(

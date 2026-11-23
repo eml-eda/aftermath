@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate fake KV quantization on baseline, EigenAttention, and StiefAttention."""
+"""Evaluate fake KV quantization on baseline, EigenAttention, and LearnedQR."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from aftermath_kv.evaluation.evaluate import compute_kv_compression_ratio, load_
 MODEL_SPECS = (
     ("standard", "Standard Attention", "baseline", "standard_model"),
     ("eigen", "EigenAttention", "eigen", "eigen_model"),
-    ("stief", "StiefAttention", "stief", "stief_model"),
+    ("learned_qr", "LearnedQR", "learned_qr", "learned_qr_model"),
 )
 
 
@@ -393,12 +393,12 @@ def setup_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
             "Fake-quantize KV projection outputs and evaluate PPL for Standard, "
-            "EigenAttention, and StiefAttention aftermath_kv.models."
+            "EigenAttention, and LearnedQR aftermath_kv.models."
         )
     )
     parser.add_argument("--standard_model", type=str, default="", help="Baseline HF model path")
     parser.add_argument("--eigen_model", type=str, default="", help="EigenAttention model path")
-    parser.add_argument("--stief_model", type=str, default="", help="StiefAttention model path")
+    parser.add_argument("--learned_qr_model", type=str, default="", help="LearnedQR model path")
     parser.add_argument("--cache_dir", type=str, default="./HF_cache")
     parser.add_argument("--revision", type=str, default=None)
     parser.add_argument("--dataset", type=str, default="wikitext2", choices=["wikitext2", "c4"])
@@ -427,7 +427,7 @@ def main() -> None:
     if args.group_size <= 0:
         raise ValueError("--group_size must be positive")
     if not any(getattr(args, spec[3]) for spec in MODEL_SPECS):
-        raise ValueError("Provide at least one of --standard_model, --eigen_model, or --stief_model")
+        raise ValueError("Provide at least one of --standard_model, --eigen_model, or --learned_qr_model")
 
     bits_list = parse_csv_ints(args.bits)
     rows = []

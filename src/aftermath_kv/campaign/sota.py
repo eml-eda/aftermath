@@ -5,7 +5,7 @@ from __future__ import annotations
 from aftermath_kv.campaign.overview import run_method_overview
 
 SOTA_METHODS = (
-    ("palu_plus_plus", "palu", "unused", "activation_svd", 0.0, True),
+    ("aftermath", "palu", "unused", "activation_svd", 0.0, True),
     ("matryoshka_kv", "matryoshka_kv", "unused", "activation_svd", 1e-4, False),
     ("recalkv", "recalkv", "unused", "covariance_weighted", 0.0, False),
 )

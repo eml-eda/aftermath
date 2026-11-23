@@ -18,7 +18,7 @@ COLORS = set_style()
 STYLES = {
     "standard": {"color": COLORS["palette"][4], "marker": "s", "label": "Standard Attention"},
     "eigen": {"color": COLORS["palette"][3], "marker": "o", "label": "EigenAttention"},
-    "stief": {"color": COLORS["palette"][1], "marker": "^", "label": "StiefAttention"},
+    "learned_qr": {"color": COLORS["palette"][1], "marker": "^", "label": "LearnedQR"},
 }
 
 
@@ -182,8 +182,8 @@ def setup_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--include",
         type=str,
-        default="standard,eigen,stief",
-        help="Comma-separated models to plot: standard,eigen,stief",
+        default="standard,eigen,learned_qr",
+        help="Comma-separated models to plot: standard,eigen,learned_qr",
     )
     parser.add_argument(
         "--quant_scheme",
@@ -193,7 +193,7 @@ def setup_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--standard_baseline_json", type=str, default="", help="Optional FP16 baseline JSON for Standard Attention")
     parser.add_argument("--eigen_baseline_json", type=str, default="", help="Optional FP16 baseline JSON for EigenAttention")
-    parser.add_argument("--stief_baseline_json", type=str, default="", help="Optional FP16 baseline JSON for StiefAttention")
+    parser.add_argument("--learned_qr_baseline_json", type=str, default="", help="Optional FP16 baseline JSON for LearnedQR")
     parser.add_argument("--seqlen", type=int, default=2048)
     parser.add_argument("--batch_size", type=int, default=1)
     parser.add_argument("--group_size", type=int, default=None, help="Optional group-size filter")
@@ -234,7 +234,7 @@ def main() -> None:
         {
             "standard": args.standard_baseline_json,
             "eigen": args.eigen_baseline_json,
-            "stief": args.stief_baseline_json,
+            "learned_qr": args.learned_qr_baseline_json,
         },
     )
 

@@ -21,7 +21,7 @@ from aftermath_kv.cli import main
 from aftermath_kv.data.calibration import get_loaders
 from aftermath_kv.data.evaluation import c4_window_spec
 from aftermath_kv.data.prepare import token_identity, token_key
-from aftermath_kv.paths import COMMAND_MODULES, config_path, module_file, python_command
+from aftermath_kv.paths import config_path, module_file, python_command
 from aftermath_kv.reporting.paper import SHORT_TASKS, longbench_report, short_report
 
 
@@ -39,7 +39,7 @@ def test_short_profiles_preserve_paired_parent_and_budget(model, tmp_path):
         assert (config.calibration.num_samples, config.calibration.sequence_length) == (256, 1024)
         assert (config.update.num_samples, config.update.sequence_length, config.update.seed_offset) == (256, 2048, 10000)
         assert config.evaluation.tasks == SHORT_TASKS
-        if "palu_plus_plus" in job.key:
+        if "aftermath" in job.key:
             options = config.options_for("palu")
             assert options["shared_state_dir"] == str(tmp_path / "experiments" / f"{model}-seed_1-palu/palu/state")
             assert options["finetune_steps"] == (50 if model.startswith("qwen") else 64)
@@ -48,9 +48,9 @@ def test_short_profiles_preserve_paired_parent_and_budget(model, tmp_path):
 
 
 def test_refined_only_builds_parent_state_not_redundant_model(tmp_path):
-    jobs = reproduce.make_plan(config_path("paper/short/qwen3_8b.toml"), tmp_path, ("palu_plus_plus",))
+    jobs = reproduce.make_plan(config_path("paper/short/qwen3_8b.toml"), tmp_path, ("aftermath",))
     assert any(j.key.endswith("palu-fit") for j in jobs)
-    assert all("palu_plus_plus" in j.key for j in jobs if j.stage in {"build", "evaluate"})
+    assert all("aftermath" in j.key for j in jobs if j.stage in {"build", "evaluate"})
 
 
 @pytest.mark.parametrize("model", ("qwen3_8b", "qwen3_32b", "phi4_14b"))
@@ -62,16 +62,17 @@ def test_longbench_baseline_only(model, capsys):
     assert payload["evaluation_tasks"] == 21
 
 
-def test_module_entrypoints_do_not_require_old_paths():
-    for legacy, module in COMMAND_MODULES.items():
+def test_module_entrypoints():
+    for module in ("aftermath_kv.commands.main_training", "aftermath_kv.commands.palu_pipeline",
+                   "aftermath_kv.evaluation.evaluate", "aftermath_kv.commands.recalkv_pipeline"):
         assert module_file(module).is_file()
-        assert python_command(legacy, "--help") == [sys.executable, "-m", module, "--help"]
+        assert python_command(module, "--help") == [sys.executable, "-m", module, "--help"]
 
 
 @pytest.mark.parametrize("module", (
     "aftermath_kv.evaluation.layer_preservation",
     "aftermath_kv.research.decoder_objective_ablation",
-    "aftermath_kv.training.stief",
+    "aftermath_kv.training.learned_qr",
 ))
 def test_fresh_process_import_order(module, tmp_path):
     result = subprocess.run([sys.executable, "-c", f"import {module}"], cwd=tmp_path,
@@ -85,7 +86,7 @@ def test_c4_indices_are_small_text_resources():
     assert all(i >= 0 for i in spec["document_ids"] + spec["token_offsets"])
 
 
-@pytest.mark.parametrize("env_name", ("STIEF_DATA_DIR", "AFTERMATH_DATA_DIR"))
+@pytest.mark.parametrize("env_name", ("AFTERMATH_DATA_DIR",))
 def test_materialized_tokens_roundtrip_and_checksum(tmp_path, monkeypatch, env_name):
     identity = token_identity("wikitext2", 2, 1, 4, "tiny", "pinned")
     tokens = torch.arange(8).reshape(2, 4)
@@ -108,7 +109,7 @@ def test_materialized_tokens_roundtrip_and_checksum(tmp_path, monkeypatch, env_n
         reproduce._input_identity()
 
 
-@pytest.mark.parametrize("env_name", ("STIEF_PPL_INPUTS", "AFTERMATH_PPL_INPUTS"))
+@pytest.mark.parametrize("env_name", ("AFTERMATH_PPL_INPUTS",))
 def test_resume_checks_parents_and_fixed_evaluation_data(tmp_path, monkeypatch, env_name):
     profile = config_path("paper/short/qwen3_8b.toml")
     config = reproduce.make_plan(profile, tmp_path)[0].config
@@ -169,12 +170,12 @@ def test_short_report_missing_task_is_not_complete(tmp_path):
 
 
 def test_paper_table_uses_aftermath_label_without_changing_csv_ids(tmp_path):
-    _short_fixture(tmp_path / "input", method="palu_plus_plus")
+    _short_fixture(tmp_path / "input", method="aftermath")
     output = tmp_path / "report"
     result = short_report([tmp_path / "input"], output)
     assert result["complete_rows"] == 1
     assert "AfterMath" in (output / "short_table.tex").read_text()
-    assert "palu_plus_plus" in (output / "method_overview.csv").read_text()
+    assert "aftermath" in (output / "method_overview.csv").read_text()
 
 
 def test_longbench_partial_coverage_has_no_macro_score(tmp_path):

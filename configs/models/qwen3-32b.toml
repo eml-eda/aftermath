@@ -22,7 +22,7 @@ multi_gpu = false
 devices = []
 
 [pipeline]
-methods = ["baseline", "eigen", "palu", "stief"]
+methods = ["baseline", "eigen", "palu", "learned_qr"]
 stages = ["fit", "select", "build", "evaluate", "plot"]
 
 [evaluation]
@@ -42,7 +42,7 @@ head_group_size = 4
 rank_block_size = 32
 target_kv_ratios = [0.50, 0.60, 0.70, 0.80, 0.90]
 
-[method.stief]
+[method.learned_qr]
 selection = "progressive_target"
 rank_k = [920, 816, 712, 608, 512]
 rank_v = [920, 816, 712, 608, 512]

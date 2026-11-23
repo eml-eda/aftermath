@@ -12,7 +12,7 @@ from pathlib import Path
 import torch
 from torch.nn import functional as F
 
-from aftermath_kv.training.stief import _build_layer_kwargs, _forward_with_attention
+from aftermath_kv.training.learned_qr import _build_layer_kwargs, _forward_with_attention
 
 
 class PreservationMetrics:
@@ -88,11 +88,11 @@ def run(args) -> None:
     from aftermath_kv.runtime.loading import load_palu_model
     from aftermath_kv.training.palu import _capture_first_layer_inputs
 
-    checkpoints = {"palu": args.palu.resolve(), "palu_decoder_refined": args.ours.resolve()}
+    checkpoints = {"palu": args.palu.resolve(), "aftermath": args.ours.resolve()}
     if args.recalkv:
         checkpoints["recalkv"] = args.recalkv.resolve()
     metadata = {key: checkpoint_protocol(path)[0] for key, path in checkpoints.items()}
-    validate_pair(metadata["palu"], metadata["palu_decoder_refined"])
+    validate_pair(metadata["palu"], metadata["aftermath"])
     if min(args.nsamples, args.seqlen) <= 0:
         raise ValueError("Sample count and sequence length must be positive")
     if args.dry_run:

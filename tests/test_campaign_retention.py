@@ -18,12 +18,12 @@ from aftermath_kv.campaign.tasks import (
 from aftermath_kv.config import ExperimentConfig
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-CAMPAIGN_CONFIG = REPO_ROOT / "configs/campaigns/stief_simplification_b200.toml"
+CAMPAIGN_CONFIG = REPO_ROOT / "configs/campaigns/learned_qr_simplification_b200.toml"
 
 
 def test_campaign_local_training_does_not_checkpoint(tmp_path):
     campaign = CampaignConfig.from_toml(CAMPAIGN_CONFIG)
-    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/qwen3-8b.toml")
+    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/models/qwen3-8b.toml")
     task = local_training_task(
         REPO_ROOT,
         experiment,
@@ -54,7 +54,7 @@ def test_results_only_pruning_keeps_metrics_and_results(tmp_path):
     campaign = CampaignConfig.from_toml(CAMPAIGN_CONFIG)
     runner = CampaignRunner(campaign, REPO_ROOT)
     object.__setattr__(runner, "root", tmp_path)
-    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/qwen3-8b.toml")
+    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/models/qwen3-8b.toml")
     task = local_training_task(
         REPO_ROOT,
         experiment,
@@ -74,7 +74,7 @@ def test_results_only_pruning_keeps_metrics_and_results(tmp_path):
     assert not (task.output_dir / "bases").exists()
     assert (task.output_dir / "metrics.jsonl").is_file()
 
-    method_root = tmp_path / "experiments" / "trial" / "stief"
+    method_root = tmp_path / "experiments" / "trial" / "learned_qr"
     for name in ("models", "state", "results"):
         (method_root / name).mkdir(parents=True)
         (method_root / name / "marker").write_text(name)
@@ -87,7 +87,7 @@ def test_results_only_pruning_keeps_metrics_and_results(tmp_path):
 def test_screening_basis_is_pruned_only_after_scoring(tmp_path):
     campaign = CampaignConfig.from_toml(CAMPAIGN_CONFIG)
     runner = CampaignRunner(campaign, REPO_ROOT)
-    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/qwen3-8b.toml")
+    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/models/qwen3-8b.toml")
     fit = local_training_task(
         REPO_ROOT,
         experiment,
@@ -124,7 +124,7 @@ def test_screening_basis_is_pruned_only_after_scoring(tmp_path):
 
 
 def test_screening_declares_adjacent_fit_score_pairs(tmp_path):
-    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/qwen3-8b.toml")
+    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/models/qwen3-8b.toml")
     tasks = screening_tasks(
         REPO_ROOT,
         experiment,
@@ -162,7 +162,7 @@ def test_pipeline_artifacts_are_pruned_only_after_consumers_succeed(tmp_path):
         output_dir=tmp_path / "consumer",
     )
     state = CampaignState(tmp_path / "campaign.sqlite3")
-    method_root = tmp_path / "experiments" / "trial" / "stief"
+    method_root = tmp_path / "experiments" / "trial" / "learned_qr"
     for name in ("models", "state", "results"):
         (method_root / name).mkdir(parents=True)
     try:
@@ -183,7 +183,7 @@ def test_pipeline_artifacts_are_pruned_only_after_consumers_succeed(tmp_path):
 
 
 def test_screening_metrics_require_successful_score(tmp_path):
-    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/qwen3-8b.toml")
+    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/models/qwen3-8b.toml")
     fit = local_training_task(
         REPO_ROOT,
         experiment,
@@ -238,8 +238,8 @@ def test_head_grouping_decision_requires_and_uses_complete_results(tmp_path):
         result_dir = (
             tmp_path
             / "experiments"
-            / f"qwen3_8b-stief-value_group_{group_size}"
-            / "stief"
+            / f"qwen3_8b-learned_qr-value_group_{group_size}"
+            / "learned_qr"
             / "results"
             / "target_kv_ratio_0.8"
         )

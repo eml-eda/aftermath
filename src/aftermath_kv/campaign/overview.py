@@ -22,10 +22,10 @@ from aftermath_kv.campaign.state import CampaignState
 EIGEN_METHOD = ("eigen", "eigen", "unused", "activation_svd", 0.0, False)
 
 OVERVIEW_METHODS = (
-    ("mlp_qr", "stief", "mlp_qr", "random_orthogonal", 0.005, False),
-    ("direct_qr", "stief", "direct_qr", "activation_svd", 0.005, False),
+    ("mlp_qr", "learned_qr", "mlp_qr", "random_orthogonal", 0.005, False),
+    ("direct_qr", "learned_qr", "direct_qr", "activation_svd", 0.005, False),
     ("palu", "palu", "unused", "activation_svd", 0.0, False),
-    ("palu_decoder_refined", "palu", "unused", "activation_svd", 0.0, True),
+    ("aftermath", "palu", "unused", "activation_svd", 0.0, True),
 )
 
 
@@ -218,7 +218,7 @@ def run_method_overview(
                 expected_hours = 2
             elif method == "eigen":
                 expected_hours = 12
-            elif method == "stief":
+            elif method == "learned_qr":
                 expected_hours = 24 if "32b" in model_name else 8
             elif method == "matryoshka_kv":
                 expected_hours = 36 if "32b" in model_name else 12
@@ -248,7 +248,7 @@ def run_method_overview(
                     destination.mkdir(parents=True, exist_ok=True)
                     for metrics in method_state.glob("finetune_*.jsonl"):
                         shutil.copy2(metrics, destination / metrics.name)
-                for method_dir in ("stief", "palu", "matryoshka_kv", "recalkv"):
+                for method_dir in ("learned_qr", "palu", "matryoshka_kv", "recalkv"):
                     for child in ("models", "state"):
                         path = runner.root / "experiments" / name / method_dir / child
                         if path.is_dir():

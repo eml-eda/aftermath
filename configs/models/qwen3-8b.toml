@@ -22,7 +22,7 @@ multi_gpu = false
 devices = []
 
 [pipeline]
-methods = ["baseline", "eigen", "stief"]
+methods = ["baseline", "eigen", "learned_qr"]
 stages = ["fit", "select", "build", "evaluate", "plot"]
 
 [evaluation]
@@ -35,7 +35,7 @@ max_length = 2048
 selection = "budget"
 error_budgets = [0.015, 0.030, 0.045, 0.060, 0.090]
 
-[method.stief]
+[method.learned_qr]
 selection = "progressive_target"
 rank_k = [920, 816, 712, 608, 512]
 rank_v = [920, 816, 712, 608, 512]

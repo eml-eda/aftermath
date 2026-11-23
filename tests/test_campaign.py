@@ -16,7 +16,7 @@ from aftermath_kv.campaign.state import CampaignState
 from aftermath_kv.campaign.tasks import command_task
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-CAMPAIGN_CONFIG = REPO_ROOT / "configs/campaigns/stief_simplification_b200.toml"
+CAMPAIGN_CONFIG = REPO_ROOT / "configs/campaigns/learned_qr_simplification_b200.toml"
 
 
 def test_checked_in_campaign_is_valid_and_dry_run_is_read_only(capsys):

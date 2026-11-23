@@ -167,7 +167,7 @@ No outcome of this experiment is assumed in the release.
 
 ```bash
 scripts/paper/decode_latency.sh \
-  --models artifacts/paper/short/llama2_7b/experiments/llama2_7b-seed_1-palu_plus_plus/palu/models \
+  --models artifacts/paper/short/llama2_7b/experiments/llama2_7b-seed_1-aftermath/palu/models \
   --output artifacts/latency/llama2
 ```
 

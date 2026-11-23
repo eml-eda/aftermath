@@ -61,7 +61,7 @@ def report_fixture():
     for policy in ("fixed", "growing"):
         for layer in (0, 1):
             for round_id in range(3):
-                for backend, duration in (("hf_eager", 4.), ("hf_sdpa", 1.), ("palu_plus_plus_triton", 2.)):
+                for backend, duration in (("hf_eager", 4.), ("hf_sdpa", 1.), ("aftermath_triton", 2.)):
                     rows.append({"ratio": .7, "length": 4096, "policy": policy, "layer": layer,
                                  "round": round_id, "backend": backend, "mean_ms": duration,
                                  "finite": True})
@@ -181,8 +181,8 @@ def test_30pct_uses_same_refinement_configuration(tmp_path):
     from aftermath_kv.campaign.short_benchmarks import experiment
 
     with campaign_context():
-        new = experiment(tmp_path, "llama2_7b", "palu_plus_plus", .3)
-        old = experiment(tmp_path, "llama2_7b", "palu_plus_plus", .5)
+        new = experiment(tmp_path, "llama2_7b", "aftermath", .3)
+        old = experiment(tmp_path, "llama2_7b", "aftermath", .5)
     assert new.calibration == old.calibration
     assert new.update == old.update
     assert new.method_options["palu"]["target_kv_ratios"] == [.3]

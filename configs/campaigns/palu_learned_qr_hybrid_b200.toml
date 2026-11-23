@@ -1,5 +1,5 @@
 [campaign]
-name = "palu-stief-hybrid-qwen3-8b-v1"
+name = "palu-learned_qr-hybrid-qwen3-8b-v1"
 output_root = "artifacts"
 wall_clock_hours = 94
 finalization_reserve_hours = 2

@@ -14,7 +14,7 @@ import torch
 
 from aftermath_kv.artifacts import sha256_file
 from aftermath_kv.campaign.phi_allocation import Jobs, write_csv
-from aftermath_kv.paths import source_file, work_root
+from aftermath_kv.paths import module_file, work_root
 from aftermath_kv.research.common import TASKS, _metric, _save
 from aftermath_kv.research.phi_grouping import expanded_gate, macro_scores
 from aftermath_kv.research.phi_preservation import MODEL, REVISION
@@ -52,13 +52,13 @@ def run(args: argparse.Namespace) -> None:
                            "probes": sha256_file(probes / "teacher_probes.pt"),
                            "current_recipe": sha256_file(prior / "development/g5_old/development.json"),
                            "prior_manifest": sha256_file(prior / "manifest.json")},
-                "source": {name: sha256_file(source_file(name)) for name in (
-                    "aftermath_kv/phi_joint_distill.py", "aftermath_kv/campaign/phi_joint_distill.py",
-                    "aftermath_kv/phi_preservation.py", "aftermath_kv/phi_hparam_screen.py",
-                    "aftermath_kv/palu_finetune.py", "models/modeling_phi3_compressed.py",
-                    "aftermath_kv/phi_streaming.py", "aftermath_kv/phi_fullrank_precision.py",
-                    "aftermath_kv/palu.py", "aftermath_kv/modeling.py", "aftermath_kv/attention.py",
-                    "decompose/training_utils.py", "eval/evaluate.py")}}
+                "source": {name: sha256_file(module_file(name)) for name in (
+                    "aftermath_kv.research.phi_joint_distill", "aftermath_kv.campaign.phi_joint_distill",
+                    "aftermath_kv.research.phi_preservation", "aftermath_kv.research.phi_hparam_screen",
+                    "aftermath_kv.training.palu", "aftermath_kv.models.modeling_phi3_compressed",
+                    "aftermath_kv.research.phi_streaming", "aftermath_kv.research.phi_fullrank_precision",
+                    "aftermath_kv.decomposition.palu", "aftermath_kv.runtime.loading", "aftermath_kv.models.attention",
+                    "aftermath_kv.training.losses", "aftermath_kv.evaluation.evaluate")}}
     print(json.dumps(manifest, indent=2), flush=True)
     if args.dry_run:
         return
@@ -75,7 +75,7 @@ def run(args: argparse.Namespace) -> None:
         jobs = Jobs(root, repo)
 
         def job(name, command, expected):
-            if any(sha256_file(source_file(file)) != digest for file, digest in manifest["source"].items()):
+            if any(sha256_file(module_file(file)) != digest for file, digest in manifest["source"].items()):
                 raise RuntimeError("Experiment source changed during the run; stop instead of mixing implementations")
             if not jobs.run(name, command, expected):
                 raise RuntimeError(f"Pilot stopped at {name}; completed jobs and optimizer states retained")

@@ -162,7 +162,7 @@ def load_rank_config(model_path: str | Path) -> list[list[int]] | None:
         ranks = json.loads(json_path.read_text())
         return [[int(k), int(v)] for k, v in ranks]
 
-    for legacy_name in ("stief_config.pt", "low_rank_config.pt"):
+    for legacy_name in ("learned_qr_config.pt", "low_rank_config.pt"):
         legacy_path = model_path / legacy_name
         if legacy_path.exists():
             import torch

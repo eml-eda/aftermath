@@ -20,7 +20,7 @@ tokens_file = "artifacts/inference/validation/fix-varied-prompt-4096.json"
 
 [[models]]
 label = "AfterMath score-staged decode"
-method = "palu_plus_plus"
+method = "aftermath"
 backend = "triton_scores"
-model = "artifacts/inference/bundles/qwen3-8b-palu-plus-plus-0.7"
+model = "artifacts/inference/bundles/qwen3-8b-aftermath-0.7"
 validation = "artifacts/inference/validation/triton-scores-oct24-v2/validation.json"

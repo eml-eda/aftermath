@@ -16,7 +16,7 @@ import torch
 
 from aftermath_kv.artifacts import sha256_file
 from aftermath_kv.campaign.phi_allocation import Jobs, preflight, write_csv
-from aftermath_kv.paths import source_file, work_root
+from aftermath_kv.paths import module_file, work_root
 from aftermath_kv.research.common import TASKS, _metric, _save
 from aftermath_kv.research.phi_grouping import (
     development_prompts,
@@ -110,15 +110,15 @@ def run(args):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         jobs = Jobs(root, repo)
         probes = prepare_probes(root, args.probes_from, jobs, args.smoke)
-        files = ("aftermath_kv/campaign/phi_grouping.py", "aftermath_kv/phi_grouping.py",
-                 "aftermath_kv/phi_block_refine.py", "aftermath_kv/phi_preservation.py",
-                 "aftermath_kv/palu_finetune.py", "aftermath_kv/phi_hparam_screen.py",
-                 "aftermath_kv/phi_streaming.py", "aftermath_kv/phi_fullrank_precision.py",
-                 "aftermath_kv/modeling.py", "aftermath_kv/palu.py", "eval/evaluate.py",
-                 "models/modeling_phi3_compressed.py", "aftermath_kv/campaign/phi_allocation.py")
+        files = ("aftermath_kv.campaign.phi_grouping", "aftermath_kv.research.phi_grouping",
+                 "aftermath_kv.research.phi_block_refine", "aftermath_kv.research.phi_preservation",
+                 "aftermath_kv.training.palu", "aftermath_kv.research.phi_hparam_screen",
+                 "aftermath_kv.research.phi_streaming", "aftermath_kv.research.phi_fullrank_precision",
+                 "aftermath_kv.runtime.loading", "aftermath_kv.decomposition.palu", "aftermath_kv.evaluation.evaluate",
+                 "aftermath_kv.models.modeling_phi3_compressed", "aftermath_kv.campaign.phi_allocation")
         manifest = json.loads(json.dumps({"config": identity, "calibration": fingerprints,
                    "profiles": profiles, "probes_sha256": sha256_file(probes / "teacher_probes.pt"),
-                   "source_sha256": {file: sha256_file(source_file(file)) for file in files}}))
+                   "source_sha256": {file: sha256_file(module_file(file)) for file in files}}))
         path = root / "manifest.json"
         if path.exists() and json.loads(path.read_text()) != manifest:
             previous = json.loads(path.read_text())

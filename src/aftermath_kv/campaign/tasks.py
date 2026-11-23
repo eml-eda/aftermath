@@ -158,7 +158,7 @@ def local_training_task(
     command.extend(
         (
             "--method",
-            "stief",
+            "learned_qr",
             "--batch_size_k",
             "1",
             "--batch_size_v",

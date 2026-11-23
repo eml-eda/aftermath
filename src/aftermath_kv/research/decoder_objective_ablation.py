@@ -1,6 +1,6 @@
 """Paired attention/decoder-target refinement from a hash-pinned PALU parent.
 
-This experiment never updates the BeyondAttention handoff. The stored summary
+This experiment never updates the AfterMath handoff. The stored summary
 is an immutable input, and all new checkpoints, tokens and reports live below
 the explicitly supplied experiment root.
 """
@@ -25,12 +25,12 @@ import torch
 from aftermath_kv.campaign.cache_composition import atomic_json, checkpoint_signature
 from aftermath_kv.evaluation.layer_preservation import evaluate_layer_pair, validate_pair
 from aftermath_kv.paths import module_file
+from aftermath_kv.training.learned_qr import _build_layer_kwargs, _forward_with_attention
 from aftermath_kv.training.palu import (
     _capture_first_layer_inputs,
     palu_trainable_parameters,
     refine_layer,
 )
-from aftermath_kv.training.stief import _build_layer_kwargs, _forward_with_attention
 
 MODEL = "Qwen/Qwen3-8B"
 REVISION = "b968826d9c46dd6066d109eabc6255188de91218"
@@ -331,7 +331,7 @@ def worker(root, arm, cache_dir=None):
     if any(recipe.get(key) != value for key, value in RECIPE.items()):
         raise ValueError("Resolved recipe changed")
     archived = _read(root / "archived_summary.json")["protocol"]
-    for name, key in (("palu", "palu"), ("archived_decoder", "palu_decoder_refined")):
+    for name, key in (("palu", "palu"), ("archived_decoder", "aftermath")):
         verify_parent(root / "parents" / name, archived["checkpoints"][key])
     validate_pair(_read(root / "parents/palu/palu_config.json"), _read(root / "parents/archived_decoder/palu_config.json"))
     data = torch.load(root / "tokens.pt", weights_only=True)
@@ -360,10 +360,10 @@ def worker(root, arm, cache_dir=None):
         "source_hashes": {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
                           for path in (Path(__file__), module_file("aftermath_kv.training.palu"),
                                        module_file("aftermath_kv.evaluation.layer_preservation"),
-                                       Path("eval/evaluate.py"), Path("eval/datautils.py"),
+                                       Path("aftermath_kv.evaluation.evaluate"), Path("aftermath_kv.data.evaluation"),
                                        Path("eval/c4_seed_index.pth"), Path("eval/c4_seed_tmp.pth"),
-                                       Path("decompose/training_utils.py"), Path("decompose/training.py"),
-                                       Path("models/modeling_qwen3_palu.py"), Path("aftermath_kv/attention.py"))}})
+                                       Path("aftermath_kv.training.losses"), Path("aftermath_kv.training.learned_qr"),
+                                       Path("aftermath_kv.models.modeling_qwen3_palu"), Path("aftermath_kv.models.attention"))}})
     native = _load_native(cache_dir or recipe["cache_dir"])
     name = "palu" if arm == "attention" else "archived_decoder"
     result = diagnostic(root, name, root / "parents" / name, native, data["diagnostic"], device)

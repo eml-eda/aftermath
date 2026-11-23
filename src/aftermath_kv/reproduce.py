@@ -16,7 +16,6 @@ from pathlib import Path
 
 from aftermath_kv import methods as _methods  # noqa: F401
 from aftermath_kv.artifacts import sha256_file
-from aftermath_kv.branding import legacy_method_id
 from aftermath_kv.campaign.cache_composition import toml_text
 from aftermath_kv.campaign.short_benchmarks import _model_weights
 from aftermath_kv.config import ExperimentConfig
@@ -25,7 +24,7 @@ from aftermath_kv.paths import config_path, python_command
 from aftermath_kv.pipeline import create_context
 
 SHORT_TASKS = ("hellaswag", "mmlu", "piqa", "wikitext2", "c4")
-METHODS = ("baseline", "palu", "recalkv", "palu_plus_plus", "eigen")
+METHODS = ("baseline", "palu", "recalkv", "aftermath", "eigen")
 DEFAULT_METHODS = METHODS[:-1]
 
 
@@ -40,7 +39,6 @@ class Job:
 
 def make_plan(profile: Path, root: Path, methods: tuple[str, ...] = DEFAULT_METHODS) -> list[Job]:
     """Preserve archived short-benchmark settings, including the PALU parent."""
-    methods = tuple(legacy_method_id(method) for method in methods)
     raw = tomllib.loads(profile.read_text())
     recipe = raw["paper"]
     base = ExperimentConfig.from_toml(profile.parent / recipe["model_config"])
@@ -52,11 +50,11 @@ def make_plan(profile: Path, root: Path, methods: tuple[str, ...] = DEFAULT_METH
         raise ValueError(f"Supported short-recipe methods: {METHODS}")
     name, seed = recipe["model"], int(recipe["seed"])
     jobs = []
-    needed = set(methods) | ({"palu"} if "palu_plus_plus" in methods else set())
+    needed = set(methods) | ({"palu"} if "aftermath" in methods else set())
     for label in METHODS:
         if label not in needed:
             continue
-        method = "palu" if label == "palu_plus_plus" else label
+        method = "palu" if label == "aftermath" else label
         options = dict(base.options_for(method))
         options.update(target_kv_ratios=list(ratios))
         if method in {"palu", "recalkv"}:
@@ -64,7 +62,7 @@ def make_plan(profile: Path, root: Path, methods: tuple[str, ...] = DEFAULT_METH
                            rank_block_size=8)
         if method == "eigen":
             options["selection"] = "decoder_output"
-        if label == "palu_plus_plus":
+        if label == "aftermath":
             options.update(raw["refinement"])
             options.update(decoder_finetune=True,
                            shared_state_dir=str(root / "experiments" / f"{name}-seed_{seed}-palu" / "palu/state"))
@@ -76,13 +74,13 @@ def make_plan(profile: Path, root: Path, methods: tuple[str, ...] = DEFAULT_METH
         if label == "baseline":
             jobs.append(Job(key + "-evaluate", cfg, "evaluate", ()))
             continue
-        if label not in {"palu_plus_plus"}:
+        if label not in {"aftermath"}:
             jobs.append(Job(key + "-fit", cfg, "fit", ()))
         for ratio in ratios:
             selected = replace(cfg, method_options={method: {**options, "target_kv_ratios": [ratio]}})
-            parent = f"{name}-seed_{seed}-palu" if label == "palu_plus_plus" else key
+            parent = f"{name}-seed_{seed}-palu" if label == "aftermath" else key
             selection_key = f"{parent}-{ratio}-select"
-            if label not in {"palu_plus_plus", "eigen"}:
+            if label not in {"aftermath", "eigen"}:
                 jobs.append(Job(selection_key, selected, "select", (key + "-fit",), ratio))
             if label == "eigen":
                 selection_key = key + "-fit"
@@ -112,9 +110,9 @@ def _source_identity() -> str:
 def _input_identity() -> dict:
     """Freeze external data choices, including file contents rather than paths alone."""
     identity = {key: get_env(key) for key in (
-        "STIEF_WIKITEXT_REVISION", "STIEF_C4_REVISION", "STIEF_C4_VALIDATION_ARROW",
+        "AFTERMATH_WIKITEXT_REVISION", "AFTERMATH_C4_REVISION", "AFTERMATH_C4_VALIDATION_ARROW",
     )}
-    for variable in ("STIEF_PPL_INPUTS", "STIEF_C4_VALIDATION_ARROW"):
+    for variable in ("AFTERMATH_PPL_INPUTS", "AFTERMATH_C4_VALIDATION_ARROW"):
         if get_env(variable):
             path = Path(get_env(variable)).expanduser().resolve()
             identity[variable] = {"path": str(path), "sha256": sha256_file(path)}
@@ -125,7 +123,7 @@ def _input_identity() -> dict:
             path = (root / record["file"]).resolve()
             if not path.is_relative_to(root) or sha256_file(path) != record["sha256"]:
                 raise ValueError("Prepared data file is outside its root or failed its checksum")
-        identity["STIEF_DATA_DIR"] = {"path": str(root), "sha256": sha256_file(manifest)}
+        identity["AFTERMATH_DATA_DIR"] = {"path": str(root), "sha256": sha256_file(manifest)}
     return identity
 
 
@@ -179,7 +177,6 @@ def _validated_outputs(job: Job) -> list[Path]:
 
 def run_short(profile: Path, root: Path, *, methods: tuple[str, ...] = DEFAULT_METHODS,
               dry_run: bool = False) -> None:
-    methods = tuple(legacy_method_id(method) for method in methods)
     root = root.expanduser().resolve()
     plan = make_plan(profile, root, methods)
     if dry_run:
@@ -227,7 +224,7 @@ def run_short(profile: Path, root: Path, *, methods: tuple[str, ...] = DEFAULT_M
                 context = create_context(job.config, method)
                 model = job.config.model.model_id if method == "baseline" else str(context.paths.models / f"target_kv_ratio_{job.ratio}")
                 results = context.paths.results if method == "baseline" else context.paths.results / f"target_kv_ratio_{job.ratio}"
-                command = python_command("eval/evaluate.py", "--model_path", model, "--model_type", method,
+                command = python_command("aftermath_kv.evaluation.evaluate", "--model_path", model, "--model_type", method,
                     "--revision", job.config.model.revision, "--seed", job.config.seed,
                     "--cache_dir", job.config.model.cache_dir, "--max_length", 2048,
                     "--batch_size", 1, "--num_fewshot", 0, "--device", job.config.runtime.device,
@@ -262,9 +259,9 @@ def main(argv: list[str] | None = None) -> None:
     short = commands.add_parser("short", help="Run one exact short-benchmark paper profile")
     short.add_argument("--profile", default="paper/short/qwen3_8b.toml")
     short.add_argument("--output", type=Path, default=Path("artifacts/paper/short/qwen3_8b"))
-    short.add_argument("--methods", nargs="+", type=legacy_method_id, choices=METHODS,
+    short.add_argument("--methods", nargs="+", choices=METHODS,
                        default=list(DEFAULT_METHODS),
-                       help="Methods to run; 'aftermath' is the public name for 'palu_plus_plus'")
+                       help="Methods to run")
     short.add_argument("--dry-run", action="store_true")
     commands.add_parser("list", help="List pinned protocols and their scope")
     args = parser.parse_args(argv)

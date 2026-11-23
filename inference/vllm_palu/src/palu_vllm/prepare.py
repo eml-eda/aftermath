@@ -16,7 +16,7 @@ def prepare(palu_root: Path, refined_root: Path, output: Path, ratios: list[floa
     models = []
     baseline = None
     dtype = None
-    for method, root in (("palu", palu_root), ("palu_plus_plus", refined_root)):
+    for method, root in (("palu", palu_root), ("aftermath", refined_root)):
         for ratio in ratios:
             tag = f"{method}-{ratio:g}"
             source = root / f"target_kv_ratio_{ratio:g}"
@@ -43,13 +43,13 @@ def prepare(palu_root: Path, refined_root: Path, output: Path, ratios: list[floa
                 raise ValueError(
                     f"Checkpoint rank metadata does not match requested ratio: {source}"
                 )
-            if method == "palu_plus_plus" and not palu.get("decoder_finetune", {}).get(
+            if method == "aftermath" and not palu.get("decoder_finetune", {}).get(
                 "accepted_layers", 0
             ):
                 raise ValueError(f"AfterMath checkpoint has no accepted refinement: {source}")
             models.append(
                 {
-                    "label": ("AfterMath" if method == "palu_plus_plus" else "PALU") + f" ({ratio:g})",
+                    "label": ("AfterMath" if method == "aftermath" else "PALU") + f" ({ratio:g})",
                     "method": method,
                     "model": str(bundle),
                     "validation": str(output / "validation" / tag / "validation.json"),

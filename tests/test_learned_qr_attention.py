@@ -10,8 +10,8 @@ from transformers.models.qwen3.modeling_qwen3 import Qwen3RotaryEmbedding
 
 from aftermath_kv.decomposition.factors import FactorPair
 from aftermath_kv.models.decompose_modules import (
-    LlamaStiefAttnDecoderLayer,
-    Qwen3StiefAttnDecoderLayer,
+    LlamaLearnedQRAttnDecoderLayer,
+    Qwen3LearnedQRAttnDecoderLayer,
 )
 
 
@@ -20,7 +20,7 @@ def _hidden(output):
 
 
 @pytest.mark.parametrize("family", ("llama", "qwen3"))
-def test_full_rank_stief_decoder_matches_original_for_gqa(family):
+def test_full_rank_learned_qr_decoder_matches_original_for_gqa(family):
     torch.manual_seed(23)
     if family == "qwen3":
         config = Qwen3Config(
@@ -35,7 +35,7 @@ def test_full_rank_stief_decoder_matches_original_for_gqa(family):
             attention_dropout=0.0,
         )
         model = Qwen3ForCausalLM(config)
-        decoder_class = Qwen3StiefAttnDecoderLayer
+        decoder_class = Qwen3LearnedQRAttnDecoderLayer
         rotary_class = Qwen3RotaryEmbedding
         head_dim = 16
     else:
@@ -50,7 +50,7 @@ def test_full_rank_stief_decoder_matches_original_for_gqa(family):
             attention_dropout=0.0,
         )
         model = LlamaForCausalLM(config)
-        decoder_class = LlamaStiefAttnDecoderLayer
+        decoder_class = LlamaLearnedQRAttnDecoderLayer
         rotary_class = LlamaRotaryEmbedding
         head_dim = 8
     config._attn_implementation = "eager"
@@ -108,7 +108,7 @@ def test_qwen_nonorthogonal_parameters_survive_fp16_forward():
     decoder = torch.nn.Parameter(torch.eye(16, dtype=torch.float32))
     value_encoder = torch.nn.Parameter(torch.eye(16, dtype=torch.float32).repeat(2, 1, 1))
     value_decoder = torch.nn.Parameter(torch.eye(16, dtype=torch.float32).repeat(2, 1, 1))
-    compressed = Qwen3StiefAttnDecoderLayer(
+    compressed = Qwen3LearnedQRAttnDecoderLayer(
         original, SimpleNamespace(), FactorPair(encoder, decoder, "untied"), 32,
         FactorPair(value_encoder, value_decoder, "untied"), 32, config, 0,
     ).half()

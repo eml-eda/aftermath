@@ -10,7 +10,7 @@ from pathlib import Path
 from statistics import mean
 from typing import Any
 
-RULE_VERSION = "stief-campaign-v2"
+RULE_VERSION = "learned_qr-campaign-v2"
 SIMPLICITY_ORDER = (
     "direct_qr",
     "pseudoinverse_ridge",

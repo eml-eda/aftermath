@@ -10,7 +10,7 @@ from aftermath_kv.decomposition.svd import (
 )
 from aftermath_kv.models.decompose_modules import (
     LlamaEigenAttnDecoderLayer,
-    Phi3StiefAttnDecoderLayer,
+    Phi3LearnedQRAttnDecoderLayer,
     Qwen3EigenAttnDecoderLayer,
 )
 
@@ -119,7 +119,7 @@ def _eigenattn_common(
         DecoderLayer = Qwen3EigenAttnDecoderLayer
         decompose_layer = decompose_qwen_layer
     elif model_family == "phi3":
-        DecoderLayer = Phi3StiefAttnDecoderLayer
+        DecoderLayer = Phi3LearnedQRAttnDecoderLayer
         decompose_layer = decompose_phi3_layer
     else:
         raise ValueError(f"Unknown model family: {model_family}")

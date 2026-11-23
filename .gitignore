@@ -1,41 +1,17 @@
-/.venv
-/inference/vllm_palu/.venv/
-/HF_cache
-/log*
-/logs
-.DS_Store
-# all the "__pycache__" folders
-*.pyc
-/decomposed_bases*
-/eigen_bases*
-/eigen_models*
-/stief_models*
-/runs
-.vscode
-*.log
-results/
-dev.ipynb
-compressed_results/
-compressed_models/
-/tables
-scripts/config_*.sh
-images/
-
-# Reproducible pipeline outputs
-/artifacts
-/Palu/
-*.egg-info/
-.pytest_cache/
-.ruff_cache/
-
-/build/
-
-palu_bases_*
-
-# Public release: generated research data never belongs in the source tree.
+# Environments and Python build/test caches
 .venv/
 __pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+/dist/
+.coverage
+htmlcov/
 .ipynb_checkpoints/
+
+# Generated checkpoints, arrays, datasets, and campaign state
 *.pt
 *.pth
 *.ckpt
@@ -58,15 +34,17 @@ runs/
 lightning_logs/
 outputs/
 checkpoints/
+/HF_cache/
 /datasets/
 /data/
 /artifacts*/
 /figures/
-/dist/
-build/
-*.egg-info/
-.coverage
-htmlcov/
+results/
+logs/
+
+# Local editor settings and credentials
+.DS_Store
+.vscode/
 .env
 .env.*
 !.env.example

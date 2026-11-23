@@ -62,7 +62,7 @@ def test_ruler_pilot_dry_run_has_expected_scope(capsys):
         "baseline",
         "palu",
         "recalkv",
-        "palu_plus_plus",
+        "aftermath",
     ]
     assert payload["ratios"] == [0.7]
     assert payload["model_variants"] == 4
@@ -76,13 +76,13 @@ def test_ruler_pilot_dry_run_has_expected_scope(capsys):
         (
             "configs/campaigns/ruler_qwen3_32b_pilot.toml",
             "Qwen/Qwen3-32B",
-            ["baseline", "palu", "recalkv", "palu_plus_plus"],
+            ["baseline", "palu", "recalkv", "aftermath"],
             2_080,
         ),
         (
             "configs/campaigns/ruler_qwen3_8b_refinement_4k_pilot.toml",
             "Qwen/Qwen3-8B",
-            ["palu_plus_plus"],
+            ["aftermath"],
             520,
         ),
     ],
@@ -141,20 +141,20 @@ def test_ruler_retains_models_and_skips_completed_evaluations(tmp_path):
             name="ruler-test",
         ),
     )
-    method_root = runner.root / "experiments" / "palu_plus_plus" / "palu"
+    method_root = runner.root / "experiments" / "aftermath" / "palu"
     model = method_root / "models" / "target_kv_ratio_0.7"
     model.mkdir(parents=True)
     (model / "config.json").write_text("{}")
-    result = runner.root / RULER_RESULTS_DIRECTORY / "palu_plus_plus" / "0.7"
+    result = runner.root / RULER_RESULTS_DIRECTORY / "aftermath" / "0.7"
     result.mkdir(parents=True)
     (result / "COMPLETE").touch()
 
-    assert not _method_complete(runner, "palu_plus_plus", (0.7,))
-    _retain_models(runner, "palu_plus_plus", method_root)
-    saved = checkpoint_root / "ruler-test" / "palu_plus_plus"
+    assert not _method_complete(runner, "aftermath", (0.7,))
+    _retain_models(runner, "aftermath", method_root)
+    saved = checkpoint_root / "ruler-test" / "aftermath"
     assert (saved / "target_kv_ratio_0.7" / "config.json").is_file()
     assert (saved / "EXTERNAL_CHECKPOINT_COMPLETE").is_file()
-    assert _method_complete(runner, "palu_plus_plus", (0.7,))
+    assert _method_complete(runner, "aftermath", (0.7,))
 
 
 def test_ruler_pilot_can_recognize_the_old_direct_qr_config_hash():
@@ -166,7 +166,7 @@ def test_ruler_pilot_can_recognize_the_old_direct_qr_config_hash():
     cfg = _config(runner)
     old_ruler = {
         **vars(cfg),
-        "method_ids": ("direct_qr", "palu", "palu_plus_plus", "recalkv"),
+        "method_ids": ("direct_qr", "palu", "aftermath", "recalkv"),
     }
     old_hash = _json_hash({"campaign": config.to_dict(), "ruler": old_ruler})
 

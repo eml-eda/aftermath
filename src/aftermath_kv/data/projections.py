@@ -1,17 +1,17 @@
 """
-PyTorch Dataset classes for stief projection training.
+PyTorch Dataset classes for learned_qr projection training.
 
 This module provides Dataset implementations and training utilities
-for the StiefAttention stief projection method.
+for the LearnedQR learned_qr projection method.
 """
 
 import torch
 from torch.utils.data import Dataset
 
 
-class StiefProjectionDataset(Dataset):
+class LearnedQRProjectionDataset(Dataset):
     """
-    Dataset for stief projection training (single projection matrix).
+    Dataset for learned_qr projection training (single projection matrix).
     
     Used for training the Keys projection which is shared across all heads.
     
@@ -38,7 +38,7 @@ class StiefProjectionDataset(Dataset):
 
 class MultiHeadProjectionDataset(Dataset):
     """
-    Dataset for multi-head joint stief projection training.
+    Dataset for multi-head joint learned_qr projection training.
     
     Used for training the Values projection which has a separate
     projection matrix for each attention head.

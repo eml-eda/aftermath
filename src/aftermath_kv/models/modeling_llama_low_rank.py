@@ -40,7 +40,7 @@ def _get_llama_rope_theta(config):
 
 class LlamaLowRankAttention(nn.Module):
     """
-    Stief attention with low-rank projections.
+    LearnedQR attention with low-rank projections.
     
     This matches the behavior of LlamaEigenAttention in shared low-rank implementation.
     """

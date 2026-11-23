@@ -26,7 +26,7 @@ from aftermath_kv.paths import source_key
 def jobs(settings: dict) -> list[dict]:
     result = []
     for task in settings["tasks"]:
-        for parent in ("native", "palu_plus_plus", "recalkv"):
+        for parent in ("native", "aftermath", "recalkv"):
             for treatment in ({"mode": "none"},
                               {"mode": "evict", "token_fraction": 0.75},
                               {"mode": "evict", "budget": 0.14}):
@@ -48,7 +48,7 @@ def main() -> None:
         root = root.with_name(root.name + "-smoke")
     old = REPO / "artifacts/campaigns/qwen3-8b-cache-composition-v1"
     paths = {method: old / method / "experiments" / method / adapter / "models/target_kv_ratio_0.7"
-             for method, adapter in (("palu_plus_plus", "palu"), ("recalkv", "recalkv"))}
+             for method, adapter in (("aftermath", "palu"), ("recalkv", "recalkv"))}
     matrix = jobs(settings)
     if args.smoke_test:
         matrix = [{**job, "smoke_samples": 1} for job in matrix

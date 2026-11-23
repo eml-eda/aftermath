@@ -57,5 +57,5 @@ refinement_sequence_length = 4096
 lengths = [4096, 8192, 16384, 32768]
 chunk_size = 512
 eval_hours = 24
-methods = ["palu_plus_plus"]
+methods = ["aftermath"]
 include_baseline = false

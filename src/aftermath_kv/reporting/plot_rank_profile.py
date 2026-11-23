@@ -24,9 +24,9 @@ TEXT_COLOR = "#5A4A43"
 
 
 def _load_config(path: Path):
-    config_path = path / "stief_config.pt" if path.is_dir() else path
+    config_path = path / "learned_qr_config.pt" if path.is_dir() else path
     if not config_path.exists():
-        raise FileNotFoundError(f"Missing stief config: {config_path}")
+        raise FileNotFoundError(f"Missing learned_qr config: {config_path}")
     return torch.load(config_path, map_location="cpu", weights_only=True), config_path
 
 
@@ -61,15 +61,15 @@ def find_config_paths(args) -> list[Path]:
                 if args.net:
                     candidates.append(models_dir / f"{args.net}_progressive_target_{name}")
                 candidates.append(models_dir / f"progressive_target_{name}")
-            match = next((path for path in candidates if (path / "stief_config.pt").exists()), None)
+            match = next((path for path in candidates if (path / "learned_qr_config.pt").exists()), None)
             if match is None:
                 searched = ", ".join(str(path) for path in candidates)
-                raise FileNotFoundError(f"No stief_config.pt found for target {target}. Searched: {searched}")
+                raise FileNotFoundError(f"No learned_qr_config.pt found for target {target}. Searched: {searched}")
             paths.append(match)
         return paths
 
     pattern = f"{args.net}_progressive_target_*" if args.net else "*progressive_target_*"
-    return sorted(path for path in models_dir.glob(pattern) if (path / "stief_config.pt").exists())
+    return sorted(path for path in models_dir.glob(pattern) if (path / "learned_qr_config.pt").exists())
 
 
 def infer_full_rank(configs: list[np.ndarray], config_paths: list[Path], full_rank_arg: int | None) -> int:
@@ -100,7 +100,7 @@ def load_rank_profiles(config_paths: list[Path], full_rank_arg: int | None):
         loaded_paths.append(config_path)
 
     if not configs:
-        raise ValueError("No stief_config.pt files found.")
+        raise ValueError("No learned_qr_config.pt files found.")
 
     num_layers = configs[0].shape[0]
     for config, path in zip(configs, loaded_paths, strict=False):
@@ -233,7 +233,7 @@ def main():
     parser.add_argument("--models_dir", type=str, default="", help="Folder containing progressive_target model directories")
     parser.add_argument("--net", type=str, default="", help="Model short name, e.g. Qwen3-8b")
     parser.add_argument("--targets", type=str, default="", help="Comma-separated target KV ratios, e.g. 0.55,0.70,0.85")
-    parser.add_argument("--configs", type=str, default="", help="Comma-separated stief_config.pt files or model directories")
+    parser.add_argument("--configs", type=str, default="", help="Comma-separated learned_qr_config.pt files or model directories")
     parser.add_argument("--full_rank", type=int, default=None, help="Uncompressed total rank per K/V layer")
     parser.add_argument("--early_layers", type=int, default=3)
     parser.add_argument("--late_layers", type=int, default=3)

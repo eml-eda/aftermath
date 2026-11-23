@@ -1,5 +1,5 @@
 [campaign]
-name = "recalkv-budget-qwen3-8b-palu-plus-plus-v1"
+name = "recalkv-budget-qwen3-8b-aftermath-v1"
 output_root = "artifacts"
 wall_clock_hours = 240
 finalization_reserve_hours = 2

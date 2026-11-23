@@ -74,11 +74,11 @@ def _previous_pilot_config_hash(runner: CampaignRunner, cfg: _RulerConfig) -> st
     """Recognize only the previous pilot's DirectQR-containing method list."""
     if (
         runner.config.name != "ruler-qwen3-8b-pilot-v1"
-        or cfg.method_ids != ("palu", "recalkv", "palu_plus_plus")
+        or cfg.method_ids != ("palu", "recalkv", "aftermath")
         or not cfg.include_baseline
     ):
         return None
-    previous = {**vars(cfg), "method_ids": ("direct_qr", "palu", "palu_plus_plus", "recalkv")}
+    previous = {**vars(cfg), "method_ids": ("direct_qr", "palu", "aftermath", "recalkv")}
     return _json_hash({"campaign": runner.config.to_dict(), "ruler": previous})
 
 

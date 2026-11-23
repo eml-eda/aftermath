@@ -42,7 +42,7 @@ def selected_mask(audit):
 
 def collect(root):
     quantization, longbench, samples = [], [], {}
-    for method in ("palu_plus_plus", "recalkv"):
+    for method in ("aftermath", "recalkv"):
         for path in sorted((root / method / "tasks").glob("*/result.json")):
             result = json.loads(path.read_text())
             spec = result.get("spec", {})
@@ -81,7 +81,7 @@ def comparisons(samples):
         candidates = [(method, "none", 1.0, False, task)]
         if method != "baseline":
             candidates.append(("baseline", "none", 1.0, False, task))
-        if method == "palu_plus_plus":
+        if method == "aftermath":
             candidates.append(("recalkv", mode, budget, matched, task))
         if mode == "tiered":
             candidates.extend([("baseline", "evict", budget, False, task),
@@ -109,7 +109,7 @@ def selection_overlap(samples):
     for key, left in samples.items():
         method, mode, budget, matched, task = key
         other = ("recalkv", mode, budget, matched, task)
-        if method != "palu_plus_plus" or mode == "none" or other not in samples:
+        if method != "aftermath" or mode == "none" or other not in samples:
             continue
         right = samples[other]
         for a, b in zip(left, right, strict=True):
@@ -160,7 +160,7 @@ def report(root, *, plots=True):
 
         figure, axes = plt.subplots(1, 2, figsize=(10, 4))
         for axis, dataset in zip(axes, ("wikitext2", "c4"), strict=True):
-            for method in ("palu_plus_plus", "recalkv"):
+            for method in ("aftermath", "recalkv"):
                 for bits in (3, 4, 16):
                     selected = sorted([row for row in quantization if row["method"] == method
                                        and row["bits"] == bits and row["dataset"] == dataset],
@@ -191,7 +191,7 @@ def report(root, *, plots=True):
         tasks = sorted({row["task"] for row in longbench})
         figure, axes = plt.subplots(1, len(tasks), figsize=(4 * len(tasks), 4), squeeze=False)
         for axis, task in zip(axes[0], tasks, strict=True):
-            for method in ("baseline", "palu_plus_plus", "recalkv"):
+            for method in ("baseline", "aftermath", "recalkv"):
                 for mode in ("none", "evict", "tiered"):
                     selected = [row for row in longbench if row["method"] == method
                                 and row["task"] == task and row["mode"] == mode

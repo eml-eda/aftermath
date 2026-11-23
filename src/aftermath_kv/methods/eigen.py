@@ -35,7 +35,7 @@ def fit(context) -> None:
         return
     if strategy == "uniform":
         context.run_python(
-            "plots/extract_svd_bases.py",
+            "aftermath_kv.reporting.extract_svd_bases",
             "--model", context.config.model.model_id,
             *model_revision_args(context),
             "--output_dir", context.paths.state / "bases",
@@ -50,7 +50,7 @@ def fit(context) -> None:
     for budget in as_list(options, "error_budgets", (0.015, 0.03, 0.06, 0.09)):
         model_dir = context.paths.models / f"error_budget_{budget}"
         context.run_python(
-            "main_training.py", "--model", context.config.model.model_id,
+            "aftermath_kv.commands.main_training", "--model", context.config.model.model_id,
             *model_revision_args(context), "--net", context.model_name, "--method", "eigen",
             "--output_dir", context.paths.logs, "--cache_dir", context.config.model.cache_dir,
             "--save_dir", model_dir, "--device", context.config.runtime.device,
@@ -69,7 +69,7 @@ def build(context) -> None:
         for ratio in as_list(context.options, "target_kv_ratios", (0.9, 0.8, 0.7, 0.6)):
             model_dir = context.paths.models / f"target_kv_ratio_{ratio}"
             context.run_python(
-                "eigen_budget.py", "--model", context.config.model.model_id,
+                "aftermath_kv.commands.eigen_budget", "--model", context.config.model.model_id,
                 *model_revision_args(context), "--net", context.model_name,
                 "--cache_dir", context.config.model.cache_dir,
                 "--state_dir", context.paths.state, "--save_dir", model_dir,
@@ -93,7 +93,7 @@ def build(context) -> None:
     for ratio, rank in _uniform_ranks(context):
         model_dir = context.paths.models / f"target_kv_ratio_{ratio}"
         context.run_python(
-            "build_eigen_model.py", "--model", context.config.model.model_id,
+            "aftermath_kv.commands.build_eigen_model", "--model", context.config.model.model_id,
             *model_revision_args(context), "--net", context.model_name, "--bases_dir", bases_dir,
             "--save_dir", model_dir, "--cache_dir", context.config.model.cache_dir,
             "--output_dir", context.paths.logs, "--rank_k", rank, "--rank_v", rank,

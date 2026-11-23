@@ -50,5 +50,5 @@ gradient_clip = 1.0
 calibration_seed = 2
 max_length = 14336
 head_group_size = 5
-methods = ["recalkv", "palu_decoder_refined"]
+methods = ["recalkv", "aftermath"]
 include_baseline = false

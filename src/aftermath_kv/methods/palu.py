@@ -48,13 +48,13 @@ def fit(context) -> None:
     if context.config.model.family not in {"auto", "llama", "qwen3", "phi3"}:
         raise ValueError(f"Palu does not support family {context.config.model.family!r}")
     extra = ["--layerwise_phi_fit"] if context.options.get("layerwise_phi_fit", False) else []
-    context.run_python("palu_pipeline.py", "fit", *_common_args(context), *extra)
+    context.run_python("aftermath_kv.commands.palu_pipeline", "fit", *_common_args(context), *extra)
 
 
 def select(context) -> None:
     for ratio in _ratios(context):
         context.run_python(
-            "palu_pipeline.py",
+            "aftermath_kv.commands.palu_pipeline",
             "select",
             *_common_args(context),
             "--target_kv_ratio",
@@ -109,7 +109,7 @@ def build(context) -> None:
                 )
             )
         context.run_python(
-            "palu_pipeline.py",
+            "aftermath_kv.commands.palu_pipeline",
             "build",
             *_common_args(context),
             "--palu_config",

@@ -114,7 +114,7 @@ def toml_text(payload: dict[str, Any]) -> str:
 
 
 def experiment_payload(settings: dict[str, Any], method: str, ratio: float, root: Path) -> dict[str, Any]:
-    adapter = "palu" if method == "palu_plus_plus" else "recalkv"
+    adapter = "palu" if method == "aftermath" else "recalkv"
     options = {"search": "fisher_uniform", "head_group_size": 4, "rank_block_size": 32,
                "target_kv_ratios": [ratio]}
     if adapter == "palu":
@@ -153,13 +153,13 @@ def planned_jobs(settings: dict[str, Any], method: str, study: str) -> list[dict
                                  "budget": budget, "task": task})
                 jobs.append({"kind": "longbench", "ratio": 0.7, "mode": "evict",
                              "matched_tokens": True, "budget": budget, "task": task})
-        if method == "palu_plus_plus":
+        if method == "aftermath":
             for task in settings["tasks"]:
                 jobs.append({"kind": "longbench", "native": True, "mode": "none", "task": task})
                 for budget in settings["budgets"]:
                     jobs.append({"kind": "longbench", "native": True, "mode": "evict",
                                  "budget": budget, "task": task})
-    if method == "palu_plus_plus" and study in {"all", "quantization"}:
+    if method == "aftermath" and study in {"all", "quantization"}:
         jobs.extend({"kind": "ppl", "native": True, "bits": 16, "dataset": dataset}
                     for dataset in ("wikitext2", "c4"))
     return jobs
@@ -491,7 +491,7 @@ def run(args: argparse.Namespace, settings: dict[str, Any]) -> None:
                     atomic_json(root / "status.json", {"status": state, "tasks": statuses, "failures": failures})
                     _write_reports(root)
 
-        adapter = "palu" if args.method == "palu_plus_plus" else "recalkv"
+        adapter = "palu" if args.method == "aftermath" else "recalkv"
         for ratio in settings["ratios"]:
             relevant = [spec for spec in jobs if spec.get("ratio") == ratio]
             if not relevant:
@@ -575,7 +575,7 @@ def validate_checkpoint(path: Path, settings: dict[str, Any], adapter: str) -> N
     if not manifest_path.exists():
         raise ValueError(f"Checkpoint has no training manifest: {manifest_path}")
     recorded = json.loads(manifest_path.read_text())["config"]
-    expected = experiment_payload(settings, "palu_plus_plus" if adapter == "palu" else "recalkv", 0.7, Path("unused"))
+    expected = experiment_payload(settings, "aftermath" if adapter == "palu" else "recalkv", 0.7, Path("unused"))
     for section in ("calibration", "update"):
         if recorded.get(section) != expected[section]:
             raise ValueError(f"Checkpoint {section} data does not match study")
@@ -596,12 +596,9 @@ def validate_checkpoint(path: Path, settings: dict[str, Any], adapter: str) -> N
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    from aftermath_kv.branding import legacy_method_id
-
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
-    parser.add_argument("--method", type=legacy_method_id, choices=("palu_plus_plus", "recalkv"),
-                        required=True, help="Use 'aftermath' (legacy: 'palu_plus_plus') or 'recalkv'")
+    parser.add_argument("--method", choices=("aftermath", "recalkv"), required=True)
     parser.add_argument("--study", choices=("all", "quantization", "eviction"), default="all")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--smoke-test", action="store_true")

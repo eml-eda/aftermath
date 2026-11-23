@@ -38,7 +38,7 @@ def summarize(report: dict) -> list[dict]:
                         try:
                             ns = [cells[(ratio, length, policy, layer, round_id, baseline)]["mean_ms"]
                                   for layer in report["layers"]]
-                            cs = [cells[(ratio, length, policy, layer, round_id, "palu_plus_plus_triton")]["mean_ms"]
+                            cs = [cells[(ratio, length, policy, layer, round_id, "aftermath_triton")]["mean_ms"]
                                   for layer in report["layers"]]
                         except KeyError as exc:
                             raise ValueError(f"Incomplete layer/round grid: {exc}") from exc
@@ -169,7 +169,7 @@ def build(source: Path, output: Path, additional_sources: list[Path] | None = No
             writer.writerows(selected)
     set_style()
     for baseline in ("hf_eager", "hf_sdpa"):
-        filename = f"llama2_7b_palu_plus_plus_{baseline}.png"
+        filename = f"llama2_7b_aftermath_{baseline}.png"
         plot_latency(report, rows, output / filename, baseline, ("growing",), kind="bar", show_titles=False)
         plot_latency(report, rows, controls / filename, baseline, ("growing", "fixed"))
     (output / "README.md").write_text(

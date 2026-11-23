@@ -1,10 +1,9 @@
 # Method and protocol boundaries
 
-AfterMath (formerly PALU++ / BeyondAttention) is the paper's decoder-output-refined
-grouped-factor method. Its canonical package is `aftermath_kv`; `stief_attention`
-remains an import compatibility alias. MLP+QR and DirectQR remain historical
-StiefAttention controls, not aliases for AfterMath. PALU remains an attributed
-baseline and the initialization for AfterMath.
+AfterMath is the decoder-output-refined grouped-factor method implemented in
+`aftermath_kv`. MLP+QR and DirectQR are separate controls implemented by the
+`learned_qr` adapter. PALU is an attributed baseline and the initialization
+for AfterMath.
 
 ## Calibration is not evaluation
 

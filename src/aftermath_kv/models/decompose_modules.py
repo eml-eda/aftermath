@@ -335,7 +335,7 @@ class LlamaEigenAttnDecoderLayer(nn.Module):
         return outputs
   
 
-class LlamaStiefAttention(nn.Module):
+class LlamaLearnedQR(nn.Module):
     """Multi-headed attention from 'Attention Is All You Need' paper"""
 
     def __init__(self, basis_kq, rank_kq, basis_v, rank_v, ori_layer, config: LlamaConfig, layer_idx: int | None = None, logger=None):
@@ -514,7 +514,7 @@ class LlamaStiefAttention(nn.Module):
 
         return attn_output, attn_weights, past_key_value
     
-class LlamaStiefAttention_train(nn.Module):
+class LlamaLearnedQR_train(nn.Module):
     """Multi-headed attention from 'Attention Is All You Need' paper"""
 
     def __init__(self, basis_kq, rank_kq, basis_v, rank_v, ori_layer, config: LlamaConfig, layer_idx: int | None = None, logger=None, head_idx=None):
@@ -697,7 +697,7 @@ class LlamaStiefAttention_train(nn.Module):
 
         return attn_output, attn_weights, past_key_value
     
-class LlamaStiefAttnDecoderLayer(nn.Module):
+class LlamaLearnedQRAttnDecoderLayer(nn.Module):
     def __init__(self, 
                  ori_layer,
                  args,
@@ -715,9 +715,9 @@ class LlamaStiefAttnDecoderLayer(nn.Module):
 
         # self.self_attn = LLAMA_ATTENTION_CLASSES[config._attn_implementation](config=config, layer_idx=layer_idx)
         if is_training_value_head:
-            self.self_attn = LlamaStiefAttention_train(basis_kq, rank_kq, basis_v, rank_v, ori_layer.self_attn, config=config, layer_idx=layer_idx, logger=logger, head_idx=head_idx)
+            self.self_attn = LlamaLearnedQR_train(basis_kq, rank_kq, basis_v, rank_v, ori_layer.self_attn, config=config, layer_idx=layer_idx, logger=logger, head_idx=head_idx)
         else:
-            self.self_attn = LlamaStiefAttention(basis_kq, rank_kq, basis_v, rank_v, ori_layer.self_attn, config=config, layer_idx=layer_idx, logger=logger)
+            self.self_attn = LlamaLearnedQR(basis_kq, rank_kq, basis_v, rank_v, ori_layer.self_attn, config=config, layer_idx=layer_idx, logger=logger)
 
 
         # self.mlp = LlamaMLP(config)
@@ -1024,8 +1024,8 @@ class Qwen3EigenAttnDecoderLayer(nn.Module):
         return outputs
 
 
-class Qwen3StiefAttention(nn.Module):
-    """Qwen3 stief attention for training with learned bases."""
+class Qwen3LearnedQR(nn.Module):
+    """Qwen3 learned_qr attention for training with learned bases."""
 
     def __init__(self, basis_kq, rank_kq, basis_v, rank_v, ori_layer, config: Qwen3Config, layer_idx: int | None = None, logger=None):
         super().__init__()
@@ -1102,7 +1102,7 @@ class Qwen3StiefAttention(nn.Module):
         query_states = query_states.transpose(1, 2)
 
         if self.using_kq_decomposition:
-            # Match the exported StiefAttn model: project raw key states to the
+            # Match the exported LearnedQRAttn model: project raw key states to the
             # low-rank cache space first, then apply k_norm after reconstruction.
             key_states = key_states.view(bsz, q_len, self.num_key_value_heads, self.head_dim).transpose(1, 2)
             key_dtype = key_states.dtype
@@ -1176,12 +1176,12 @@ class Qwen3StiefAttention(nn.Module):
         return attn_output, attn_weights, past_key_value
 
 
-class Qwen3StiefAttnDecoderLayer(nn.Module):
+class Qwen3LearnedQRAttnDecoderLayer(nn.Module):
     def __init__(self, ori_layer, args, basis_kq, rank_kq, basis_v, rank_v, config: Qwen3Config, layer_idx: int, logger=None, is_training_value_head=False, head_idx=None):
         super().__init__()
         self.hidden_size = config.hidden_size
 
-        self.self_attn = Qwen3StiefAttention(basis_kq, rank_kq, basis_v, rank_v, ori_layer.self_attn, config=config, layer_idx=layer_idx, logger=logger)
+        self.self_attn = Qwen3LearnedQR(basis_kq, rank_kq, basis_v, rank_v, ori_layer.self_attn, config=config, layer_idx=layer_idx, logger=logger)
 
         self.mlp = ori_layer.mlp
         self.input_layernorm = ori_layer.input_layernorm
@@ -1234,7 +1234,7 @@ class Qwen3StiefAttnDecoderLayer(nn.Module):
 # PHI-3 / PHI-4 DECOMPOSITION MODULES
 # ============================================================================
 
-class Phi3StiefAttention(nn.Module):
+class Phi3LearnedQR(nn.Module):
     """Phi-3 attention used only while optimizing decoder-output factors."""
 
     def __init__(self, basis_kq, rank_kq, basis_v, rank_v, ori_layer, config, layer_idx):
@@ -1300,14 +1300,14 @@ class Phi3StiefAttention(nn.Module):
         return self.o_proj(output.contiguous()), weights
 
 
-class Phi3StiefAttnDecoderLayer(nn.Module):
+class Phi3LearnedQRAttnDecoderLayer(nn.Module):
     """Exact Phi-3 decoder shell with replaceable K/V reconstruction factors."""
 
     def __init__(self, ori_layer, args, basis_kq, rank_kq, basis_v, rank_v,
                  config, layer_idx, logger=None, is_training_value_head=False, head_idx=None):
         super().__init__()
         del args, logger, is_training_value_head, head_idx
-        self.self_attn = Phi3StiefAttention(
+        self.self_attn = Phi3LearnedQR(
             basis_kq, rank_kq, basis_v, rank_v, ori_layer.self_attn, config, layer_idx
         )
         self.mlp = ori_layer.mlp

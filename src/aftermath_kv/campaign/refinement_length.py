@@ -116,7 +116,7 @@ def run_refinement_length_campaign(
     if tuple(runner.config.validation.target_ratios) != (ratio,):
         raise FatalCampaignError("validation.target_ratios must contain only target_ratio")
     variants = (("palu", None, None, False),) + tuple(
-        (f"palu_plus_plus_{length // 1024}k", length, token_budget // length, True)
+        (f"aftermath_{length // 1024}k", length, token_budget // length, True)
         for length in lengths
     )
     if dry_run:

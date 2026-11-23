@@ -67,7 +67,7 @@ def main() -> None:
     plot.add_argument("--output", type=Path, required=True)
     prepare = commands.add_parser("prepare", help="Export a multi-ratio PALU/AfterMath comparison")
     prepare.add_argument("--palu-root", type=Path, required=True)
-    prepare.add_argument("--palu-plus-plus-root", type=Path, required=True)
+    prepare.add_argument("--aftermath-root", type=Path, required=True)
     prepare.add_argument("--output", type=Path, required=True)
     prepare.add_argument("--ratios", type=float, nargs="+", default=[0.9, 0.8, 0.7, 0.6])
     all_validation = commands.add_parser(
@@ -132,7 +132,7 @@ def main() -> None:
     elif args.command == "prepare":
         from palu_vllm.prepare import prepare
 
-        result = prepare(args.palu_root, args.palu_plus_plus_root, args.output, args.ratios)
+        result = prepare(args.palu_root, args.aftermath_root, args.output, args.ratios)
     elif args.command == "validate-campaign":
         from palu_vllm.validation import validate_campaign
 

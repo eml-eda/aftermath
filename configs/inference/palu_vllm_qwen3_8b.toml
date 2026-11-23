@@ -29,6 +29,6 @@ validation = "artifacts/inference/validation/qwen3-8b-palu-0.7/validation.json"
 
 [[models]]
 label = "AfterMath"
-method = "palu_plus_plus"
-model = "artifacts/inference/bundles/qwen3-8b-palu-plus-plus-0.7"
-validation = "artifacts/inference/validation/qwen3-8b-palu-plus-plus-0.7/validation.json"
+method = "aftermath"
+model = "artifacts/inference/bundles/qwen3-8b-aftermath-0.7"
+validation = "artifacts/inference/validation/qwen3-8b-aftermath-0.7/validation.json"

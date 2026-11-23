@@ -10,8 +10,8 @@ from typing import Any
 import torch
 
 from aftermath_kv.runtime.memory import log_host_memory
+from aftermath_kv.training.learned_qr import _build_layer_kwargs, _extract_hidden_states
 from aftermath_kv.training.losses import append_jsonl, reconstruction_loss
-from aftermath_kv.training.stief import _build_layer_kwargs, _extract_hidden_states
 
 
 def palu_trainable_parameters(layer) -> list[torch.nn.Parameter]:

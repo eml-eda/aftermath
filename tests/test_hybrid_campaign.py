@@ -15,7 +15,7 @@ from aftermath_kv.models.modeling_qwen3_palu import Qwen3PaluForCausalLM
 from aftermath_kv.training.palu import finetune_decoder_outputs, palu_trainable_parameters
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-HYBRID_CONFIG = REPO_ROOT / "configs/campaigns/palu_stief_hybrid_b200.toml"
+HYBRID_CONFIG = REPO_ROOT / "configs/campaigns/palu_learned_qr_hybrid_b200.toml"
 
 
 def _tiny_config():
@@ -78,7 +78,7 @@ def test_generated_hybrid_palu_config_has_explicit_controls(tmp_path):
     campaign = CampaignConfig.from_toml(HYBRID_CONFIG)
     runner = CampaignRunner(campaign, REPO_ROOT)
     object.__setattr__(runner, "root", tmp_path)
-    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/qwen3-8b.toml")
+    experiment = ExperimentConfig.from_toml(REPO_ROOT / "configs/models/qwen3-8b.toml")
     path = runner._generated_config(
         experiment,
         name="hybrid",

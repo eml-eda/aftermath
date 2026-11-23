@@ -1,5 +1,5 @@
 """
-Build and save compressed StiefAttention model after grid search.
+Build and save compressed LearnedQR model after grid search.
 
 Supports multiple rank selection strategies:
 1. uniform: Same fixed rank for all layers (user specifies rank_k and rank_v)
@@ -81,18 +81,18 @@ def find_best_ranks(errors, rank_k_list, rank_v_list, budget, logger, layer_idx,
     return best_rank_k, best_rank_v
 
 
-def build_stief_config_uniform(rank_k, rank_v, num_layers, logger):
+def build_learned_qr_config_uniform(rank_k, rank_v, num_layers, logger):
     """Uniform: same fixed rank for all layers."""
     logger.info(f"Uniform strategy: rank_k={rank_k}, rank_v={rank_v} for all {num_layers} layers")
-    stief_config = [[rank_k, rank_v] for _ in range(num_layers)]
-    return stief_config
+    learned_qr_config = [[rank_k, rank_v] for _ in range(num_layers)]
+    return learned_qr_config
 
 
-def build_stief_config_budget(bases_dir, error_budget, num_layers, logger,
+def build_learned_qr_config_budget(bases_dir, error_budget, num_layers, logger,
                                fallback_to_full_rank=False,
                                full_rank_k=None, full_rank_v=None):
     """Budget: find best ranks per layer under error budget threshold."""
-    stief_config = []
+    learned_qr_config = []
     
     for i in range(num_layers):
         save_dir = f"{bases_dir}/layer_{i}"
@@ -116,13 +116,13 @@ def build_stief_config_budget(bases_dir, error_budget, num_layers, logger,
             full_rank_k=full_rank_k,
             full_rank_v=full_rank_v,
         )
-        stief_config.append([best_rank_k, best_rank_v])
+        learned_qr_config.append([best_rank_k, best_rank_v])
         logger.info(f"Layer {i}: rank_k={best_rank_k}, rank_v={best_rank_v}")
     
-    return stief_config
+    return learned_qr_config
 
 
-def build_stief_config_weighted_budget(bases_dir, error_budget, num_layers, logger,
+def build_learned_qr_config_weighted_budget(bases_dir, error_budget, num_layers, logger,
                                         fallback_to_full_rank=False,
                                         full_rank_k=None, full_rank_v=None):
     """
@@ -156,7 +156,7 @@ def build_stief_config_weighted_budget(bases_dir, error_budget, num_layers, logg
     for i, (w, b) in enumerate(zip(layer_weights, layer_budgets, strict=False)):
         logger.info(f"  Layer {i}: weight={w:.2f}, budget={b:.4f}")
     
-    stief_config = []
+    learned_qr_config = []
     for i in range(num_layers):
         results_dir = f"{bases_dir}/layer_{i}/results"
         errors = np.load(f"{results_dir}/errors.npy")
@@ -172,12 +172,12 @@ def build_stief_config_weighted_budget(bases_dir, error_budget, num_layers, logg
             full_rank_k=full_rank_k,
             full_rank_v=full_rank_v,
         )
-        stief_config.append([best_k, best_v])
+        learned_qr_config.append([best_k, best_v])
     
-    return stief_config
+    return learned_qr_config
 
 
-def build_stief_config_pareto(bases_dir, error_budget, num_layers, logger):
+def build_learned_qr_config_pareto(bases_dir, error_budget, num_layers, logger):
     """
     Pareto: Select from Pareto-optimal frontier per layer.
     
@@ -188,7 +188,7 @@ def build_stief_config_pareto(bases_dir, error_budget, num_layers, logger):
     the tradeoff between error and compression.
     """
     logger.info(f"Pareto strategy with error budget {error_budget}")
-    stief_config = []
+    learned_qr_config = []
     
     for i in range(num_layers):
         results_dir = f"{bases_dir}/layer_{i}/results"
@@ -239,43 +239,43 @@ def build_stief_config_pareto(bases_dir, error_budget, num_layers, logger):
             best = min(pareto, key=lambda x: x['error'])
             logger.warning(f"Layer {i}: No Pareto point under budget, using min error")
         
-        stief_config.append([best['rank_k'], best['rank_v']])
+        learned_qr_config.append([best['rank_k'], best['rank_v']])
         logger.info(f"Layer {i}: rank_k={best['rank_k']}, rank_v={best['rank_v']}, "
                    f"error={best['error']:.4f} (Pareto frontier size: {len(pareto)})")
     
-    return stief_config
+    return learned_qr_config
 
 
-def build_stief_config_progressive(bases_dir, error_budget, num_layers, logger):
+def build_learned_qr_config_progressive(bases_dir, error_budget, num_layers, logger):
     """Load ranks selected by progressive grid search for a specific budget."""
     config_pt = Path(bases_dir) / f"progressive_config_budget_{error_budget}.pt"
     config_json = Path(bases_dir) / f"progressive_config_budget_{error_budget}.json"
 
     if config_pt.exists():
-        stief_config = torch.load(config_pt, map_location="cpu", weights_only=True)
+        learned_qr_config = torch.load(config_pt, map_location="cpu", weights_only=True)
     elif config_json.exists():
         with open(config_json) as f:
             payload = json.load(f)
-        stief_config = payload.get("rank_config", payload)
+        learned_qr_config = payload.get("rank_config", payload)
     else:
         raise FileNotFoundError(
             f"Progressive grid-search config not found for budget {error_budget}. "
             f"Expected {config_pt} or {config_json}."
         )
 
-    if len(stief_config) != num_layers:
+    if len(learned_qr_config) != num_layers:
         raise ValueError(
-            f"Progressive config has {len(stief_config)} layers, but model expects {num_layers}"
+            f"Progressive config has {len(learned_qr_config)} layers, but model expects {num_layers}"
         )
 
-    stief_config = [[int(rank_k), int(rank_v)] for rank_k, rank_v in stief_config]
+    learned_qr_config = [[int(rank_k), int(rank_v)] for rank_k, rank_v in learned_qr_config]
     logger.info(f"Loaded progressive rank config from {config_pt if config_pt.exists() else config_json}")
-    for i, (rank_k, rank_v) in enumerate(stief_config):
+    for i, (rank_k, rank_v) in enumerate(learned_qr_config):
         logger.info(f"Layer {i}: rank_k={rank_k}, rank_v={rank_v}")
-    return stief_config
+    return learned_qr_config
 
 
-def build_stief_config_progressive_target(
+def build_learned_qr_config_progressive_target(
     bases_dir, target_kv_ratio, num_layers, logger, full_rank
 ):
     """Load ranks selected by progressive target-ratio grid search."""
@@ -284,24 +284,24 @@ def build_stief_config_progressive_target(
     config_json = Path(bases_dir) / f"progressive_config_target_{target_kv_ratio_str}.json"
 
     if config_pt.exists():
-        stief_config = torch.load(config_pt, map_location="cpu", weights_only=True)
+        learned_qr_config = torch.load(config_pt, map_location="cpu", weights_only=True)
     elif config_json.exists():
         with open(config_json) as f:
             payload = json.load(f)
-        stief_config = payload.get("rank_config", payload)
+        learned_qr_config = payload.get("rank_config", payload)
     else:
         raise FileNotFoundError(
             f"Progressive target grid-search config not found for target_kv_ratio {target_kv_ratio}. "
             f"Expected {config_pt} or {config_json}."
         )
 
-    if len(stief_config) != num_layers:
+    if len(learned_qr_config) != num_layers:
         raise ValueError(
-            f"Progressive target config has {len(stief_config)} layers, but model expects {num_layers}"
+            f"Progressive target config has {len(learned_qr_config)} layers, but model expects {num_layers}"
         )
 
-    stief_config = [[int(rank_k), int(rank_v)] for rank_k, rank_v in stief_config]
-    actual_ratio = sum(rank_k + rank_v for rank_k, rank_v in stief_config) / (
+    learned_qr_config = [[int(rank_k), int(rank_v)] for rank_k, rank_v in learned_qr_config]
+    actual_ratio = sum(rank_k + rank_v for rank_k, rank_v in learned_qr_config) / (
         2 * full_rank * num_layers
     )
     if config_json.exists():
@@ -311,25 +311,25 @@ def build_stief_config_progressive_target(
             raise ValueError(
                 "Progressive target config was selected with incompatible model dimensions: "
                 f"recorded ratio={recorded_ratio:.4f}, recomputed ratio={actual_ratio:.4f}. "
-                "Rerun the Stief select stage before building."
+                "Rerun the LearnedQR select stage before building."
             )
     logger.info(f"Loaded progressive target rank config from {config_pt if config_pt.exists() else config_json}")
-    for i, (rank_k, rank_v) in enumerate(stief_config):
+    for i, (rank_k, rank_v) in enumerate(learned_qr_config):
         logger.info(f"Layer {i}: rank_k={rank_k}, rank_v={rank_v}")
-    return stief_config
+    return learned_qr_config
 
 
-def build_stief_config(bases_dir, args, num_layers, logger,
+def build_learned_qr_config(bases_dir, args, num_layers, logger,
                         full_rank_k=None, full_rank_v=None):
     """Select optimal ranks based on strategy."""
     strategy = args.strategy
     
     if strategy == "uniform":
-        return build_stief_config_uniform(
+        return build_learned_qr_config_uniform(
             args.rank_k, args.rank_v, num_layers, logger
         )
     elif strategy == "budget":
-        return build_stief_config_budget(
+        return build_learned_qr_config_budget(
             bases_dir,
             args.error_budget,
             num_layers,
@@ -339,7 +339,7 @@ def build_stief_config(bases_dir, args, num_layers, logger,
             full_rank_v=full_rank_v,
         )
     elif strategy == "weighted_budget":
-        return build_stief_config_weighted_budget(
+        return build_learned_qr_config_weighted_budget(
             bases_dir,
             args.error_budget,
             num_layers,
@@ -349,28 +349,28 @@ def build_stief_config(bases_dir, args, num_layers, logger,
             full_rank_v=full_rank_v,
         )
     elif strategy == "pareto":
-        return build_stief_config_pareto(
+        return build_learned_qr_config_pareto(
             bases_dir, args.error_budget, num_layers, logger
         )
     elif strategy == "progressive":
-        return build_stief_config_progressive(
+        return build_learned_qr_config_progressive(
             bases_dir, args.error_budget, num_layers, logger
         )
     elif strategy == "progressive_target":
-        return build_stief_config_progressive_target(
+        return build_learned_qr_config_progressive_target(
             bases_dir, args.target_kv_ratio, num_layers, logger, full_rank_k
         )
     else:
         raise ValueError(f"Unknown strategy: {strategy}")
 
 
-def force_full_rank_keys(stief_config, full_rank_k, logger):
+def force_full_rank_keys(learned_qr_config, full_rank_k, logger):
     """Override the selected config so keys stay uncompressed in every layer."""
     logger.info(
-        f"Full-rank keys enabled: forcing rank_k={full_rank_k} for all {len(stief_config)} layers "
+        f"Full-rank keys enabled: forcing rank_k={full_rank_k} for all {len(learned_qr_config)} layers "
         "while keeping the selected value ranks."
     )
-    return [[full_rank_k, rank_v] for _, rank_v in stief_config]
+    return [[full_rank_k, rank_v] for _, rank_v in learned_qr_config]
 
 
 def parse_layer_indices(layer_list_str):
@@ -393,12 +393,12 @@ def parse_layer_indices(layer_list_str):
     return sorted(indices)
 
 
-def force_full_rank_layers(stief_config, full_rank_k, full_rank_v, layer_indices, logger):
+def force_full_rank_layers(learned_qr_config, full_rank_k, full_rank_v, layer_indices, logger):
     """Override selected layers so both K and V stay uncompressed."""
     if not layer_indices:
-        return stief_config
+        return learned_qr_config
 
-    config = [list(layer_cfg) for layer_cfg in stief_config]
+    config = [list(layer_cfg) for layer_cfg in learned_qr_config]
     valid_indices = []
     for idx in layer_indices:
         if idx >= len(config):
@@ -417,16 +417,16 @@ def force_full_rank_layers(stief_config, full_rank_k, full_rank_v, layer_indices
     return config
 
 
-def save_stief_model(model_path, bases_dir, stief_config, save_dir, cache_dir, logger, revision=None):
+def save_learned_qr_model(model_path, bases_dir, learned_qr_config, save_dir, cache_dir, logger, revision=None):
     """
-    Build and save the StiefAttn model for the requested architecture.
+    Build and save the LearnedQRAttn model for the requested architecture.
     
     When rank equals full dimension, uses identity projection (original weights).
     Otherwise, loads trained bases and applies compression.
     """
     from transformers import AutoModelForCausalLM, AutoTokenizer
     
-    logger.info(f"Building StiefAttn model with config: {stief_config}")
+    logger.info(f"Building LearnedQRAttn model with config: {learned_qr_config}")
     logger.info("Building model on CPU (will be loaded to GPU during evaluation)")
     
     # Load original model on CPU
@@ -453,7 +453,7 @@ def save_stief_model(model_path, bases_dir, stief_config, save_dir, cache_dir, l
     model = load_low_rank_model(
         model_path,
         config=config,
-        rank_config=stief_config,
+        rank_config=learned_qr_config,
         device_map='cpu',
         torch_dtype=storage_dtype,
         cache_dir=cache_dir,
@@ -485,7 +485,7 @@ def save_stief_model(model_path, bases_dir, stief_config, save_dir, cache_dir, l
     
     # Load trained bases and build compressed layers
     for i in range(len(layers)):
-        rank_k, rank_v = stief_config[i]
+        rank_k, rank_v = learned_qr_config[i]
         
         # Get original layer weights
         orig_layer = orig_layers[i]
@@ -602,21 +602,21 @@ def save_stief_model(model_path, bases_dir, stief_config, save_dir, cache_dir, l
     tokenizer = AutoTokenizer.from_pretrained(model_path, cache_dir=cache_dir, revision=revision)
     tokenizer.save_pretrained(save_dir)
     
-    # Save stief config
-    torch.save(stief_config, os.path.join(save_dir, 'stief_config.pt'))
+    # Save learned_qr config
+    torch.save(learned_qr_config, os.path.join(save_dir, 'learned_qr_config.pt'))
     
     # Also save as JSON for readability
-    config_json_path = os.path.join(save_dir, 'stief_config.json')
+    config_json_path = os.path.join(save_dir, 'learned_qr_config.json')
     with open(config_json_path, 'w') as f:
-        json.dump(stief_config, f, indent=2)
+        json.dump(learned_qr_config, f, indent=2)
     
-    logger.info(f"StiefAttn model saved to {save_dir}")
+    logger.info(f"LearnedQRAttn model saved to {save_dir}")
     logger.info("Model will be loaded to GPU during evaluation by eval/evaluate.py")
 
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Build compressed StiefAttention model from grid search results"
+        description="Build compressed LearnedQR model from grid search results"
     )
     
     parser.add_argument("--model", type=str, required=True,
@@ -727,7 +727,7 @@ def main():
         logger.info("Full-rank fallback enabled for layers that do not satisfy the error budget")
     
     # Select optimal ranks based on strategy
-    stief_config = build_stief_config(
+    learned_qr_config = build_learned_qr_config(
         args.bases_dir,
         args,
         args.num_layers,
@@ -737,12 +737,12 @@ def main():
     )
 
     if args.full_rank_keys:
-        stief_config = force_full_rank_keys(stief_config, full_rank, logger)
+        learned_qr_config = force_full_rank_keys(learned_qr_config, full_rank, logger)
 
     full_rank_layers = parse_layer_indices(args.full_rank_layers)
     if full_rank_layers:
-        stief_config = force_full_rank_layers(
-            stief_config,
+        learned_qr_config = force_full_rank_layers(
+            learned_qr_config,
             full_rank,
             full_rank,
             full_rank_layers,
@@ -750,20 +750,20 @@ def main():
         )
 
     # Compute compression stats
-    total_rank = sum(c[0] + c[1] for c in stief_config)
+    total_rank = sum(c[0] + c[1] for c in learned_qr_config)
     # Get full rank from config (or use default)
     max_rank = full_rank * 2 * args.num_layers
     compression = total_rank / max_rank
     
     logger.info(f"Compression ratio: {compression:.1%} of original KV cache")
     logger.info(f"Total rank: {total_rank}, Max rank: {max_rank}")
-    logger.info(f"Selected config: {stief_config}")
+    logger.info(f"Selected config: {learned_qr_config}")
     
     # Build and save model
-    save_stief_model(
+    save_learned_qr_model(
         args.model,
         args.bases_dir,
-        stief_config,
+        learned_qr_config,
         args.save_dir,
         args.cache_dir,
         logger,

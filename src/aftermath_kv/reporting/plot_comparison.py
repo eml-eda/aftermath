@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare EigenAttention, StiefAttention, and Palu on layer metrics."""
+"""Compare EigenAttention, LearnedQR, and Palu on layer metrics."""
 
 import argparse
 import json
@@ -122,9 +122,9 @@ def load_model(args):
     return model, config, model_family, input_device
 
 
-def load_bases(svd_dir: str, stief_dir: str, layer_idx: int, rank: int, num_kv_heads: int):
+def load_bases(svd_dir: str, learned_qr_dir: str, layer_idx: int, rank: int, num_kv_heads: int):
     layer_svd = Path(svd_dir) / f"layer_{layer_idx}"
-    layer_stief = Path(stief_dir) / f"layer_{layer_idx}"
+    layer_learned_qr = Path(learned_qr_dir) / f"layer_{layer_idx}"
     rank_per_head = rank // num_kv_heads
 
     svd_k = torch.load(
@@ -134,20 +134,20 @@ def load_bases(svd_dir: str, stief_dir: str, layer_idx: int, rank: int, num_kv_h
         layer_svd / "VALUES" / "basis_v_full.pt", map_location="cpu", weights_only=True
     )[:, :, :rank_per_head].float()
 
-    stief_k = torch.load(
-        layer_stief / "KEYS" / f"RANK_{rank}" / "basis_kq.pt", map_location="cpu", weights_only=True
+    learned_qr_k = torch.load(
+        layer_learned_qr / "KEYS" / f"RANK_{rank}" / "basis_kq.pt", map_location="cpu", weights_only=True
     )[:, :rank_per_head].float()
-    stief_v_full = torch.load(
-        layer_stief / "VALUES" / f"RANK_{rank}" / "basis_v.pt",
+    learned_qr_v_full = torch.load(
+        layer_learned_qr / "VALUES" / f"RANK_{rank}" / "basis_v.pt",
         map_location="cpu",
         weights_only=True,
     ).float()
-    if stief_v_full.dim() == 2:
-        stief_v = stief_v_full[:, :rank_per_head].unsqueeze(0).expand(num_kv_heads, -1, -1).clone()
+    if learned_qr_v_full.dim() == 2:
+        learned_qr_v = learned_qr_v_full[:, :rank_per_head].unsqueeze(0).expand(num_kv_heads, -1, -1).clone()
     else:
-        stief_v = stief_v_full[:, :, :rank_per_head]
+        learned_qr_v = learned_qr_v_full[:, :, :rank_per_head]
 
-    return {"svd_k": svd_k, "svd_v": svd_v, "stief_k": stief_k, "stief_v": stief_v}
+    return {"svd_k": svd_k, "svd_v": svd_v, "learned_qr_k": learned_qr_k, "learned_qr_v": learned_qr_v}
 
 
 def load_palu_layer(palu_dir, original_layer, layer_idx, model_family, config):
@@ -432,12 +432,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=str, default="meta-llama/Meta-Llama-3-8B")
     parser.add_argument("--svd_bases_dir", type=str, default="eigen_bases_512_2048")
-    parser.add_argument("--stief_bases_dir", type=str, default="decomposed_bases_512_2048")
+    parser.add_argument("--learned_qr_bases_dir", type=str, default="decomposed_bases_512_2048")
     parser.add_argument(
         "--palu_bases_dir",
         type=str,
         default=None,
-        help="Extracted Palu factors; omit to compare only Eigen and Stief",
+        help="Extracted Palu factors; omit to compare only Eigen and LearnedQR",
     )
     parser.add_argument("--rank", type=int, default=512)
     parser.add_argument("--cache_dir", type=str, default=None)
@@ -489,11 +489,11 @@ def main():
     results = {
         "layer": [],
         "svd_attn": [],
-        "stief_attn": [],
+        "learned_qr_attn": [],
         "svd_layer": [],
-        "stief_layer": [],
+        "learned_qr_layer": [],
         "svd_cos": [],
-        "stief_cos": [],
+        "learned_qr_cos": [],
     }
     if args.palu_bases_dir:
         results.update({"palu_attn": [], "palu_layer": [], "palu_cos": []})
@@ -502,7 +502,7 @@ def main():
         actual_ratio = palu_config.get("actual_ratio", palu_config.get("target_ratio"))
         if actual_ratio is not None and not np.isclose(actual_ratio, expected_ratio, atol=1e-3):
             print(
-                f"Warning: Eigen/Stief retain {expected_ratio:.1%} of each KV projection, "
+                f"Warning: Eigen/LearnedQR retain {expected_ratio:.1%} of each KV projection, "
                 f"but Palu reports a {actual_ratio:.1%} global ratio."
             )
     skipped_layers = []
@@ -510,7 +510,7 @@ def main():
     for idx in tqdm(range(len(layers)), desc="Analyzing layers"):
         try:
             bases = load_bases(
-                args.svd_bases_dir, args.stief_bases_dir, idx, args.rank, info["num_kv_heads"]
+                args.svd_bases_dir, args.learned_qr_bases_dir, idx, args.rank, info["num_kv_heads"]
             )
         except FileNotFoundError as exc:
             skipped_layers.append((idx, str(exc)))
@@ -520,8 +520,8 @@ def main():
         svd = compute_layer_metrics(
             layers[idx], metric_inps, bases["svd_k"], bases["svd_v"], idx, model_family, config
         )
-        stief = compute_layer_metrics(
-            layers[idx], metric_inps, bases["stief_k"], bases["stief_v"], idx, model_family, config
+        learned_qr = compute_layer_metrics(
+            layers[idx], metric_inps, bases["learned_qr_k"], bases["learned_qr_v"], idx, model_family, config
         )
         if args.palu_bases_dir:
             try:
@@ -537,11 +537,11 @@ def main():
 
         results["layer"].append(idx)
         results["svd_attn"].append(svd["attn_frob"])
-        results["stief_attn"].append(stief["attn_frob"])
+        results["learned_qr_attn"].append(learned_qr["attn_frob"])
         results["svd_layer"].append(svd["layer_frob"])
-        results["stief_layer"].append(stief["layer_frob"])
+        results["learned_qr_layer"].append(learned_qr["layer_frob"])
         results["svd_cos"].append(svd["layer_cos"])
-        results["stief_cos"].append(stief["layer_cos"])
+        results["learned_qr_cos"].append(learned_qr["layer_cos"])
         if args.palu_bases_dir:
             results["palu_attn"].append(palu["attn_frob"])
             results["palu_layer"].append(palu["layer_frob"])
@@ -566,7 +566,7 @@ def main():
     if not results["layer"]:
         raise RuntimeError(
             "No comparable layers were analyzed. Check that the requested rank exists in both "
-            f"'{args.svd_bases_dir}' and '{args.stief_bases_dir}'."
+            f"'{args.svd_bases_dir}' and '{args.learned_qr_bases_dir}'."
         )
     if skipped_layers:
         skipped = ", ".join(str(layer_idx) for layer_idx, _ in skipped_layers)
@@ -598,9 +598,9 @@ def main():
     )
     ax.plot(
         x,
-        results["stief_attn"],
+        results["learned_qr_attn"],
         marker="^",
-        label="StiefAttention",
+        label="LearnedQR",
         color=colors["palette"][1],
         linewidth=2,
         markersize=4,
@@ -643,11 +643,11 @@ def main():
         alpha=0.9,
     )
     ax.fill_between(
-        x, results["stief_layer"], alpha=0.3, color=colors["palette"][1], label="StiefAttention"
+        x, results["learned_qr_layer"], alpha=0.3, color=colors["palette"][1], label="LearnedQR"
     )
     ax.plot(
         x,
-        results["stief_layer"],
+        results["learned_qr_layer"],
         marker="^",
         color=colors["palette"][1],
         linewidth=2,
@@ -694,9 +694,9 @@ def main():
     )
     ax.scatter(
         x,
-        results["stief_cos"],
+        results["learned_qr_cos"],
         s=30,
-        label="StiefAttention",
+        label="LearnedQR",
         color=colors["palette"][1],
         marker="^",
         alpha=0.9,
@@ -704,7 +704,7 @@ def main():
     )
     ax.plot(
         x,
-        results["stief_cos"],
+        results["learned_qr_cos"],
         linestyle="--",
         color=colors["palette"][1],
         alpha=0.6,
@@ -763,7 +763,7 @@ def main():
     ]:
         values = [
             f"Eigen: {np.mean(results[f'svd_{suffix}']):.4f}",
-            f"Stief: {np.mean(results[f'stief_{suffix}']):.4f}",
+            f"LearnedQR: {np.mean(results[f'learned_qr_{suffix}']):.4f}",
         ]
         if args.palu_bases_dir:
             values.append(f"Palu: {np.mean(results[f'palu_{suffix}']):.4f}")

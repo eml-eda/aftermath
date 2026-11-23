@@ -170,7 +170,7 @@ def write_report(root: Path, state: Any, *, status: str) -> Path:
 
     body = html.escape(readme.read_text())
     (reports / "campaign_summary.html").write_text(
-        f"<!doctype html><meta charset='utf-8'><title>Stief campaign</title><pre>{body}</pre>\n"
+        f"<!doctype html><meta charset='utf-8'><title>LearnedQR campaign</title><pre>{body}</pre>\n"
     )
     marker = {
         "complete": "CAMPAIGN_COMPLETE",

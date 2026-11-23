@@ -34,7 +34,7 @@ from aftermath_kv.models.modeling_phi3_compressed import (
     Phi3PaluAttention,
     initialize_q_from_source,
 )
-from aftermath_kv.paths import source_file
+from aftermath_kv.paths import module_file
 from aftermath_kv.research.phi_fullrank_precision import full_rank_factors
 from aftermath_kv.training.losses import reconstruction_loss
 
@@ -354,12 +354,12 @@ def run(args: argparse.Namespace) -> None:
         identity["rank_config_sha256"] = hashlib.sha256(args.rank_config.read_bytes()).hexdigest()
     script_hash = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     dependencies = {
-        name: hashlib.sha256((source_file(name)).read_bytes()).hexdigest()
+        name: hashlib.sha256((module_file(name)).read_bytes()).hexdigest()
         for name in (
-            "aftermath_kv/palu.py", "models/modeling_phi3_compressed.py",
-            "aftermath_kv/attention.py", "aftermath_kv/attention_layout.py",
-            "aftermath_kv/phi_fullrank_precision.py", "decompose/training_utils.py",
-            "plots/datautils.py",
+            "aftermath_kv.decomposition.palu", "aftermath_kv.models.modeling_phi3_compressed",
+            "aftermath_kv.models.attention", "aftermath_kv.models.attention_layout",
+            "aftermath_kv.research.phi_fullrank_precision", "aftermath_kv.training.losses",
+            "aftermath_kv.data.calibration",
         )
     }
     manifest = args.output_dir / "manifest.json"

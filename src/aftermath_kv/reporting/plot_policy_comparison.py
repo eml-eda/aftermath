@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Visualize StiefAttention uniform vs progressive_target rank policies."""
+"""Visualize LearnedQR uniform vs progressive_target rank policies."""
 
 import argparse
 import json
@@ -26,20 +26,20 @@ TASK_FLAGS = ("wikitext2", "c4", "piqa", "hellaswag", "mmlu")
 
 
 def load_compression_ratio(model_path: str) -> float:
-    """Load compression ratio from saved stief config."""
-    config_path = Path(model_path) / 'stief_config.pt'
+    """Load compression ratio from saved learned_qr config."""
+    config_path = Path(model_path) / 'learned_qr_config.pt'
     if not config_path.exists():
         return None
     
-    stief_config = torch.load(config_path, map_location='cpu')
+    learned_qr_config = torch.load(config_path, map_location='cpu')
     
     # Assume Llama-3-8B: 8 kv heads, head_dim=128, 32 layers
     # Full rank per layer = 8 * 128 = 1024 for K and V each
     full_rank_per_layer = 1024 * 2  # K + V
-    num_layers = len(stief_config)
+    num_layers = len(learned_qr_config)
     max_total = full_rank_per_layer * num_layers
     
-    compressed_total = sum(rk + rv for rk, rv in stief_config)
+    compressed_total = sum(rk + rv for rk, rv in learned_qr_config)
     return compressed_total / max_total
 
 
@@ -342,11 +342,11 @@ def _load_task_result(result_dir: Path, task: str):
 
 
 def _load_model_ratio(model_path: Path):
-    config_path = model_path / "stief_config.pt"
+    config_path = model_path / "learned_qr_config.pt"
     if not config_path.exists():
         return None
 
-    stief_config = torch.load(config_path, map_location="cpu", weights_only=True)
+    learned_qr_config = torch.load(config_path, map_location="cpu", weights_only=True)
     hf_config_path = model_path / "config.json"
     if hf_config_path.exists():
         with open(hf_config_path) as f:
@@ -356,10 +356,10 @@ def _load_model_ratio(model_path: Path):
         num_kv_heads = hf_config.get("num_key_value_heads", num_heads)
         full_rank = (hidden_size // num_heads) * num_kv_heads
     else:
-        full_rank = max(max(int(rank_k), int(rank_v)) for rank_k, rank_v in stief_config)
+        full_rank = max(max(int(rank_k), int(rank_v)) for rank_k, rank_v in learned_qr_config)
 
-    return sum(int(rank_k) + int(rank_v) for rank_k, rank_v in stief_config) / (
-        len(stief_config) * 2 * full_rank
+    return sum(int(rank_k) + int(rank_v) for rank_k, rank_v in learned_qr_config) / (
+        len(learned_qr_config) * 2 * full_rank
     )
 
 
@@ -505,13 +505,13 @@ def main():
         "--results_dir",
         type=str,
         required=True,
-        help="Stief evaluation results folder, e.g. results/Qwen3-8b/stief_128_1024",
+        help="LearnedQR evaluation results folder, e.g. results/Qwen3-8b/learned_qr_128_1024",
     )
     parser.add_argument(
         "--models_dir",
         type=str,
         default="",
-        help="Stief model folder, e.g. artifacts/experiment/stief/models/target_kv_ratio_0.7",
+        help="LearnedQR model folder, e.g. artifacts/experiment/learned_qr/models/target_kv_ratio_0.7",
     )
     parser.add_argument("--net", type=str, default="", help="Model short name, e.g. Qwen3-8b")
     parser.add_argument("--tasks", type=str, default="wikitext2,piqa", help="Comma-separated tasks to plot")

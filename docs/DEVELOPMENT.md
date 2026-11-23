@@ -36,12 +36,11 @@ All core code is in `src/aftermath_kv/`:
 For the main method, start with `training/palu.py` and
 `commands/palu_pipeline.py`. `methods/palu.py` connects these to the CLI.
 
-## Checkpoints and compatibility
+## Checkpoints
 
-The method name is AfterMath. Existing artifact IDs `palu_plus_plus` and
-`palu_decoder_refined` are retained; reports display AfterMath. The old
-`stief_attention` import namespace and `stief-*` commands remain aliases.
-Environment options use `AFTERMATH_*`, falling back to `STIEF_*`.
+The package is `aftermath_kv`; commands use the `aftermath-*` prefix and
+environment options use `AFTERMATH_*`. The method/result identifier is
+`aftermath`. MLP+QR and DirectQR controls use the `learned_qr` adapter.
 
 Keep generated data and checkpoints under `artifacts/`. Do not edit provenance
 records or reuse an output directory after changing its recipe or source.
@@ -51,7 +50,7 @@ directly; use the paper runner when validated resume is needed.
 
 ## Validation scope
 
-The release passed 520 CPU tests, installed-wheel import/command checks, and
+Release checks cover CPU tests, installed-wheel imports and commands, and
 the numerical smoke test. CUDA memory, throughput, and full paper campaigns
 require validation on the target hardware. The optional vLLM runtime is tested
 and installed separately; see [its guide](../inference/vllm_palu/README.md).
