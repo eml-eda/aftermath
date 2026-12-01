@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import importlib.util
 import json
 import os
 import subprocess
@@ -53,7 +54,7 @@ MAX_NEW_TOKENS = {
     "qa_2": 32,
 }
 
-RULER_PROMPT_PROTOCOL = "official_answer_prefix_v2"
+RULER_PROMPT_PROTOCOL = "official_paired_v3"
 
 
 def _jsonl(path: Path) -> list[dict[str, Any]]:
@@ -73,6 +74,32 @@ def score_prediction(
     if not matches:
         return 0.0
     return float(any(matches)) if any_reference else sum(matches) / len(matches)
+
+
+def paired_examples(examples: list[dict]) -> list[dict]:
+    """NIAH's upstream index is a character offset, not a unique sample ID."""
+    return [{**row, "official_index": row.get("official_index", row["index"]), "index": i}
+            for i, row in enumerate(examples)]
+
+
+def example_hash(example: dict) -> str:
+    return hashlib.sha256(json.dumps(example, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def official_task_score(rows: list[dict], task: str, scorer) -> float:
+    """Call the pinned scorer and require parity before reporting a task mean."""
+    if not rows or any(not row["references"] for row in rows):
+        raise ValueError("Official scoring requires examples with nonempty references")
+    predictions = [r["prediction"] for r in rows]
+    references = [r["references"] for r in rows]
+    metric = scorer.string_match_part if task in {"qa_1", "qa_2"} else scorer.string_match_all
+    value = metric(predictions, references)
+    partial = [([str(ref).lower() in text.lower() for ref in refs], task in {"qa_1", "qa_2"})
+               for text, refs in zip(predictions, references, strict=True)]
+    scores = [float(any(hits)) if any_ref else sum(hits) / len(hits) for hits, any_ref in partial]
+    if value != round(sum(scores) / len(scores) * 100, 2):
+        raise ValueError(f"Official scorer parity failed: {task}")
+    return value / 100
 
 
 def _check_prepare_dependencies() -> None:
@@ -204,6 +231,8 @@ def prepare_data(args: argparse.Namespace) -> None:
         "source_files": {},
     }
     for path in sorted(output.glob("*/*/validation.jsonl")):
+        examples = paired_examples(_jsonl(path))
+        path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in examples))
         manifest["files"][str(path.relative_to(output))] = hashlib.sha256(
             path.read_bytes()
         ).hexdigest()
@@ -213,6 +242,9 @@ def prepare_data(args: argparse.Namespace) -> None:
         source_data / "hotpotqa.json",
     ):
         manifest["source_files"][path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    scorer = source / "scripts/eval/synthetic/constants.py"
+    manifest["protocol"] = RULER_PROMPT_PROTOCOL
+    manifest["scorer"] = {"path": str(scorer), "sha256": hashlib.sha256(scorer.read_bytes()).hexdigest()}
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
 
 
@@ -305,6 +337,15 @@ def chunked_greedy_generate(
 def evaluate(args: argparse.Namespace) -> None:
     import torch
 
+    manifest = json.loads((Path(args.data_dir) / "manifest.json").read_text())
+    if manifest.get("protocol") != RULER_PROMPT_PROTOCOL:
+        raise ValueError("Prepare a new paired-v3 cohort; do not reuse pilot predictions")
+    scorer_path = Path(manifest["scorer"]["path"])
+    if hashlib.sha256(scorer_path.read_bytes()).hexdigest() != manifest["scorer"]["sha256"]:
+        raise ValueError("Official scorer changed")
+    spec = importlib.util.spec_from_file_location("ruler_official_scorer", scorer_path)
+    scorer = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(scorer)
     model, tokenizer, _, device = _load_model(
         args.model_path, args.model_type, args.revision, args.cache_dir, args.device
     )
@@ -312,10 +353,18 @@ def evaluate(args: argparse.Namespace) -> None:
     destination.mkdir(parents=True, exist_ok=True)
     rows = _jsonl(destination / "predictions.jsonl")
     completed = {(int(row["length"]), row["task"], int(row["index"])) for row in rows}
+    if len(completed) != len(rows):
+        raise ValueError("Duplicate saved RULER predictions")
+    previous = {(int(row["length"]), row["task"], int(row["index"])): row for row in rows}
     with (destination / "predictions.jsonl").open("a", buffering=1) as handle:
         for length in args.lengths:
             for task in args.tasks:
                 data = _jsonl(Path(args.data_dir) / str(length) / task / "validation.jsonl")
+                relative = f"{length}/{task}/validation.jsonl"
+                if hashlib.sha256((Path(args.data_dir) / relative).read_bytes()).hexdigest() != manifest["files"][relative]:
+                    raise ValueError("RULER cohort content changed")
+                if [row["index"] for row in data] != list(range(args.samples)):
+                    raise ValueError("Expected unique paired row ordinals")
                 if len(data) != args.samples:
                     raise ValueError(
                         f"Expected {args.samples} rows for {task}/{length}, found {len(data)}"
@@ -323,6 +372,11 @@ def evaluate(args: argparse.Namespace) -> None:
                 for example in data:
                     key = (length, task, int(example["index"]))
                     if key in completed:
+                        saved = previous[key]
+                        if (saved.get("example_sha256") != example_hash(example)
+                                or saved["references"] != example["outputs"]
+                                or saved.get("prompt_protocol") != RULER_PROMPT_PROTOCOL):
+                            raise ValueError("Saved prediction belongs to a different RULER cohort")
                         continue
                     prediction, prompt_tokens, seconds = chunked_greedy_generate(
                         model,
@@ -339,6 +393,7 @@ def evaluate(args: argparse.Namespace) -> None:
                         "category": CATEGORIES[task],
                         "prompt_protocol": RULER_PROMPT_PROTOCOL,
                         "index": int(example["index"]),
+                        "example_sha256": example_hash(example),
                         "prediction": prediction,
                         "references": example["outputs"],
                         "score": score_prediction(
@@ -377,7 +432,7 @@ def evaluate(args: argparse.Namespace) -> None:
                         "task": task,
                         "category": CATEGORIES[task],
                         "samples": len(selected),
-                        "score": sum(x["score"] for x in selected) / len(selected),
+                        "score": official_task_score(selected, task, scorer),
                         "mean_prompt_tokens": sum(x["prompt_tokens"] for x in selected)
                         / len(selected),
                         "total_seconds": sum(x["seconds"] for x in selected),

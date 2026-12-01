@@ -14,7 +14,7 @@ from aftermath_kv.evaluation.layer_preservation import (
     run,
     validate_pair,
 )
-from aftermath_kv.reporting.plot_layer_preservation import build, read_results
+from aftermath_kv.reporting.preservation import read_results, report
 
 
 def test_global_frobenius_and_token_cosine():
@@ -74,37 +74,12 @@ def diagnostic_fixture(tmp_path):
     path = tmp_path / "results.json"
     path.write_text(json.dumps({"status": "succeeded", "protocol": protocol, "rows": rows}))
     return path
-
-
-def test_three_panel_export_and_units(tmp_path):
+def test_preservation_exports_only_numerical_results(tmp_path):
     source = diagnostic_fixture(tmp_path)
-    output = tmp_path / "plots"
-    build(source, output)
-    assert (output / "layer_preservation.pdf").exists()
-    assert (output / "layer_preservation.png").exists()
-    summary = json.loads((output / "summary.json").read_text())
-    assert summary["ours_minus_palu"]["decoder_cosine"] == 0
-    assert "absolute" in summary["cosine_change_units"]
-
-
-def test_wide_low_layout_and_curve_fills(tmp_path, monkeypatch):
-    from matplotlib.colors import to_rgba
-    from matplotlib.figure import Figure
-
-    figures = []
-    monkeypatch.setattr(Figure, "savefig", lambda fig, *a, **kw: figures.append(fig))
-    build(diagnostic_fixture(tmp_path), tmp_path / "plots")
-    fig = figures[0]
-    assert fig.get_figwidth() == 8.8
-    assert fig.get_figheight() < 2.7
-    assert not fig.legends
-    assert fig.axes[0].get_legend()._loc == 2  # Upper left, inside the first panel.
-    assert all(axis.get_legend() is None for axis in fig.axes[1:])
-    for axis in fig.axes:
-        assert axis.get_facecolor() == to_rgba("white")
-        assert len(axis.collections) == 2
-        for fill, line in zip(axis.collections, axis.lines[:2], strict=True):
-            assert tuple(fill.get_facecolor()[0]) == to_rgba(line.get_color(), alpha=.10)
+    report(source)
+    assert (tmp_path / "per_layer.csv").is_file()
+    assert (tmp_path / "summary.csv").is_file()
+    assert not list(tmp_path.glob("*.pdf"))
 
 
 @pytest.mark.parametrize("failure", ["partial_layer", "partial_samples", "nan"])

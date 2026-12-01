@@ -550,7 +550,7 @@ def run(args: argparse.Namespace, settings: dict[str, Any]) -> None:
         status = "complete" if not failures else "complete_with_failures"
         atomic_json(root / "status.json", {"status": status, "tasks": statuses, "failures": failures})
         _write_reports(root)
-        from aftermath_kv.reporting.plot_cache_composition import report
+        from aftermath_kv.reporting.cache_composition import report
 
         with (root.parent / "report.lock").open("w") as report_lock:
             fcntl.flock(report_lock, fcntl.LOCK_EX)

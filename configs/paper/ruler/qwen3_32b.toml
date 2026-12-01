@@ -1,0 +1,44 @@
+# Final paper cohort; never resume into an old pilot output directory.
+[campaign]
+name = "ruler-qwen3-32b-paper-100"
+output_root = "artifacts/paper"
+wall_clock_hours = 240
+device = "0"
+retention = "external_models"
+checkpoint_root = "artifacts/checkpoints"
+require_clean_git = false
+
+[models.primary]
+config = "../../models/qwen3-32b-recalkv-budget.toml"
+role = "primary"
+
+[models.secondary]
+config = "../../models/qwen3-32b-recalkv-budget.toml"
+role = "secondary"
+
+[screening]
+seeds = [2]
+calibration_samples = 256
+sequence_length = 1024
+
+[validation]
+target_ratios = [0.7]
+final_seeds = [2]
+
+[refinement]
+steps = 50
+learning_rate = 0.0003
+batch_size = 1
+weight_decay = 0.0
+gradient_clip = 1.0
+
+[ruler]
+samples = 100
+data_seed = 42
+calibration_seed = 2
+lengths = [32768]
+refinement_sequence_length = 2048
+chunk_size = 512
+eval_hours = 48
+methods = ["palu", "aftermath"]
+include_baseline = true

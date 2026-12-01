@@ -36,15 +36,13 @@ cpu = ["torch==2.7.1"]
 cu128 = ["torch==2.7.1"]
 cu130 = ["torch==2.12.1"]
 eval = ["lm-eval[longbench]==0.4.12"]
-plots = ["matplotlib==3.10.5"]
-quantization = ["matplotlib==3.10.5"]
 ruler = [
   "beautifulsoup4==4.13.5", "html2text==2025.4.15", "nltk==3.10.0",
   "pyyaml==6.0.3", "scipy==1.17.1", "tenacity==9.1.2", "wonderwords==2.2.0",
 ]
 all = [
   "beautifulsoup4==4.13.5", "html2text==2025.4.15", "lm-eval[longbench]==0.4.12",
-  "matplotlib==3.10.5", "nltk==3.10.0", "pyyaml==6.0.3", "scipy==1.17.1",
+  "nltk==3.10.0", "pyyaml==6.0.3", "scipy==1.17.1",
   "tenacity==9.1.2", "wonderwords==2.2.0",
 ]
 

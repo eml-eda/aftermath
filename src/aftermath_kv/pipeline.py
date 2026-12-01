@@ -91,8 +91,6 @@ def describe_run(config: ExperimentConfig, selected_stage: str | None = None) ->
     for method_id in config.methods:
         spec = get_method(method_id)
         plan[method_id] = [stage for stage in stages if stage in spec.handlers]
-    if selected_stage == "plot" or (selected_stage is None and "plot" in config.stages):
-        plan["project"] = ["plot"]
     return plan
 
 
@@ -116,8 +114,6 @@ def run_pipeline(
         write_run_manifest(context, "running")
         try:
             for stage in stages:
-                if stage == "plot":
-                    continue
                 handler = context.method.handlers.get(stage)
                 if handler is None:
                     if selected_stage:
@@ -132,32 +128,3 @@ def run_pipeline(
             write_run_manifest(context, "failed")
             raise
         write_run_manifest(context, "complete")
-
-    if "plot" in stages:
-        run_plots(config, dry_run=False)
-
-
-def run_plots(config: ExperimentConfig, *, dry_run: bool = False) -> None:
-    repo_root = work_root()
-    baseline = ArtifactPaths.for_method(config.output_root, config.name, "baseline").results
-    eigen = ArtifactPaths.for_method(config.output_root, config.name, "eigen").results
-    learned_qr = ArtifactPaths.for_method(config.output_root, config.name, "learned_qr").results
-    palu = ArtifactPaths.for_method(config.output_root, config.name, "palu").results
-    output = config.output_root / config.name / "plots"
-    command = [
-        *python_command("aftermath_kv.reporting.plot_results"),
-        "--baseline_dir",
-        str(baseline),
-        "--eigen_dir",
-        str(eigen),
-        "--palu_dir",
-        str(palu),
-        "--learned_qr_dir",
-        str(learned_qr),
-        "--output_dir",
-        str(output),
-    ]
-    print("$", " ".join(command))
-    if not dry_run:
-        subprocess.run(command, cwd=repo_root, check=True)
-

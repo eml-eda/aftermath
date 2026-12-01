@@ -533,7 +533,7 @@ def report(roots: list[Path]) -> None:
             metric_name = {
                 "wikitext2": "ppl",
                 "c4": "ppl",
-                "hellaswag": "acc_norm,none",
+                "hellaswag": "acc,none",
                 "piqa": "acc_norm,none",
                 "mmlu": "acc,none",
                 "aime25": "exact_match,none",

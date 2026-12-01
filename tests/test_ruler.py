@@ -191,7 +191,6 @@ def test_ruler_appends_official_answer_prefix():
 def test_ruler_aggregation_ignores_previous_prompt_protocol(tmp_path, monkeypatch):
     import csv
 
-    import aftermath_kv.campaign.ruler as campaign_ruler
 
     header = (
         "length,task,category,samples,score,mean_prompt_tokens,total_seconds,peak_gpu_memory_gib\n"
@@ -200,13 +199,12 @@ def test_ruler_aggregation_ignores_previous_prompt_protocol(tmp_path, monkeypatc
     new_result = tmp_path / RULER_RESULTS_DIRECTORY / "baseline" / "1.0" / "task_scores.csv"
     for path, score in ((old_result, 0.0), (new_result, 1.0)):
         path.parent.mkdir(parents=True)
-        path.write_text(header + f"4096,qa_1,qa,10,{score},3900,2,20\n")
-    monkeypatch.setattr(campaign_ruler, "plot_ruler", lambda *_args: None)
+        path.write_text(header + "".join(f"4096,{task},qa,10,{score},3900,2,20\n" for task in TASKS))
 
     _aggregate(tmp_path)
     with (tmp_path / "reports" / "ruler_task_scores.csv").open() as handle:
         rows = list(csv.DictReader(handle))
-    assert len(rows) == 1
+    assert len(rows) == len(TASKS)
     assert float(rows[0]["score"]) == 1.0
 
 

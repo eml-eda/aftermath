@@ -34,14 +34,15 @@ def test_short_profiles_preserve_paired_parent_and_budget(model, tmp_path):
         assert set(job.dependencies) <= finished
         finished.add(job.key)
         config = job.config
-        assert config.seed == 1
+        assert config.seed in ({1, 2, 3} if model == "phi4_14b" else {1})
         assert config.model.revision and len(config.model.revision) == 40
         assert (config.calibration.num_samples, config.calibration.sequence_length) == (256, 1024)
         assert (config.update.num_samples, config.update.sequence_length, config.update.seed_offset) == (256, 2048, 10000)
-        assert config.evaluation.tasks == SHORT_TASKS
+        assert set(config.evaluation.tasks) <= set(SHORT_TASKS)
+        assert config.evaluation.tasks
         if "aftermath" in job.key:
             options = config.options_for("palu")
-            assert options["shared_state_dir"] == str(tmp_path / "experiments" / f"{model}-seed_1-palu/palu/state")
+            assert options["shared_state_dir"] == str(tmp_path / "experiments" / f"{model}-seed_{config.seed}-palu/palu/state")
             assert options["finetune_steps"] == (50 if model.startswith("qwen") else 64)
             assert options["finetune_learning_rate"] == (3e-4 if model.startswith("qwen") else 1e-5)
     assert not any(tmp_path.iterdir())  # planning is read-only
@@ -146,18 +147,18 @@ def _short_fixture(root, tasks=SHORT_TASKS, method="palu"):
     for task in tasks:
         payload = {"evaluation": {"dtype": "float16", "max_length": 2048, "num_fewshot": 0},
                    "compression": {"ratio": .7000868056},
-                   "ppl": {task: 7.5}, "lm_eval": {task: {"acc,none": .65}}}
+                   "ppl": {task: 7.5}, "lm_eval": {task: {"acc,none": .65, "acc_norm,none": .75}}}
         (result / f"results_{task}.json").write_text(json.dumps(payload))
 
 
-def test_report_emits_csv_latex_figures_and_rejects_duplicate_roots(tmp_path):
+def test_report_emits_csv_latex_and_rejects_duplicate_roots(tmp_path):
     _short_fixture(tmp_path / "input")
     output = tmp_path / "report"
     result = short_report([tmp_path / "input"], output)
     assert result["complete_rows"] == 1
     assert (output / "short_table.tex").is_file()
-    assert (output / "accuracy_tasks.pdf").is_file()
-    assert (output / "perplexity_tasks.png").is_file()
+    assert (output / "short_summary.csv").is_file()
+    assert not list(output.glob("*.pdf"))
     with pytest.raises(ValueError, match="Duplicate"):
         short_report([tmp_path / "input"] * 2, output)
 

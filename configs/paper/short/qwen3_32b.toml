@@ -14,3 +14,13 @@ finetune_weight_decay = 0.0
 finetune_loss = "layer_normalized"
 finetune_output_lr_scale = 1.0
 gradient_clip = 1.0
+
+# Appendix A: PIQA is a separate BF16 measurement, not an FP16 replacement.
+[evaluation]
+piqa_dtype = "bfloat16"
+
+[[evaluation.overrides]]
+method = "recalkv"
+ratio = 0.9
+tasks = ["hellaswag", "mmlu"]
+dtype = "bfloat16"

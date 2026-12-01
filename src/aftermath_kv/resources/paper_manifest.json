@@ -1,20 +1,78 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "method_name": "AfterMath",
   "publication_metadata": "Current citation: arXiv:2601.21686; AfterMath-specific citation forthcoming",
   "repository": "https://github.com/eml-eda/aftermath",
   "results_bundled": false,
   "ratio_convention": "retained KV-cache activation elements, not percentage removed",
   "short": {
-    "profiles": ["qwen3_8b", "qwen3_14b", "qwen3_32b", "llama3_8b", "llama2_7b", "phi4_14b"],
+    "profiles": [
+      "qwen3_8b",
+      "qwen3_14b",
+      "qwen3_32b",
+      "llama3_8b",
+      "phi4_14b"
+    ],
     "config_pattern": "paper/short/{model}.toml",
     "calibration": "WikiText-2 train, 256 sequences x 1024 tokens",
     "update": "WikiText-2 train, 256 sequences x 2048 tokens, sampler seed = training seed + 10000",
-    "tasks": ["hellaswag", "mmlu", "piqa", "wikitext2", "c4"],
+    "tasks": [
+      "hellaswag",
+      "mmlu",
+      "piqa",
+      "wikitext2",
+      "c4"
+    ],
     "seed": 1,
     "evaluation_length": 2048,
     "eigen_note": "Matched-ratio search and fixed-epsilon curves are different protocols; do not merge them.",
-    "precision_note": "Archive Qwen3-32B BF16 recovery rows separately from FP16; no automatic mixed-precision score substitution."
+    "precision_note": "Qwen3-32B PIQA BF16; ReCalKV 0.9 HellaSwag/MMLU BF16; other cells FP16. All exceptions are explicit in run manifests.",
+    "methods": [
+      "baseline",
+      "palu",
+      "recalkv",
+      "aftermath",
+      "eigen"
+    ],
+    "ratios": [
+      0.9,
+      0.8,
+      0.7,
+      0.6,
+      0.5
+    ],
+    "metrics": {
+      "hellaswag": "acc,none",
+      "mmlu": "acc,none",
+      "piqa": "acc_norm,none",
+      "wikitext2": "perplexity",
+      "c4": "perplexity"
+    },
+    "additional_seeds": {
+      "phi4_14b": {
+        "seeds": [
+          2,
+          3
+        ],
+        "methods": [
+          "palu",
+          "recalkv",
+          "aftermath"
+        ],
+        "ratios": [
+          0.9,
+          0.8,
+          0.7,
+          0.6
+        ],
+        "tasks": [
+          "hellaswag",
+          "mmlu",
+          "wikitext2",
+          "c4"
+        ]
+      }
+    }
   },
   "longbench": {
     "tasks": 21,
@@ -25,24 +83,47 @@
     "qwen3_8b_update_length": 2048,
     "qwen3_32b_matched_update_length": 8192,
     "phi4_14b_update_length": 2048,
-    "phi_runtime": "SDPA with corrected absolute RoPE cache positions"
+    "phi_runtime": "SDPA with corrected absolute RoPE cache positions",
+    "paper_model": "Qwen/Qwen3-8B",
+    "ratios": [
+      0.6,
+      0.7,
+      0.8
+    ],
+    "other_models": "Qwen3-32B matched-8K and Phi profiles are separate exploratory cohorts"
   },
   "ruler": {
-    "protocol": "pilot, not full-size benchmark",
+    "protocol": "official_paired_v3",
     "tasks": 13,
-    "samples_per_task_per_length": 10,
-    "lengths": [4096, 8192, 16384, 32768],
+    "samples_per_task_per_length": 100,
+    "lengths": [
+      32768
+    ],
     "data_seed": 42,
     "calibration_seed": 2,
-    "upstream_commit": "c3f5e3b4f87f97e048793bb510a3a6b19a46bf3a"
+    "upstream_commit": "c3f5e3b4f87f97e048793bb510a3a6b19a46bf3a",
+    "config": "paper/ruler/qwen3_32b.toml",
+    "model": "Qwen/Qwen3-32B",
+    "ratio": 0.7,
+    "scoring": "Pinned official partial-credit scorer; round each task to two decimals on 0-100 scale before 13-task macro",
+    "pilot": "campaigns/ruler_*_pilot.toml uses 10 examples at four lengths; keep outputs separate"
   },
   "cache_composition": {
     "config": "campaigns/qwen3_8b_cache_composition.toml",
     "model": "Qwen/Qwen3-8B",
-    "ratios": [0.5, 0.6, 0.7],
-    "bits": [16, 4, 3],
+    "ratios": [
+      0.5,
+      0.6,
+      0.7
+    ],
+    "bits": [
+      16,
+      4,
+      3
+    ],
     "quantization": "quality simulation plus packed-cache correctness checks; not a throughput claim",
-    "eviction": "layer-shared SnapKV adaptation, not unmodified upstream SnapKV"
+    "eviction": "Optional exploratory layer-shared SnapKV adaptation, not required by paper reproduction",
+    "paper_study": "quantization"
   },
   "layer_preservation": {
     "samples": 64,
@@ -59,13 +140,78 @@
     "rounds": 3,
     "warmups": 25,
     "timed_calls": 100,
-    "prefix_lengths": [4096, 16384, 65536],
+    "prefix_lengths": [
+      512,
+      4096,
+      16384
+    ],
     "length_scope": "operator timing; prefixes beyond Llama2's native 4096-token window are not long-context quality claims",
-    "main_policy": "growing cache"
+    "main_policy": "growing cache",
+    "ratios": [
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7
+    ],
+    "checkpoint_profile": "paper/timing/llama2_7b.toml",
+    "synthetic": {
+      "entrypoint": "aftermath_kv.benchmarks.benchmark_shape_latency",
+      "models": [
+        "Llama2-7B",
+        "Llama2-13B",
+        "Llama3-8B",
+        "Llama3-70B"
+      ],
+      "prefix_length": 16384,
+      "rank_split": "Transfer trained Llama2 mean K/V allocation, align to 8",
+      "policy": "growing"
+    }
   },
   "decoder_objective_ablation": {
-    "status": "independent experiment; no results assumed by this release",
     "entrypoint": "aftermath_kv.research.decoder_objective_ablation",
-    "requires": "hash-pinned parent and archived preservation summary supplied by the researcher"
-  }
+    "requires": "Public model access and generated PALU parent; archived checkpoints/summary optional",
+    "cohorts": [
+      {
+        "model": "Qwen/Qwen3-8B",
+        "ratio": 0.7,
+        "seeds": [
+          1,
+          2,
+          3
+        ],
+        "parent_seed": 1
+      },
+      {
+        "model": "Qwen/Qwen3-14B",
+        "ratio": 0.5,
+        "seeds": [
+          1,
+          2,
+          3
+        ],
+        "parent_seed": "matches training seed"
+      },
+      {
+        "model": "meta-llama/Meta-Llama-3-8B",
+        "ratio": 0.7,
+        "seeds": [
+          1
+        ],
+        "parent_seed": 1
+      }
+    ],
+    "loss": "Tokenwise non-affine LN-MSE, epsilon 1e-5",
+    "selection": "strict decoder-output loss decrease on all update windows",
+    "controls": [
+      "ungated",
+      "attention_gate",
+      "common_decoder_mask",
+      "fresh_disjoint_decoder_gate"
+    ],
+    "reporting": "Local validation preservation and downstream test perplexities separately; preserve failures and reversals"
+  },
+  "paper_title": "AfterMath: KV Cache Compression Beyond Attention Reconstruction",
+  "figures_bundled": false,
+  "plotting_code_bundled": false
 }

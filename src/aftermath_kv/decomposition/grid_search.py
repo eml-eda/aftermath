@@ -2,7 +2,6 @@ import gc
 import json
 import os
 
-import matplotlib.pyplot as plt
 import numpy as np
 import torch
 import torch.nn as nn
@@ -551,21 +550,11 @@ def _grid_search_common(
         del layer
         _empty_cuda_cache()
 
-    # Compute global min/max for consistent color scaling
-    global_min = np.inf
-    global_max = -np.inf
-    for layer_errors in all_errors_dict.values():
-        valid_errors = layer_errors[~np.isnan(layer_errors)]
-        if len(valid_errors) > 0:
-            global_min = min(global_min, np.min(valid_errors))
-            global_max = max(global_max, np.max(valid_errors))
-
-    logger.info(f"Global error range: [{global_min:.6f}, {global_max:.6f}]")
-    if not np.isfinite(global_min) or not np.isfinite(global_max):
-        logger.warning("No finite grid-search errors found; using fallback heatmap range [0, 1]")
-        global_min, global_max = 0.0, 1.0
-
-    # Save heatmaps with consistent color scale
+    # Preserve the measured error range in numerical reports.
+    finite_errors = [value[np.isfinite(value)] for value in all_errors_dict.values()]
+    global_min = min((float(value.min()) for value in finite_errors if value.size), default=0.0)
+    global_max = max((float(value.max()) for value in finite_errors if value.size), default=1.0)
+    # Save the numerical rank/error surface and selection metadata.
     for i in range(len(layers)):
         if i not in all_errors_dict:
             continue
@@ -583,28 +572,6 @@ def _grid_search_common(
         os.makedirs(results_dir, exist_ok=True)
 
         try:
-            fig, ax = plt.subplots(figsize=(10, 8))
-            im = ax.imshow(errors, aspect='auto', cmap='YlOrRd', vmin=global_min, vmax=global_max)
-            ax.set_xticks(range(len(rank_v_list_sorted)))
-            ax.set_xticklabels(rank_v_list_sorted)
-            ax.set_yticks(range(len(rank_k_list_sorted)))
-            ax.set_yticklabels(rank_k_list_sorted)
-            ax.set_xlabel('Rank V')
-            ax.set_ylabel('Rank K')
-            ax.set_title(f'Layer {i} - LearnedQR Reconstruction Error')
-            plt.colorbar(im, ax=ax, label='Relative Error')
-
-            for ik in range(len(rank_k_list_sorted)):
-                for iv in range(len(rank_v_list_sorted)):
-                    val = errors[ik, iv]
-                    if not np.isnan(val):
-                        ax.text(iv, ik, f'{val:.4f}', ha='center', va='center', fontsize=8)
-
-            plt.tight_layout()
-            heatmap_path = os.path.join(results_dir, "error_heatmap.png")
-            plt.savefig(heatmap_path, bbox_inches='tight', dpi=150)
-            plt.close('all')
-
             npy_path = os.path.join(results_dir, "errors.npy")
             np.save(npy_path, errors)
 
@@ -612,7 +579,6 @@ def _grid_search_common(
             meta = {
                 'rank_k_list': rank_k_list,
                 'rank_v_list': rank_v_list,
-                'heatmap': heatmap_path,
                 'npy': npy_path,
                 'global_min': float(global_min),
                 'global_max': float(global_max),
@@ -633,7 +599,7 @@ def _grid_search_common(
             with open(meta_path, 'w') as fh:
                 json.dump(meta, fh, indent=2)
 
-            logger.info(f"Saved learned_qr error heatmap and results to {results_dir}")
+            logger.info(f"Saved learned_qr error tables to {results_dir}")
         except Exception as e:
             logger.error(f"Failed to save results for layer {i}: {e}")
 

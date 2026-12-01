@@ -5,8 +5,10 @@ retained KV ratio 0.7, with decoder-output refinement and short-task evaluation.
 
 | Directory | Use |
 |---|---|
-| [`paper/short/`](paper/short/) | Frozen seed-1 recipes for six models; run with `scripts/paper/short.sh GPU MODEL` |
+| [`paper/short/`](paper/short/) | Main model recipes, including explicit Phi multi-seed and Qwen32 precision cells; run with `scripts/paper/short.sh GPU MODEL` |
 | [`paper/longbench/`](paper/longbench/) | Baseline-only LongBench recipes |
+| [`paper/ruler/`](paper/ruler/) | Final 100-example-per-task Qwen3-32B 32K comparison |
+| [`paper/timing/`](paper/timing/) | Llama2 checkpoints for attention-operator timing |
 | [`models/`](models/) | Base model/data settings shared by experiment recipes |
 | [`campaigns/`](campaigns/) | LongBench/RULER, baseline comparisons, quantization/eviction, and research ablations |
 | [`inference/`](inference/) | Optional vLLM benchmark configurations |

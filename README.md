@@ -7,6 +7,10 @@ the complete decoder-layer output.** Starting from PALU factors, it refines the
 K/V projections while keeping the base model frozen. The objective accounts for
 attention, residual connections, and the MLP.
 
+AfterMath: *KV Cache Compression Beyond Attention Reconstruction*.
+Each layer's update is retained only if it reduces decoder-output reconstruction
+error on the update set; benchmark labels are never used for this selection.
+
 [Paper](https://arxiv.org/abs/2601.21686) · [Reproduce experiments](docs/REPRODUCE.md) ·
 [Protocols](docs/PROTOCOLS.md) · [MIT license](LICENSE)
 
@@ -60,17 +64,18 @@ are currently generated locally; no pretrained compressed weights are hosted.
 
 ```bash
 # AfterMath and matched-budget baselines; rerun the same command to resume.
-scripts/paper/short.sh 0 qwen3_8b --methods baseline palu recalkv aftermath
+scripts/paper/short.sh 0 qwen3_8b
 
-# Generate CSV, LaTeX, and plots from the completed run.
+# Export numerical results and tables. Figure-generation code is not bundled.
 python -m aftermath_kv.reporting.paper short \
-  --root artifacts/paper/short/qwen3_8b --output artifacts/figures/qwen3_8b
+  --root artifacts/paper/short/qwen3_8b --output artifacts/tables/qwen3_8b
 ```
 
-Profiles cover **Qwen3-8B/14B/32B, Llama3-8B, Llama2-7B, and Phi-4-14B**.
-Baselines include PALU, ReCalKV, EigenAttention, MatryoshkaKV, and MLP+QR/DirectQR.
+Main profiles cover **Qwen3-8B/14B/32B, Llama3-8B, and Phi-4-14B**.
+The default comparison includes baseline, PALU, ReCalKV, Eigen, and AfterMath.
+MatryoshkaKV and MLP+QR/DirectQR remain separate research controls.
 The [reproduction guide](docs/REPRODUCE.md) provides commands for each experiment,
-including LongBench, RULER, quantization, eviction, and decode timing.
+including LongBench, RULER, quantization, objective ablations, and decode timing.
 See [configs](configs/README.md) for the available recipes and
 [protocols](docs/PROTOCOLS.md) for data and training settings.
 

@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-SUPPORTED_STAGES = ("fit", "select", "build", "evaluate", "plot")
+SUPPORTED_STAGES = ("fit", "select", "build", "evaluate")
 
 
 def _csv_ints(value: Any, default: tuple[int, ...]) -> tuple[int, ...]:

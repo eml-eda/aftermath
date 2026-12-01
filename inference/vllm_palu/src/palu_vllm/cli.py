@@ -62,9 +62,6 @@ def main() -> None:
         "doctor", help="Check environment and synthetic Triton correctness"
     )
     doctor.add_argument("--output", type=Path, default=Path("artifacts/inference/doctor.json"))
-    plot = commands.add_parser("plot", help="Plot successful benchmark cells")
-    plot.add_argument("--results", type=Path, required=True)
-    plot.add_argument("--output", type=Path, required=True)
     prepare = commands.add_parser("prepare", help="Export a multi-ratio PALU/AfterMath comparison")
     prepare.add_argument("--palu-root", type=Path, required=True)
     prepare.add_argument("--aftermath-root", type=Path, required=True)
@@ -125,10 +122,6 @@ def main() -> None:
 
         measure_cell(json.loads(args.spec.read_text()), args.output)
         return
-    elif args.command == "plot":
-        from palu_vllm.plotting import plot_results
-
-        result = plot_results(args.results, args.output)
     elif args.command == "prepare":
         from palu_vllm.prepare import prepare
 

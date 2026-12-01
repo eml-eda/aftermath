@@ -1,0 +1,17 @@
+# Trained allocation for Table 11 and Figure 7; no short-task evaluation.
+[paper]
+model = "llama2_7b"
+model_config = "../../models/llama2-7b-recalkv-budget.toml"
+seed = 1
+ratios = [0.3, 0.4, 0.5, 0.6, 0.7]
+head_group_size = 4
+evaluate = false
+
+[refinement]
+finetune_steps = 64
+finetune_learning_rate = 0.00001
+finetune_batch_size = 4
+finetune_weight_decay = 0.0
+finetune_loss = "layer_normalized"
+finetune_output_lr_scale = 1.0
+gradient_clip = 1.0

@@ -30,7 +30,7 @@ All core code is in `src/aftermath_kv/`:
 | `data/`, `evaluation/` | Calibration data and benchmark evaluation |
 | `methods/`, `commands/` | Method adapters and stage entry points |
 | `campaign/`, `reproduce.py` | Resumable experiment runners |
-| `reporting/`, `cache/` | Figures/tables and quantization/eviction |
+| `reporting/`, `cache/` | Numerical summaries/tables and quantization/eviction |
 | `research/`, `benchmarks/` | Diagnostic tools and controlled ablations |
 
 For the main method, start with `training/palu.py` and

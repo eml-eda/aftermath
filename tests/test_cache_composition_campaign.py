@@ -141,7 +141,7 @@ def test_failed_task_isolated_and_resume_skips_successes(settings, tmp_path, mon
 
 
 def test_paired_interval():
-    from aftermath_kv.reporting.plot_cache_composition import paired_interval
+    from aftermath_kv.reporting.cache_composition import paired_interval
 
     result = paired_interval([2, 3, 4], [1, 2, 3], samples=32)
     assert result["mean_difference"] == 1
@@ -151,7 +151,7 @@ def test_paired_interval():
 def test_report_tables_and_plots(tmp_path):
     import base64
 
-    from aftermath_kv.reporting.plot_cache_composition import report
+    from aftermath_kv.reporting.cache_composition import report
 
     for method in ("aftermath", "recalkv"):
         for mode in ("none", "evict", "tiered"):
@@ -172,5 +172,3 @@ def test_report_tables_and_plots(tmp_path):
     output = report(tmp_path)
     assert (output / "longbench.csv").exists()
     assert (output / "paired_differences.csv").exists()
-    assert (output / "token_selection.png").exists()
-    assert (output / "aftermath_kv.cache.png").exists()

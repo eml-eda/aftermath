@@ -6,7 +6,7 @@ import argparse
 
 from aftermath_kv import methods as _methods  # noqa: F401
 from aftermath_kv.config import SUPPORTED_STAGES, ExperimentConfig
-from aftermath_kv.pipeline import run_pipeline, run_plots
+from aftermath_kv.pipeline import run_pipeline
 from aftermath_kv.registry import get_method, list_methods
 
 
@@ -24,15 +24,12 @@ def build_parser() -> argparse.ArgumentParser:
     _add_config_argument(run_parser)
     run_parser.add_argument("--dry-run", action="store_true")
 
-    for stage in SUPPORTED_STAGES[:-1]:
+    for stage in SUPPORTED_STAGES:
         stage_parser = subparsers.add_parser(stage, help=f"Run only the {stage} stage")
         _add_config_argument(stage_parser)
         stage_parser.add_argument("--method", help="Run the stage for one configured method")
         stage_parser.add_argument("--dry-run", action="store_true")
 
-    plot_parser = subparsers.add_parser("plot", help="Plot results from an experiment")
-    _add_config_argument(plot_parser)
-    plot_parser.add_argument("--dry-run", action="store_true")
 
     campaign_parser = subparsers.add_parser(
         "campaign", help="Run or inspect an autonomous experiment campaign"
@@ -187,9 +184,6 @@ def main(argv: list[str] | None = None) -> None:
         return
 
     config = ExperimentConfig.from_toml(args.config)
-    if args.command == "plot":
-        run_plots(config, dry_run=args.dry_run)
-        return
 
     selected_method = getattr(args, "method", None)
     if selected_method:

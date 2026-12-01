@@ -22,8 +22,7 @@ from aftermath_kv.campaign.overview import OVERVIEW_METHODS
 from aftermath_kv.campaign.sota import SOTA_METHODS
 from aftermath_kv.campaign.state import CampaignState
 from aftermath_kv.campaign.tasks import TaskSpec, command_task
-from aftermath_kv.evaluation.ruler import RULER_PROMPT_PROTOCOL, TASKS
-from aftermath_kv.reporting.plot_ruler import plot_ruler
+from aftermath_kv.evaluation.ruler import RULER_PROMPT_PROTOCOL, TASKS, _jsonl
 
 RULER_RESULTS_DIRECTORY = f"results_{RULER_PROMPT_PROTOCOL}"
 
@@ -140,6 +139,19 @@ def _eval_command(
 def _aggregate(root: Path) -> None:
     records = []
     results_root = root / RULER_RESULTS_DIRECTORY
+    pairs = {}
+    for path in sorted(results_root.glob("**/predictions.jsonl")):
+        label = path.relative_to(results_root).parts[0]
+        observed = set()
+        for row in _jsonl(path):
+            key = row["length"], row["task"], row["index"]
+            if key in observed:
+                raise ValueError(f"Repeated RULER row: {label}/{key}")
+            observed.add(key)
+            identity = row["example_sha256"], row["references"]
+            if key in pairs and pairs[key] != identity:
+                raise ValueError("RULER methods did not receive identical examples")
+            pairs[key] = identity
     for path in sorted(results_root.glob("**/task_scores.csv")):
         label, ratio = path.relative_to(results_root).parts[:2]
         with path.open() as handle:
@@ -167,6 +179,8 @@ def _aggregate(root: Path) -> None:
     grouped = defaultdict(list)
     for row in records:
         grouped[(row["method"], row["ratio"], row["length"])].append(float(row["score"]))
+    if any(len(values) != len(TASKS) for values in grouped.values()):
+        raise ValueError("Cannot average incomplete RULER task coverage")
     with (reports / "ruler_summary.csv").open("w", newline="") as handle:
         fields2 = ("method", "ratio", "length", "tasks", "macro_score")
         writer = csv.DictWriter(handle, fieldnames=fields2)
@@ -181,7 +195,6 @@ def _aggregate(root: Path) -> None:
                     "macro_score": mean(values),
                 }
             )
-    plot_ruler(reports / "ruler_summary.csv", reports / "ruler_context_length.png")
 
 
 def _retain_models(runner: CampaignRunner, label: str, method_root: Path) -> None:

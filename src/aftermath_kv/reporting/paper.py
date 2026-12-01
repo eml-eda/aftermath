@@ -1,4 +1,4 @@
-"""Explicit-input tables/figures; never select a result archive by directory priority."""
+"""Explicit-input tables; never select a result archive by directory priority."""
 
 from __future__ import annotations
 
@@ -9,12 +9,12 @@ import math
 import re
 from collections import defaultdict
 from pathlib import Path
-from statistics import mean
+from statistics import mean, stdev
 
 from aftermath_kv.artifacts import sha256_file
+from aftermath_kv.branding import method_label
 from aftermath_kv.campaign.longbench import LONGBENCH_TASKS
-from aftermath_kv.reporting.plot_method_overview import STYLES, plot_group
-from aftermath_kv.reporting.utils import save_paper_figure, set_style
+from aftermath_kv.evaluation.metrics import short_metric
 
 SHORT_TASKS = ("hellaswag", "mmlu", "piqa", "wikitext2", "c4")
 
@@ -44,8 +44,19 @@ def _latex(path: Path, rows: list[dict], fields: list[str]) -> None:
 
 def short_report(roots: list[Path], output: Path) -> dict:
     indexed, sources, protocols = {}, {}, set()
+    precisions = defaultdict(set)
+    requirements = {}
     pattern = re.compile(r"(?P<model>.+)-seed_(?P<seed>\d+)-(?P<method>.+)")
     for root in roots:
+        manifest = root / "reproduction.json"
+        expected = json.loads(manifest.read_text()).get("evaluation_protocols", {}) if manifest.exists() else {}
+        for cell in expected:
+            experiment, ratio, task = cell.split("/")
+            match = pattern.fullmatch(experiment)
+            if match is None:
+                raise ValueError("Invalid experiment identity in the reproduction manifest")
+            key = match["model"], match["method"], int(match["seed"]), 1.0 if ratio == "baseline" else float(ratio)
+            requirements.setdefault(key, set()).add(task)
         for file in sorted((root / "experiments").glob("*/**/results_*.json")):
             if file.name.endswith(".meta.json"):
                 continue
@@ -57,16 +68,26 @@ def short_report(roots: list[Path], output: Path) -> dict:
             task = file.stem.removeprefix("results_")
             if task not in SHORT_TASKS:
                 continue
-            value = payload.get("ppl", {}).get(task) if task in {"wikitext2", "c4"} else payload.get("lm_eval", {}).get(task, {}).get("acc,none")
+            value = short_metric(payload, task)
             if value is None or not math.isfinite(float(value)):
                 raise ValueError(f"Missing/non-finite metric: {file}")
             evaluation = payload.get("evaluation", {})
             if evaluation.get("limit") is not None:
                 raise ValueError(f"Limited test run is not a full paper result: {file}")
-            protocols.add(tuple(evaluation.get(k) for k in ("dtype", "max_length", "num_fewshot", "ppl_inputs_sha256")))
+            protocols.add(tuple(evaluation.get(k) for k in ("max_length", "num_fewshot", "ppl_inputs_sha256")))
             method = match["method"]
             ratio = 1.0 if method == "baseline" else float(file.parent.name.removeprefix("target_kv_ratio_"))
+            cell = f"{experiment}/{ratio if method != 'baseline' else 'baseline'}/{task}"
+            dtype = evaluation.get("dtype")
+            if expected:
+                if cell not in expected or dtype != expected[cell]:
+                    raise ValueError(f"Unregistered evaluation precision: {file}")
+            else:
+                precisions[task].add(dtype)
             key = match["model"], method, int(match["seed"]), ratio
+            requirements[key] = ({name.rsplit("/", 1)[1] for name in expected
+                                  if name.startswith(cell.rsplit("/", 1)[0] + "/")}
+                                 if expected else set(SHORT_TASKS))
             row = indexed.setdefault(key, {"model": key[0], "method": method, "seed": key[2],
                 "requested_ratio": ratio, "achieved_ratio": float(payload["compression"]["ratio"])})
             if task in row:
@@ -77,22 +98,38 @@ def short_report(roots: list[Path], output: Path) -> dict:
             row[task] = float(value)
             sources[str(file)] = sha256_file(file)
     if not indexed:
-        raise ValueError("No release short-run results found; use plot_method_overview for legacy CSVs")
-    if len({key[0] for key in indexed}) != 1 or len(protocols) > 1:
+        raise ValueError("No short-run results found under the supplied roots")
+    if (len({key[0] for key in indexed}) != 1 or len(protocols) > 1
+            or any(len(values) > 1 for values in precisions.values())):
         raise ValueError("Mixed models or evaluation protocols: report each cohort separately")
-    complete = [row for row in indexed.values() if all(task in row for task in SHORT_TASKS)]
-    partial = [{"key": list(key), "missing": [t for t in SHORT_TASKS if t not in row]}
-               for key, row in indexed.items() if not all(t in row for t in SHORT_TASKS)]
+    complete = [row for key, row in indexed.items() if requirements[key].issubset(row)]
+    partial = [{"key": list(key), "missing": sorted(required.difference(indexed.get(key, {})))}
+               for key, required in requirements.items() if not required.issubset(indexed.get(key, {}))]
     output.mkdir(parents=True, exist_ok=True)
     fields = ["model", "method", "seed", "requested_ratio", "achieved_ratio", *SHORT_TASKS]
     _csv(output / "method_overview.csv", complete, fields)
-    display = [{**row, "method": STYLES.get(row["method"], {}).get("label", row["method"]),
-                **{task: 100 * row[task] for task in SHORT_TASKS[:3]}} for row in complete]
-    _latex(output / "short_table.tex", display, fields)
-    if complete:
-        plot_group(complete, SHORT_TASKS[:3], output, "accuracy_tasks", accuracy=True)
-        plot_group(complete, SHORT_TASKS[3:], output, "perplexity_tasks", accuracy=False)
-    metadata = {"complete_rows": len(complete), "partial_rows": partial,
+    grouped = defaultdict(list)
+    for row in complete:
+        grouped[(row["model"], row["method"], row["requested_ratio"])].append(row)
+    summary, display = [], []
+    for (model, method, ratio), rows in sorted(grouped.items()):
+        entry = {"model": model, "method": method, "requested_ratio": ratio,
+                 "achieved_ratio": mean(row["achieved_ratio"] for row in rows)}
+        shown = {**entry, "method": method_label(method)}
+        for task in SHORT_TASKS:
+            values = [row[task] for row in rows if task in row]
+            expected_n = sum(task in required for key, required in requirements.items()
+                             if (key[0], key[1], key[3]) == (model, method, ratio))
+            entry.update({f"{task}_n": len(values), f"{task}_mean": mean(values) if values else None,
+                          f"{task}_expected_n": expected_n,
+                          f"{task}_sd": stdev(values) if len(values) > 1 else 0.0 if values else None})
+            shown[task] = (mean(values) * (100 if task in SHORT_TASKS[:3] else 1)) if values else None
+        summary.append(entry)
+        display.append(shown)
+    if summary:
+        _csv(output / "short_summary.csv", summary, list(summary[0]))
+    _latex(output / "short_table.tex", display, [f for f in fields if f != "seed"])
+    metadata = {"complete": not partial, "complete_rows": len(complete), "partial_rows": partial,
                 "uncertainty": "sample standard deviation across seeds, not a confidence interval",
                 "accuracy_csv_units": "fraction", "accuracy_latex_units": "percent",
                 "sources": sources}
@@ -144,26 +181,10 @@ def longbench_report(roots: list[Path], output: Path, model: str) -> dict:
     output.mkdir(parents=True, exist_ok=True)
     _csv(output / "longbench_tasks.csv", list(indexed.values()), list(next(iter(indexed.values()))))
     _csv(output / "longbench_summary.csv", summary, list(summary[0]))
-    display = [{**row, "method": STYLES.get(row["method"], {}).get("label", row["method"])}
+    display = [{**row, "method": method_label(row["method"])}
                for row in summary]
     _latex(output / "longbench_table.tex", display, list(summary[0]))
     complete = [r for r in summary if r["macro_score"] is not None]
-    if complete:
-        import matplotlib.pyplot as plt
-        set_style()
-        fig, axis = plt.subplots(figsize=(6.5, 2.7))
-        for method in sorted({r["method"] for r in complete}):
-            rows = sorted((r for r in complete if r["method"] == method), key=lambda r: r["achieved_ratio"])
-            style = STYLES.get(method, {"label": method, "color": "#555555", "marker": "o", "ls": "-"})
-            if method == "baseline":
-                axis.axhline(rows[0]["macro_score"], color=style["color"], ls="--", label=style["label"])
-            else:
-                axis.plot([100 * r["achieved_ratio"] for r in rows], [r["macro_score"] for r in rows],
-                          label=style["label"], color=style["color"], marker=style["marker"])
-        axis.set(xlabel="Retained KV-cache (%)", ylabel="LongBench macro score (0–100)")
-        axis.legend()
-        save_paper_figure(fig, output / "longbench.png")
-        plt.close(fig)
     metadata = {"model": model, "sources": sources,
                 "complete": len(complete) == len(summary), "groups": summary,
                 "aggregation": "macro mean only with all 21 distinct tasks"}

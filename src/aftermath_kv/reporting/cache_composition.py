@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tables, paired-example intervals, and plots for cache composition studies."""
+"""Numerical tables and paired-example intervals for cache composition studies."""
 
 from __future__ import annotations
 
@@ -122,7 +122,7 @@ def selection_overlap(samples):
     return rows
 
 
-def report(root, *, plots=True):
+def report(root):
     quantization, longbench, samples = collect(root)
     output = root / "reports"
     output.mkdir(parents=True, exist_ok=True)
@@ -132,7 +132,7 @@ def report(root, *, plots=True):
                           and other["bits"] == 16), None)
         if reference:
             row["ppl_change_vs_unquantized_pct"] = 100 * (row["perplexity"] / reference["perplexity"] - 1)
-    write_csv(output / "aftermath_kv.cache.csv", quantization)
+    write_csv(output / "quantization.csv", quantization)
     write_csv(output / "longbench.csv", longbench)
     write_csv(output / "paired_differences.csv", comparisons(samples))
     write_csv(output / "selection_overlap.csv", selection_overlap(samples))
@@ -153,67 +153,6 @@ def report(root, *, plots=True):
         "Quantization PPL uses numerical quantize/dequantize simulation. The short cached probe uses "
         "real packed bytes and includes FP32 scale/zero metadata and positions. No kernel speedup is claimed.\n"
     )
-    if plots and quantization:
-        import matplotlib.pyplot as plt
-
-        from aftermath_kv.reporting.plot_method_overview import STYLES
-
-        figure, axes = plt.subplots(1, 2, figsize=(10, 4))
-        for axis, dataset in zip(axes, ("wikitext2", "c4"), strict=True):
-            for method in ("aftermath", "recalkv"):
-                for bits in (3, 4, 16):
-                    selected = sorted([row for row in quantization if row["method"] == method
-                                       and row["bits"] == bits and row["dataset"] == dataset],
-                                      key=lambda r: r["effective_cache_ratio"])
-                    if selected:
-                        axis.plot([100 * r["effective_cache_ratio"] for r in selected],
-                                  [r["perplexity"] for r in selected], color=STYLES[method]["color"],
-                                  marker=STYLES[method]["marker"],
-                                  linestyle={3: ":", 4: "--", 16: "-"}[bits],
-                                  label=f"{STYLES[method]['label']} {bits}-bit")
-            baseline = next((r for r in quantization if r["method"] == "baseline" and r["dataset"] == dataset), None)
-            if baseline:
-                axis.axhline(baseline["perplexity"], color="gray", linestyle="--", label="Baseline")
-            axis.set(xlabel="Persistent KV cache incl. metadata (%)", ylabel="Perplexity", title=dataset)
-            axis.grid(alpha=0.2)
-        for axis in axes:
-            if axis.get_legend_handles_labels()[0]:
-                axis.legend(fontsize=8)
-        figure.tight_layout()
-        figure.savefig(output / "aftermath_kv.cache.png", dpi=200)
-        figure.savefig(output / "aftermath_kv.cache.pdf")
-        plt.close(figure)
-    if plots and longbench:
-        import matplotlib.pyplot as plt
-
-        from aftermath_kv.reporting.plot_method_overview import STYLES
-
-        tasks = sorted({row["task"] for row in longbench})
-        figure, axes = plt.subplots(1, len(tasks), figsize=(4 * len(tasks), 4), squeeze=False)
-        for axis, task in zip(axes[0], tasks, strict=True):
-            for method in ("baseline", "aftermath", "recalkv"):
-                for mode in ("none", "evict", "tiered"):
-                    selected = [row for row in longbench if row["method"] == method
-                                and row["task"] == task and row["mode"] == mode
-                                and not row.get("matched_tokens", False)]
-                    selected.sort(key=lambda row: row["mean_prompt_cache_ratio"])
-                    metric = "metric_score"
-                    if selected and metric not in selected[0]:
-                        metric = next(key for key in selected[0] if key.startswith("metric_"))
-                    if selected:
-                        axis.plot([100 * row["mean_prompt_cache_ratio"] for row in selected],
-                                  [row[metric] for row in selected], color=STYLES[method]["color"],
-                                  marker=STYLES[method]["marker"],
-                                  linestyle={"none": ":", "evict": "--", "tiered": "-"}[mode],
-                                  label=f"{STYLES[method]['label']} {mode}")
-            axis.set(xlabel="Prompt cache incl. metadata (%)", ylabel="Official score",
-                     title=task.removeprefix("longbench_"))
-            axis.grid(alpha=0.2)
-        axes[0, -1].legend(fontsize=7)
-        figure.tight_layout()
-        figure.savefig(output / "token_selection.png", dpi=200)
-        figure.savefig(output / "token_selection.pdf")
-        plt.close(figure)
     return output
 
 

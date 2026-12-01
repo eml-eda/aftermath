@@ -173,9 +173,8 @@ def run(args) -> None:
         if device.type == "cuda":
             torch.cuda.empty_cache()
     atomic_json(args.output / "results.json", {"status": "succeeded", "protocol": protocol, "rows": rows})
-    from aftermath_kv.reporting.plot_layer_preservation import build
-
-    build(args.output / "results.json", args.output / "figures")
+    from aftermath_kv.reporting.preservation import report
+    report(args.output / "results.json")
 
 
 def main() -> None:

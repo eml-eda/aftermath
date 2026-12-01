@@ -61,8 +61,8 @@ A missing or failed correctness gate must not be presented as a speedup.
 Keep checkpoint identities, input tokens, dtype, context lengths, cache budget,
 graph policy and concurrency matched to the native baseline.
 
-`palu-vllm plot --results RESULTS --output FIGURES` produces plots from successful
-cells. Report failures/OOMs separately. Reserved cache-pool bytes are not occupied
+Benchmark outputs are numerical JSON/CSV; figure generation is not bundled.
+Report failures/OOMs separately. Reserved cache-pool bytes are not occupied
 bytes; attention-module timings are not end-to-end tokens/second.
 
 ## Tests

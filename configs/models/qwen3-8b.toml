@@ -23,7 +23,7 @@ devices = []
 
 [pipeline]
 methods = ["baseline", "eigen", "learned_qr"]
-stages = ["fit", "select", "build", "evaluate", "plot"]
+stages = ["fit", "select", "build", "evaluate"]
 
 [evaluation]
 tasks = ["hellaswag", "piqa", "mmlu", "wikitext2", "c4"]

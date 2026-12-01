@@ -24,7 +24,7 @@ from safetensors import safe_open
 from aftermath_kv.benchmarks.benchmark_palu_author_control import fetch_sources
 from aftermath_kv.benchmarks.benchmark_recalkv_paper_protocol import tail_mask_source
 
-RATIOS = (.9, .7, .6, .5)
+RATIOS = (.3, .4, .5, .6, .7)
 
 
 def safe_rank_source(source: str) -> str:
@@ -341,7 +341,7 @@ def parse_args():
     parser.add_argument("--revision", default="01c7f73d771dfac7d292323805ebc428287df4f9")
     parser.add_argument("--ratios", type=float, nargs="+", default=list(RATIOS))
     parser.add_argument("--layers", type=int, nargs="+", default=list(range(32)))
-    parser.add_argument("--lengths", type=int, nargs="+", default=[4096, 16384, 65536])
+    parser.add_argument("--lengths", type=int, nargs="+", default=[512, 4096, 16384])
     parser.add_argument("--warmups", type=int, default=25)
     parser.add_argument("--repeats", type=int, default=100)
     parser.add_argument("--rounds", type=int, default=3)

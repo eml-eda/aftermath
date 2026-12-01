@@ -32,13 +32,12 @@ def test_distribution_has_only_public_entrypoints():
     }
 
 
-def test_public_method_id_and_plot_label():
-    from aftermath_kv.reporting.plot_method_overview import METHOD_ORDER, STYLES
+def test_public_method_id_and_label():
+    from aftermath_kv.branding import method_label
 
     assert parse_args(["--method", "aftermath"]).method == "aftermath"
-    assert METHOD_ORDER.count("aftermath") == 1
-    assert STYLES["aftermath"]["label"] == "AfterMath"
-    assert STYLES["palu"]["label"] == "PALU"
+    assert method_label("aftermath") == "AfterMath"
+    assert method_label("palu") == "PALU"
 
 
 def test_environment_uses_public_prefix(monkeypatch):

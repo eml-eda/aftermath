@@ -20,12 +20,13 @@ from aftermath_kv.campaign.cache_composition import toml_text
 from aftermath_kv.campaign.short_benchmarks import _model_weights
 from aftermath_kv.config import ExperimentConfig
 from aftermath_kv.environment import get_env
+from aftermath_kv.evaluation.metrics import short_metric
 from aftermath_kv.paths import config_path, python_command
 from aftermath_kv.pipeline import create_context
 
 SHORT_TASKS = ("hellaswag", "mmlu", "piqa", "wikitext2", "c4")
 METHODS = ("baseline", "palu", "recalkv", "aftermath", "eigen")
-DEFAULT_METHODS = METHODS[:-1]
+DEFAULT_METHODS = METHODS
 
 
 @dataclass(frozen=True)
@@ -35,21 +36,40 @@ class Job:
     stage: str
     dependencies: tuple[str, ...]
     ratio: float | None = None
+    evaluation_dtype: str | None = None
 
 
-def make_plan(profile: Path, root: Path, methods: tuple[str, ...] = DEFAULT_METHODS) -> list[Job]:
+def _plan_one(profile: Path, root: Path, methods: tuple[str, ...], *,
+              seed: int | None = None, ratios=None, tasks=SHORT_TASKS) -> list[Job]:
     """Preserve archived short-benchmark settings, including the PALU parent."""
     raw = tomllib.loads(profile.read_text())
     recipe = raw["paper"]
     base = ExperimentConfig.from_toml(profile.parent / recipe["model_config"])
     root = root.expanduser().resolve()
-    ratios = tuple(recipe["ratios"])
+    ratios = tuple(recipe["ratios"] if ratios is None else ratios)
     if not ratios or any(not 0 < r <= 1 for r in ratios) or len(set(ratios)) != len(ratios):
         raise ValueError("Ratios must be distinct retained-cache fractions in (0, 1]")
     if not methods or set(methods) - set(METHODS):
         raise ValueError(f"Supported short-recipe methods: {METHODS}")
-    name, seed = recipe["model"], int(recipe["seed"])
+    name, seed = recipe["model"], int(recipe["seed"] if seed is None else seed)
     jobs = []
+    def evaluation_jobs(key, config, dependencies, ratio=None):
+        if not recipe.get("evaluate", True):
+            return
+        groups = {}
+        for task in tasks:
+            dtype = raw.get("evaluation", {}).get(f"{task}_dtype", config.model.dtype)
+            for override in raw.get("evaluation", {}).get("overrides", []):
+                if (override["method"] == label and override["ratio"] == ratio
+                        and task in override["tasks"]):
+                    dtype = override["dtype"]
+            if dtype not in {"float16", "bfloat16", "float32"}:
+                raise ValueError(f"Invalid evaluation precision: {dtype}")
+            groups.setdefault(dtype, []).append(task)
+        for dtype, selected_tasks in groups.items():
+            suffix = "" if len(groups) == 1 else f"-{dtype}"
+            selected = replace(config, evaluation=replace(config.evaluation, tasks=tuple(selected_tasks)))
+            jobs.append(Job(key + "-evaluate" + suffix, selected, "evaluate", dependencies, ratio, dtype))
     needed = set(methods) | ({"palu"} if "aftermath" in methods else set())
     for label in METHODS:
         if label not in needed:
@@ -68,11 +88,11 @@ def make_plan(profile: Path, root: Path, methods: tuple[str, ...] = DEFAULT_METH
                            shared_state_dir=str(root / "experiments" / f"{name}-seed_{seed}-palu" / "palu/state"))
         cfg = replace(base, name=f"{name}-seed_{seed}-{label}", seed=seed,
                       output_root=root / "experiments", methods=(method,), method_options={method: options},
-                      evaluation=replace(base.evaluation, tasks=SHORT_TASKS, max_length=2048,
+                      evaluation=replace(base.evaluation, tasks=tuple(tasks), max_length=2048,
                                          batch_size=1, num_fewshot=0, limit=None))
         key = f"{name}-seed_{seed}-{label}"
         if label == "baseline":
-            jobs.append(Job(key + "-evaluate", cfg, "evaluate", ()))
+            evaluation_jobs(key, cfg, ())
             continue
         if label not in {"aftermath"}:
             jobs.append(Job(key + "-fit", cfg, "fit", ()))
@@ -87,8 +107,29 @@ def make_plan(profile: Path, root: Path, methods: tuple[str, ...] = DEFAULT_METH
             if label in methods:
                 build_key = f"{key}-{ratio}-build"
                 jobs.append(Job(build_key, selected, "build", (selection_key,), ratio))
-                jobs.append(Job(f"{key}-{ratio}-evaluate", selected, "evaluate", (build_key,), ratio))
+                evaluation_jobs(f"{key}-{ratio}", selected, (build_key,), ratio)
     return jobs
+
+
+def make_plan(profile: Path, root: Path, methods: tuple[str, ...] = DEFAULT_METHODS) -> list[Job]:
+    """Main seed plus only the additional seed/task cells actually in the paper."""
+    jobs = _plan_one(profile, root, methods)
+    extra = tomllib.loads(profile.read_text()).get("additional_seeds", {})
+    for seed in extra.get("seeds", []):
+        selected = tuple(m for m in methods if m in extra["methods"])
+        if selected:
+            jobs += _plan_one(profile, root, selected, seed=seed,
+                              ratios=extra["ratios"], tasks=extra["tasks"])
+    if len({job.key for job in jobs}) != len(jobs):
+        raise ValueError("Repeated paper job; check additional seeds")
+    return jobs
+
+
+def evaluation_protocols(plan: list[Job]) -> dict[str, str]:
+    """Explicit per-cell precision, including the documented 32B exceptions."""
+    return {f"{job.config.name}/{job.ratio if job.ratio is not None else 'baseline'}/{task}":
+            job.evaluation_dtype or job.config.model.dtype
+            for job in plan if job.stage == "evaluate" for task in job.config.evaluation.tasks}
 
 
 def _atomic_json(path: Path, value: dict) -> None:
@@ -169,7 +210,7 @@ def _validated_outputs(job: Job) -> list[Path]:
         if not path.is_file():
             return []
         payload = json.loads(path.read_text())
-        score = payload.get("ppl", {}).get(task) if task in {"wikitext2", "c4"} else payload.get("lm_eval", {}).get(task, {}).get("acc,none")
+        score = short_metric(payload, task)
         if score is None or not math.isfinite(float(score)):
             return []
     return paths
@@ -189,7 +230,8 @@ def run_short(profile: Path, root: Path, *, methods: tuple[str, ...] = DEFAULT_M
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         identity = {"source": _source_identity(), "profile_sha256": sha256_file(profile),
                     "methods": list(methods), "data": _input_identity(),
-                    "resolved_configs": {job.key: job.config.to_dict() for job in plan}}
+                    "resolved_configs": {job.key: job.config.to_dict() for job in plan},
+                    "evaluation_protocols": evaluation_protocols(plan)}
         manifest = root / "reproduction.json"
         if manifest.exists() and json.loads(manifest.read_text()) != identity:
             raise ValueError("Source or recipe changed; use a new output root. Existing provenance is immutable.")
@@ -228,7 +270,9 @@ def run_short(profile: Path, root: Path, *, methods: tuple[str, ...] = DEFAULT_M
                     "--revision", job.config.model.revision, "--seed", job.config.seed,
                     "--cache_dir", job.config.model.cache_dir, "--max_length", 2048,
                     "--batch_size", 1, "--num_fewshot", 0, "--device", job.config.runtime.device,
-                    "--tasks", ",".join(SHORT_TASKS), "--output_path", results)
+                    "--tasks", ",".join(job.config.evaluation.tasks), "--output_path", results)
+                if job.evaluation_dtype:
+                    command.extend(("--dtype", job.evaluation_dtype))
                 if get_env("PPL_INPUTS"):
                     command.extend(("--ppl_inputs", get_env("PPL_INPUTS")))
             log = root / "logs" / f"{job.key}.log"
