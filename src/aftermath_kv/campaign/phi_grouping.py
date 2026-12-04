@@ -37,54 +37,28 @@ class Case:
         return f"g{self.group}_{self.kind}"
 
 
-def prepare_probes(root, source, jobs, smoke):
+def prepare_probes(root, jobs):
     probes = root / "probes"
     probes.mkdir(exist_ok=True)
-    if source:
-        meta = json.loads((source / "probe_manifest.json").read_text())
-        if meta.get("model") != MODEL or meta.get("revision") != REVISION:
-            raise ValueError("Smoke source probes must match the pinned Phi teacher")
-        # Preserve whole cases and their native reference NLLs; never truncate
-        # cached teacher scores, which would invalidate the NLL denominators.
-        if ((probes / "teacher_probes.pt").is_file() and (probes / "probe_manifest.json").is_file()
-                and json.loads((probes / "probe_manifest.json").read_text()).get("source_sha256")
-                == sha256_file(source / "teacher_probes.pt")):
-            return probes
-        cases = torch.load(source / "teacher_probes.pt", map_location="cpu", weights_only=True)
-        if not smoke:
-            raise ValueError("External probe subsetting is allowed only for plumbing smoke tests")
-        selected, counts = [], {}
-        for case in cases:
-            group = case["group"]
-            limit = 2 if group == "wiki_validation" else 1
-            if counts.get(group, 0) < limit:
-                selected.append(case)
-                counts[group] = counts.get(group, 0) + 1
-        macro_scores({group: {"kl": 1, "nll": 1, "top1_agreement": 1} for group in counts})
-        torch.save(selected, probes / "teacher_probes.pt")
-        _save(probes / "probe_manifest.json", {"smoke": True, "source": str(source),
-              "source_sha256": sha256_file(source / "teacher_probes.pt"), "counts": counts})
-    elif not (probes / "teacher_probes.pt").is_file():
+    if not (probes / "teacher_probes.pt").is_file():
         (probes / "prompts.json").write_text(json.dumps(development_prompts(), indent=2) + "\n")
         command = [sys.executable, "-u", "-m", "aftermath_kv.research.phi_preservation", "prepare",
                    "--output-dir", str(probes), "--prompts-file", str(probes / "prompts.json"),
                    "--validation-samples", "32"]
-        if smoke:
-            command.append("--smoke")
         if not jobs.run("prepare-probes", command, [probes / "teacher_probes.pt", probes / "probe_manifest.json"]):
             raise RuntimeError("Native development probes failed")
     cases = torch.load(probes / "teacher_probes.pt", map_location="cpu", weights_only=True)
     meta = json.loads((probes / "probe_manifest.json").read_text())
-    if not smoke and (meta.get("model") != MODEL or meta.get("revision") != REVISION
+    if (meta.get("model") != MODEL or meta.get("revision") != REVISION
                       or meta.get("instruction_prompts") != development_prompts()):
         raise ValueError("Cached probes disagree with the frozen teacher/development definition")
     counts = {}
     for case in cases:
         counts[case["group"]] = counts.get(case["group"], 0) + 1
-    expected = 2 if smoke else 32
+    expected = 32
     if counts.get("wiki_validation") != expected or len(counts) != 9:
         raise ValueError(f"Unexpected development coverage: {counts}")
-    if not smoke and any(count != 16 for name, count in counts.items() if name.startswith("instruction_")):
+    if any(count != 16 for name, count in counts.items() if name.startswith("instruction_")):
         raise ValueError("Every instruction topic must have 16 held-out prompts")
     return probes
 
@@ -95,13 +69,24 @@ def run(args):
     cached_profiles, fingerprints, _, seeds = preflight(args)
     profiles = {seed: {group: grouping_profile(cached_profiles[seed]["fisher"], group)
                        for group in (1, 2, 5)} for seed in seeds}
-    identity = {"study": "phi-headgroups-data-scope-block-tail-kl-v1", "smoke": args.smoke,
-                "seeds": seeds, "ratio": 0.7, "groups": [1, 2, 5], "rank_block": 1,
-                "update": [2, 128] if args.smoke else [256, 2048],
-                "validation": "32 Wiki validation windows and 128 authored prompts in 8 topics",
-                "stages": ["head_grouping", "wiki_c4_and_scopes", "conditional_block2_and_tail_kl", "gated_3_seed_confirmation"],
-                "gate": "mean macro KL <=0.98, each macro <=1.05, Wiki NLL <=control+0.01, each topic KL <=1.15",
-                "selection_uses_benchmark_scores": False, "retain_models": args.retain_models}
+    identity = {
+        "study": "phi-headgroups-data-scope-block-tail-kl-v1",
+        "seeds": seeds,
+        "ratio": 0.7,
+        "groups": [1, 2, 5],
+        "rank_block": 1,
+        "update": ([256, 2048]),
+        "validation": "32 Wiki validation windows and 128 authored prompts in 8 topics",
+        "stages": [
+            "head_grouping",
+            "wiki_c4_and_scopes",
+            "conditional_block2_and_tail_kl",
+            "gated_3_seed_confirmation",
+        ],
+        "gate": "mean macro KL <=0.98, each macro <=1.05, Wiki NLL <=control+0.01, each topic KL <=1.15",
+        "selection_uses_benchmark_scores": False,
+        "retain_models": args.retain_models,
+    }
     print(json.dumps(identity, indent=2), flush=True)
     if args.dry_run:
         return
@@ -109,7 +94,7 @@ def run(args):
     with (root / "runner.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         jobs = Jobs(root, repo)
-        probes = prepare_probes(root, args.probes_from, jobs, args.smoke)
+        probes = prepare_probes(root, jobs)
         files = ("aftermath_kv.campaign.phi_grouping", "aftermath_kv.research.phi_grouping",
                  "aftermath_kv.research.phi_block_refine", "aftermath_kv.research.phi_preservation",
                  "aftermath_kv.training.palu", "aftermath_kv.research.phi_hparam_screen",
@@ -144,8 +129,8 @@ def run(args):
                 if expected_hash is not None:
                     return file
             command = [sys.executable, "-u", "-m", "aftermath_kv.research.phi_grouping", "--output-dir", str(directory),
-                       "--seed", str(seed), "--samples", "2" if args.smoke else "256",
-                       "--sequence-length", "128" if args.smoke else "2048"]
+                       "--seed", str(seed), "--samples", "256",
+                       "--sequence-length", "2048"]
             if mixture:
                 command.append("--mixture")
             if not jobs.run(f"tokens-seed_{seed}-{'mixed' if mixture else 'wiki'}", command,
@@ -181,14 +166,12 @@ def run(args):
                 command = [sys.executable, "-u", "-m", "aftermath_kv.research.phi_preservation", "build",
                            "--rank-config", str(rank_path), "--calibration-state", str(args.state_root.resolve() / f"seed_{seed}"),
                            "--seed", str(seed), "--output-dir", str(output), "--update-tokens", str(data),
-                           "--samples", "2" if args.smoke else "256", "--sequence-length", "128" if args.smoke else "2048",
+                           "--samples", "256", "--sequence-length", "2048",
                            "--variant", "palu" if case.kind == "palu" else "old_recipe"]
                 if case.kind != "palu":
                     command.extend(("--base-artifact", str(artifact(seed, base))))
                 if case.kind in {"key", "encoders"}:
                     command.extend(("--train-scope", case.kind))
-            if args.smoke:
-                command.append("--smoke")
             if not jobs.run(f"build-seed_{seed}-{case.name}", command, [state, output / "palu_config.json"]):
                 return False
             built = json.loads((output / "palu_config.json").read_text())
@@ -219,7 +202,7 @@ def run(args):
             write_csv(root / "reports/development.csv", rows)
             return True
 
-        groups = (5, 1) if args.smoke else (5, 1, 2)
+        groups = ((5, 1, 2))
         for group in groups:
             for kind in ("palu", "old"):
                 score(Case(group, kind))
@@ -240,29 +223,35 @@ def run(args):
                          for case, values in development.items()}, "benchmark_feedback_used": False})
         # Independent interventions: never combine a new corpus and scope in a
         # single trial before their individual contribution is established.
-        for kind in (("key",) if args.smoke else ("wiki_c4", "key", "encoders")):
+        for kind in ("wiki_c4", "key", "encoders"):
             score(Case(selected_group, kind))
         def eligible():
             return sorted((normalized(case), case.name, case) for case, scores in development.items()
                           if case != control and expanded_gate(scores, development[control])[0])
-        if args.smoke or not eligible():
+        if (not eligible()):
             score(Case(selected_group, "block2"))
             score(Case(selected_group, "block2_kl"))
         finalists = eligible()
         winner = finalists[0][2] if finalists else None
-        if args.smoke:
-            winner = Case(1)  # Test plumbing; not a scientific decision.
-        _save(root / "reports/selection.json", {"winner": asdict(winner) if winner else None,
-              "gate": identity["gate"], "ranked_candidates": [{"case": case.name, "normalized_macro_kl": value}
-              for value, _, case in finalists], "smoke_only_override": args.smoke,
-              "benchmark_feedback_used": False, "failures": jobs.failures})
+        _save(
+            root / "reports/selection.json",
+            {
+                "winner": asdict(winner) if winner else None,
+                "gate": identity["gate"],
+                "ranked_candidates": [
+                    {"case": case.name, "normalized_macro_kl": value} for value, _, case in finalists
+                ],
+                "benchmark_feedback_used": False,
+                "failures": jobs.failures,
+            },
+        )
         # If a direction failed, do not describe an incomplete adaptive screen
         # as evidence that all alternatives lost, or select an untested winner.
         if jobs.failures and winner is None:
             _save(root / "status.json", {"status": "complete_with_failures", "failures": jobs.failures})
             return
         rows = []
-        tasks = ("piqa",) if args.smoke else TASKS
+        tasks = TASKS
         confirmation = []
         if winner:
             cases = [control, Case(winner.group, "palu"), Case(winner.group), winner]
@@ -278,7 +267,7 @@ def run(args):
                     if value is None or ratio is None or abs(float(ratio) - 0.7) > 1e-9:
                         return False
                     metadata = json.loads(path.read_text()).get("evaluation", {})
-                    return (metadata.get("limit") == (2.0 if args.smoke else None)
+                    return (metadata.get("limit") is None
                             and metadata.get("max_length") == 2048 and metadata.get("num_fewshot") == 0)
                 if not all(valid(task) for task in tasks):
                     if not build(seed, case):
@@ -294,8 +283,6 @@ def run(args):
                                        "--max_length", "2048", "--batch_size", str(batch), "--num_fewshot", "0", "--seed", "1",
                                        "--device", "0", "--cpu_offload", "--gpu_memory_gib", "24", "--cpu_memory_gib", "64",
                                        "--output_path", str(results)]
-                            if args.smoke:
-                                command.extend(("--limit", "2"))
                             success = jobs.run(key, command, [results / f"results_{task}.json"], optional=True)
                             if success:
                                 if not valid(task):
@@ -356,8 +343,7 @@ def main():
     parser.add_argument("--root", type=Path, default=Path("artifacts/campaigns/phi4-headgroups-v1"))
     parser.add_argument("--state-root", type=Path, default=Path("artifacts/campaigns/phi4-tuned-short-v1/state"))
     parser.add_argument("--prior", type=Path, default=Path("artifacts/campaigns/phi4-recovery-v1"))
-    parser.add_argument("--probes-from", type=Path)
-    parser.add_argument("--smoke", action="store_true")
+
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--retain-models", action="store_true")
     parser.add_argument("--resume-after-code-change", action="store_true")

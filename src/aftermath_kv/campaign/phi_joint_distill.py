@@ -37,28 +37,52 @@ def run(args: argparse.Namespace) -> None:
         raise ValueError("Cached whitening/Fisher calibration does not match the pilot")
     if len(profile["layers"]) != 40 or abs(profile["actual_ratio"] - .7) > 1e-9:
         raise ValueError("Pilot requires fixed Phi-4 ratio-0.7 grouping-5 ranks")
-    manifest = {"study": "phi-joint-distillation-v1", "model": MODEL, "revision": REVISION,
-                "seed": 1, "ratio": .7, "group_size": 5, "steps": 2 if args.smoke else 64,
-                "checkpoints": [2] if args.smoke else [16, 64], "joint_lr": 1e-6,
-                "local_lrs": {"local": 1e-5, "local_lr1e6": 1e-6},
-                "effective_batch": 4, "microbatch": 1, "training_mix": "3 text:1 authored instruction",
-                "trainable": "all decoder layers K-down/up V-down folded-O; all native weights frozen",
-                "objective": "full vocabulary KL, temperature 1, no CE or decoder auxiliary loss",
-                "matched": "same initialization, examples, order, per-layer updates, AMP; local controls at joint LR and original LR; wall-clock/FLOPs not assumed equal",
-                "smoke": args.smoke, "benchmark_selection": False,
-                "retain_models": args.retain_models,
-                "gate": "2% macro-KL improvement vs current AfterMath and BOTH matched local LRs; each macro <=1.05; NLL +.01; topic <=1.15",
-                "inputs": {"tokens": sha256_file(tokens), "ranks": sha256_file(ranks),
-                           "probes": sha256_file(probes / "teacher_probes.pt"),
-                           "current_recipe": sha256_file(prior / "development/g5_old/development.json"),
-                           "prior_manifest": sha256_file(prior / "manifest.json")},
-                "source": {name: sha256_file(module_file(name)) for name in (
-                    "aftermath_kv.research.phi_joint_distill", "aftermath_kv.campaign.phi_joint_distill",
-                    "aftermath_kv.research.phi_preservation", "aftermath_kv.research.phi_hparam_screen",
-                    "aftermath_kv.training.palu", "aftermath_kv.models.modeling_phi3_compressed",
-                    "aftermath_kv.research.phi_streaming", "aftermath_kv.research.phi_fullrank_precision",
-                    "aftermath_kv.decomposition.palu", "aftermath_kv.runtime.loading", "aftermath_kv.models.attention",
-                    "aftermath_kv.training.losses", "aftermath_kv.evaluation.evaluate")}}
+    manifest = {
+        "study": "phi-joint-distillation-v1",
+        "model": MODEL,
+        "revision": REVISION,
+        "seed": 1,
+        "ratio": 0.7,
+        "group_size": 5,
+        "steps": 64,
+        "checkpoints": ([16, 64]),
+        "joint_lr": 1e-06,
+        "local_lrs": {"local": 1e-05, "local_lr1e6": 1e-06},
+        "effective_batch": 4,
+        "microbatch": 1,
+        "training_mix": "3 text:1 authored instruction",
+        "trainable": "all decoder layers K-down/up V-down folded-O; all native weights frozen",
+        "objective": "full vocabulary KL, temperature 1, no CE or decoder auxiliary loss",
+        "matched": "same initialization, examples, order, per-layer updates, AMP; local controls at joint LR and original LR; wall-clock/FLOPs not assumed equal",
+        "benchmark_selection": False,
+        "retain_models": args.retain_models,
+        "gate": "2% macro-KL improvement vs current AfterMath and BOTH matched local LRs; each macro <=1.05; NLL +.01; topic <=1.15",
+        "inputs": {
+            "tokens": sha256_file(tokens),
+            "ranks": sha256_file(ranks),
+            "probes": sha256_file(probes / "teacher_probes.pt"),
+            "current_recipe": sha256_file(prior / "development/g5_old/development.json"),
+            "prior_manifest": sha256_file(prior / "manifest.json"),
+        },
+        "source": {
+            name: sha256_file(module_file(name))
+            for name in (
+                "aftermath_kv.research.phi_joint_distill",
+                "aftermath_kv.campaign.phi_joint_distill",
+                "aftermath_kv.research.phi_preservation",
+                "aftermath_kv.research.phi_hparam_screen",
+                "aftermath_kv.training.palu",
+                "aftermath_kv.models.modeling_phi3_compressed",
+                "aftermath_kv.research.phi_streaming",
+                "aftermath_kv.research.phi_fullrank_precision",
+                "aftermath_kv.decomposition.palu",
+                "aftermath_kv.runtime.loading",
+                "aftermath_kv.models.attention",
+                "aftermath_kv.training.losses",
+                "aftermath_kv.evaluation.evaluate",
+            )
+        },
+    }
     print(json.dumps(manifest, indent=2), flush=True)
     if args.dry_run:
         return
@@ -92,8 +116,6 @@ def run(args: argparse.Namespace) -> None:
             "--output-dir", str(base)], [base / "phi3_attention_state.pt"])
         module = [sys.executable, "-u", "-m", "aftermath_kv.research.phi_joint_distill"]
         command = [*module, "prepare", "--root", str(root), "--tokens", str(tokens)]
-        if args.smoke:
-            command.append("--smoke")
         job("prepare", command, [root / "data/manifest.json", root / "data/teacher_hidden.pt"])
 
         def train(kind, steps, *, case_name=None, learning_rate=None):
@@ -147,10 +169,16 @@ def run(args: argparse.Namespace) -> None:
                              "wiki_nll": scores["wiki_validation"]["nll"]})
             write_csv(root / "reports/development.csv", rows)
         winner = min(candidates)[1] if candidates else None
-        _save(root / "reports/selection.json", {"winner": winner, "candidates": candidates,
-              "smoke_only": args.smoke, "benchmark_feedback_used": False,
-              "note": "Seed-1 bounded pilot; even a passing result needs independent-seed confirmation"})
-        if winner and not args.smoke:
+        _save(
+            root / "reports/selection.json",
+            {
+                "winner": winner,
+                "candidates": candidates,
+                "benchmark_feedback_used": False,
+                "note": "Seed-1 bounded pilot; even a passing result needs independent-seed confirmation",
+            },
+        )
+        if winner:
             rows = []
             best_local = min(local_controls, key=lambda name: expanded_gate(
                 development[name], development["current_recipe"])[1])
@@ -189,7 +217,7 @@ def run(args: argparse.Namespace) -> None:
                 for name in ("palu", *manifest["local_lrs"], "joint", *[f"joint_{s}" for s in manifest["checkpoints"]]):
                     (root / "models" / name / "phi3_attention_state.pt").unlink(missing_ok=True)
         _save(root / "status.json", {"status": "complete_with_failures" if jobs.failures else "complete",
-              "winner": winner, "failures": jobs.failures, "benchmarks_skipped": not winner or args.smoke})
+              "winner": winner, "failures": jobs.failures, "benchmarks_skipped": not winner})
 
 
 def main() -> None:
@@ -198,7 +226,7 @@ def main() -> None:
     parser.add_argument("--prior", type=Path, default=Path("artifacts/campaigns/phi4-headgroups-v1"))
     parser.add_argument("--state", type=Path, default=Path("artifacts/campaigns/phi4-tuned-short-v1/state/seed_1"))
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--smoke", action="store_true")
+
     parser.add_argument("--retain-models", action="store_true")
     args = parser.parse_args()
     try:

@@ -33,8 +33,8 @@ def write_csv(path: Path, rows: list[dict], fields: list[str] | None = None) -> 
 def preflight(args: argparse.Namespace) -> tuple[dict, dict, Path, list[int]]:
     state_root = args.state_root.expanduser().resolve()
     prior = args.prior.expanduser().resolve()
-    seeds = [1] if args.smoke else [1, 2, 3]
-    expected = (2, 128) if args.smoke else (256, 1024)
+    seeds = [1, 2, 3]
+    expected = (256, 1024)
     profiles, fingerprints = {}, {}
     for seed in seeds:
         state = state_root / f"seed_{seed}"
@@ -54,10 +54,10 @@ def preflight(args: argparse.Namespace) -> tuple[dict, dict, Path, list[int]]:
     previous = json.loads((prior / "manifest.json").read_text())
     config = previous["config"]
     if (config["model"] != MODEL or config["revision"] != REVISION or config["seed"] != 1
-            or config["ratio"] != 0.7 or config["smoke"] != args.smoke
+            or config["ratio"] != 0.7
             or config["variants"]["old_recipe"] != asdict(VARIANTS["old_recipe"])
-            or config["update_samples"] != (2 if args.smoke else 256)
-            or config["update_length"] != (128 if args.smoke else 2048)
+            or config["update_samples"] != 256
+            or config["update_length"] != 2048
             or previous["fisher_sha256"] != fingerprints["1"]["fisher"]
             or previous["rank_sha256"] != fingerprints["1"]["ranks"]):
         raise ValueError("Previous Fisher controls are not compatible with this study")
@@ -106,13 +106,20 @@ def run(args: argparse.Namespace) -> None:
     repo = work_root()
     root, prior = args.root.expanduser().resolve(), args.prior.expanduser().resolve()
     profiles, fingerprints, probes, seeds = preflight(args)
-    tasks = ("piqa",) if args.smoke else TASKS
-    identity = {"model": MODEL, "revision": REVISION, "ratio": 0.7, "seeds": seeds,
-                "smoke": args.smoke, "prior": str(prior), "state_root": str(args.state_root.resolve()),
-                "recipe": asdict(VARIANTS["old_recipe"]), "tasks": list(tasks),
-                "selection": "old-recipe refined allocation vs refined Fisher: mean normalized dev KL <=0.98, "
-                             "each group <=1.05, wiki validation NLL <= Fisher+0.01",
-                "test_scores_select_models": False, "retain_models": args.retain_models}
+    tasks = TASKS
+    identity = {
+        "model": MODEL,
+        "revision": REVISION,
+        "ratio": 0.7,
+        "seeds": seeds,
+        "prior": str(prior),
+        "state_root": str(args.state_root.resolve()),
+        "recipe": asdict(VARIANTS["old_recipe"]),
+        "tasks": list(tasks),
+        "selection": "old-recipe refined allocation vs refined Fisher: mean normalized dev KL <=0.98, each group <=1.05, wiki validation NLL <= Fisher+0.01",
+        "test_scores_select_models": False,
+        "retain_models": args.retain_models,
+    }
     print(json.dumps(identity, indent=2), flush=True)
     if args.dry_run:
         return
@@ -165,16 +172,14 @@ def run(args: argparse.Namespace) -> None:
                            "--rank-config", str(root / "ranks" / f"seed_{seed}" / f"{allocation}.json"),
                            "--seed", str(seed), "--output-dir", str(artifact),
                            "--variant", "old_recipe" if refined else "palu",
-                           "--samples", "2" if args.smoke else "256",
-                           "--sequence-length", "128" if args.smoke else "2048"]
+                           "--samples", "256",
+                           "--sequence-length", "2048"]
                 if refined:
                     command.extend(("--base-artifact", str(base)))
-                if args.smoke:
-                    command.append("--smoke")
                 if not jobs.run(f"build-{key}", command, [artifact / "phi3_attention_state.pt", artifact / "palu_config.json"]):
                     return False
                 built = json.loads((artifact / "palu_config.json").read_text())
-                expected_steps = (2 if args.smoke else 64) if refined else 0
+                expected_steps = 64 if refined else 0
                 if (built["layers"] != profiles[seed][allocation]["layers"]
                         or not math.isclose(built["actual_ratio"], 0.7)
                         or built["decoder_finetune"]["steps"] != expected_steps):
@@ -209,11 +214,12 @@ def run(args: argparse.Namespace) -> None:
             if accepted:
                 eligible.append((value, name))
         winner = min(eligible)[1] if eligible else None
-        if args.smoke:
-            winner = "uniform"  # Plumbing override only, never scientific selection.
-        decision = {"winner_before_benchmarks": winner, "gates": gate_results,
-                    "criterion": identity["selection"], "smoke_only_override": args.smoke,
-                    "benchmark_feedback_used": False}
+        decision = {
+            "winner_before_benchmarks": winner,
+            "gates": gate_results,
+            "criterion": identity["selection"],
+            "benchmark_feedback_used": False,
+        }
         _save(root / "reports/selection.json", decision)
         rows = []
 
@@ -228,7 +234,7 @@ def run(args: argparse.Namespace) -> None:
                 if metric is None or ratio is None or abs(float(ratio) - 0.7) > 1e-9:
                     return False
                 meta = json.loads(path.read_text()).get("evaluation", {})
-                return (meta.get("limit") == (2.0 if args.smoke else None)
+                return (meta.get("limit") is None
                         and meta.get("max_length") == 2048 and meta.get("num_fewshot") == 0)
             if not all(valid(task) for task in tasks):
                 if seed == 1 and allocation == "fisher":
@@ -247,8 +253,6 @@ def run(args: argparse.Namespace) -> None:
                                    "--max_length", "2048", "--batch_size", str(batch), "--num_fewshot", "0",
                                    "--device", "0", "--seed", "1", "--cpu_offload", "--gpu_memory_gib", "24",
                                    "--cpu_memory_gib", "64", "--output_path", str(results)]
-                        if args.smoke:
-                            command.extend(("--limit", "2"))
                         success = jobs.run(key, command, [results / f"results_{task}.json"], optional=True)
                         if success:
                             if not valid(task):
@@ -349,7 +353,7 @@ def main():
     parser.add_argument("--root", type=Path, default=Path("artifacts/campaigns/phi4-allocation-v1"))
     parser.add_argument("--state-root", type=Path, default=Path("artifacts/campaigns/phi4-tuned-short-v1/state"))
     parser.add_argument("--prior", type=Path, default=Path("artifacts/campaigns/phi4-recovery-v1"))
-    parser.add_argument("--smoke", action="store_true")
+
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--retain-models", action="store_true")
     parser.add_argument("--resume-after-code-change", action="store_true")

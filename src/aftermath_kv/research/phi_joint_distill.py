@@ -152,8 +152,6 @@ def prepare(args: argparse.Namespace) -> None:
             raise ValueError("Instruction prefix retokenized; cannot apply an exact answer-only mask")
         records.append({"kind": "instruction", "tokens": torch.tensor([ids]),
                         "start": len(prompt_ids)-1})
-    if args.smoke:
-        records = [dict(records[0], tokens=records[0]["tokens"][:, :128]), records[-1]]
     torch.save(records, output / "records.pt")
     with torch.no_grad():
         hidden = [model.model.embed_tokens(row["tokens"]) for row in records]
@@ -166,11 +164,19 @@ def prepare(args: argparse.Namespace) -> None:
             print(f"Teacher targets layer {index+1}/{len(model.model.layers)}", flush=True)
         # Raw final decoder states: final norm and head are applied during KL.
         torch.save(hidden, output / "teacher_hidden.pt")
-    _save(output / "manifest.json", {"model": MODEL, "revision": REVISION,
-          "tokens_sha256": sha256_file(args.tokens), "records_sha256": sha256_file(output / "records.pt"),
-          "teacher_sha256": sha256_file(output / "teacher_hidden.pt"), "smoke": args.smoke,
-          "training_instructions": instruction_pairs(), "text_source": "WikiText and C4 train only",
-          "instruction_targets": "authored continuations, teacher soft distributions; not teacher-generated answers"})
+    _save(
+        output / "manifest.json",
+        {
+            "model": MODEL,
+            "revision": REVISION,
+            "tokens_sha256": sha256_file(args.tokens),
+            "records_sha256": sha256_file(output / "records.pt"),
+            "teacher_sha256": sha256_file(output / "teacher_hidden.pt"),
+            "training_instructions": instruction_pairs(),
+            "text_source": "WikiText and C4 train only",
+            "instruction_targets": "authored continuations, teacher soft distributions; not teacher-generated answers",
+        },
+    )
 
 
 def install(model: torch.nn.Module, payload: dict, states: list[dict]) -> None:
@@ -394,7 +400,7 @@ def main() -> None:
     parser.add_argument("--until-step", type=int, default=64)
     parser.add_argument("--learning-rate", type=float, default=1e-5)
     parser.add_argument("--seed", type=int, default=1)
-    parser.add_argument("--smoke", action="store_true")
+
     args = parser.parse_args()
     (prepare if args.stage == "prepare" else train)(args)
 

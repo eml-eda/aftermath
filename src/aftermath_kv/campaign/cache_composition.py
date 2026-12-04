@@ -232,7 +232,7 @@ def measure_ppl(model: Any, tokenizer: Any, dataset: str, *, limit: int | None =
 
 
 def evaluate_task(model: Any, tokenizer: Any, task_name: str, settings: dict[str, Any],
-                  output: Path, *, smoke: bool = False) -> dict[str, Any]:
+                  output: Path) -> dict[str, Any]:
     """Per-example transactional resume, official scoring, and actual cache audit."""
     import numpy as np
     import torch
@@ -246,14 +246,12 @@ def evaluate_task(model: Any, tokenizer: Any, task_name: str, settings: dict[str
 
     task = TaskManager().load([task_name])["tasks"][task_name]
     docs = list(task.eval_docs)
-    if smoke:
-        docs = docs[:settings.get("smoke_samples", 10)]
     sample_root = output / "samples"
     sample_root.mkdir(parents=True, exist_ok=True)
     signature = {"documents_sha256": hashlib.sha256(
         json.dumps(docs, sort_keys=True, default=str).encode()).hexdigest(),
         "chat_template_sha256": hashlib.sha256(str(tokenizer.chat_template).encode()).hexdigest(),
-        "max_length": settings["max_length"], "smoke": smoke}
+        "max_length": settings["max_length"]}
     manifest = output / "dataset_manifest.json"
     if manifest.exists() and json.loads(manifest.read_text()) != signature:
         raise ValueError("Evaluation examples/prompt formatting changed during resume")
@@ -331,8 +329,6 @@ def worker(args: argparse.Namespace, settings: dict[str, Any]) -> dict[str, Any]
     from aftermath_kv.training.cache_tail import load_tail, train_tail
 
     spec = json.loads(args.spec)
-    if args.smoke_test and "smoke_samples" in spec:
-        settings = {**settings, "smoke_samples": int(spec["smoke_samples"])}
     torch.manual_seed(settings["seed"])
     if not torch.cuda.is_available():
         raise RuntimeError("A CUDA GPU is required for real-data workers")
@@ -373,7 +369,7 @@ def worker(args: argparse.Namespace, settings: dict[str, Any]) -> dict[str, Any]
     started = time.monotonic()
     torch.cuda.reset_peak_memory_stats()
     if spec["kind"] == "ppl":
-        result = measure_ppl(model, tokenizer, spec["dataset"], limit=2 if args.smoke_test else None)
+        result = measure_ppl(model, tokenizer, spec["dataset"])
         with torch.no_grad():
             probe = tokenizer("Measuring packed persistent cache storage with a short prompt.",
                               return_tensors="pt").input_ids.to("cuda:0")
@@ -386,8 +382,7 @@ def worker(args: argparse.Namespace, settings: dict[str, Any]) -> dict[str, Any]
         result["effective_cache_ratio"] = cached.nbytes / native_bytes
         result["storage"] = "packed" if policy.bits < 16 else "unquantized"
     else:
-        result = evaluate_task(model, tokenizer, spec["task"], settings, Path(args.result).parent,
-                               smoke=args.smoke_test)
+        result = evaluate_task(model, tokenizer, spec["task"], settings, Path(args.result).parent)
     if not spec.get("native"):
         metadata = json.loads((Path(args.model_path) / "artifact.json").read_text())
         result["achieved_rank_ratio"] = (metadata.get("method_config") or {}).get("actual_ratio")
@@ -416,10 +411,6 @@ def _write_reports(root):
 
 def run(args: argparse.Namespace, settings: dict[str, Any]) -> None:
     root = Path(settings["output_root"]) / settings["name"] / args.method
-    if args.smoke_test:
-        root = root.parent / f"{args.method}-smoke"
-        settings = {**settings, "calibration_samples": 4, "update_samples": 4,
-                    "refinement_steps": 2, "max_length": 4096}
     jobs = planned_jobs(settings, args.method, args.study)
     if args.dry_run:
         print(json.dumps({"root": str(root), "method": args.method, "settings": settings,
@@ -462,8 +453,6 @@ def run(args: argparse.Namespace, settings: dict[str, Any]) -> None:
                            "--spec", json.dumps(spec), "--result", str(result_path),
                            "--model-path", str(model_path or settings["model"]),
                            "--tail-path", str(root / "tail")]
-                if args.smoke_test:
-                    command.append("--smoke-test")
             attempt = len(list(directory.glob("attempt_*.log"))) + 1
             statuses[name] = "running"
             atomic_json(root / "status.json", {"status": "running", "tasks": statuses, "failures": failures})
@@ -526,8 +515,7 @@ def run(args: argparse.Namespace, settings: dict[str, Any]) -> None:
             atomic_json(signature_path, signature)
             if not task({"kind": "gate", "ratio": ratio}, model_path=model_path):
                 continue
-            # Smoke-test each generation configuration before its full run;
-            # per-example failures remain isolated at task granularity.
+            # Per-example failures remain isolated at task granularity.
             for spec in relevant:
                 if spec.get("mode") == "tiered":
                     if not task({"kind": "tail", "ratio": ratio}, model_path=model_path):
@@ -601,7 +589,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--method", choices=("aftermath", "recalkv"), required=True)
     parser.add_argument("--study", choices=("all", "quantization", "eviction"), default="all")
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--smoke-test", action="store_true")
+
     parser.add_argument("--checkpoint-root", type=Path,
                         help="Compatible models parent containing target_kv_ratio_* directories")
     parser.add_argument("--retain-models", action="store_true", help="Keep generated model checkpoints")
@@ -617,9 +605,6 @@ def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
     settings = tomllib.loads(args.config.read_text())["study"]
     if args.worker:
-        if args.smoke_test:
-            settings = {**settings, "calibration_samples": 4, "update_samples": 4,
-                        "refinement_steps": 2, "max_length": 4096}
         try:
             result = worker(args, settings)
             atomic_json(Path(args.result), {"spec": json.loads(args.spec), **result})
@@ -634,9 +619,7 @@ def main(argv: list[str] | None = None) -> None:
         try:
             run(args, settings)
         except (KeyboardInterrupt, Exception) as error:
-            root = Path(settings["output_root"]) / settings["name"] / (
-                args.method + ("-smoke" if args.smoke_test else "")
-            )
+            root = Path(settings["output_root"]) / settings["name"] / args.method
             if root.exists() and not args.dry_run:
                 with (root / "worker.lock").open("w") as lock:
                     try:

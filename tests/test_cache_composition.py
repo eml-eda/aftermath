@@ -254,7 +254,7 @@ def test_mqa_decode_equivalence():
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA required")
 @pytest.mark.parametrize("bits,mode", [(3, "none"), (4, "none"), (16, "evict"), (16, "tiered")])
 @torch.no_grad()
-def test_cuda_cache_smoke(bits, mode):
+def test_cuda_quantized_cache(bits, mode):
     model = tiny().to(device="cuda", dtype=torch.float16)
     for layer in model.model.layers:
         layer.self_attn.tail_k = LatentBottleneck(1, 12, 2).cuda()

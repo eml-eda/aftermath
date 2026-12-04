@@ -20,7 +20,7 @@ def test_adaptive_campaign_gates_advanced_stages_and_resumes(tmp_path, monkeypat
     profiles = {seed: {"fisher": source} for seed in (1, 2, 3)}
     monkeypatch.setattr(campaign, "preflight", lambda args: (profiles, {"test": "input"}, None, [1, 2, 3]))
     root = tmp_path / "study"
-    def probes(root, source, jobs, smoke):
+    def probes(root, jobs):
         path = root / "probes"
         path.mkdir(exist_ok=True)
         (path / "teacher_probes.pt").touch()
@@ -72,8 +72,8 @@ def test_adaptive_campaign_gates_advanced_stages_and_resumes(tmp_path, monkeypat
         return SimpleNamespace(returncode=0)
 
     monkeypatch.setattr(campaign.Jobs.run.__globals__["subprocess"], "run", fake_run)
-    args = Namespace(root=root, state_root=tmp_path / "state", prior=tmp_path / "prior", probes_from=None,
-                     smoke=False, dry_run=False, retain_models=False, resume_after_code_change=False)
+    args = Namespace(root=root, state_root=tmp_path / "state", prior=tmp_path / "prior",
+                     dry_run=False, retain_models=False, resume_after_code_change=False)
     campaign.run(args)
     status = json.loads((root / "status.json").read_text())
     assert status["status"] == ("complete_with_failures" if mixture_fails else "complete")

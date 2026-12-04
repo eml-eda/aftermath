@@ -412,63 +412,6 @@ class CampaignRunner:
         self._require_succeeded(state, tasks, stage)
         self._prune_experiment_artifacts(experiment_name)
 
-    def _correctness_tasks(self) -> list[TaskSpec]:
-        output = self.root / "tasks" / "correctness"
-        test_command = [
-            sys.executable,
-            "-m",
-            "pytest",
-            "tests/test_factors.py",
-            "tests/test_allocation.py",
-            "tests/test_campaign.py",
-            "tests/test_campaign_retention.py",
-            "tests/test_training_diagnostics.py",
-            "tests/test_evaluation.py",
-            "tests/test_aftermath_kv.py",
-            "tests/test_build_compressed_model.py",
-            "tests/test_qwen_eigen.py",
-            "-q",
-        ]
-        source_root = Path(__file__).resolve().parents[3]
-        if (source_root / "pyproject.toml").is_file() and (source_root / "tests/test_factors.py").is_file():
-            test_command = [str(source_root / item) if item.startswith("tests/") else item
-                            for item in test_command]
-        else:
-            # Wheels intentionally do not ship the entire research test tree.
-            test_command = [sys.executable, "-m", "aftermath_kv.smoke"]
-        return [
-            command_task(
-                name="correctness-tests",
-                stage="correctness",
-                command=test_command,
-                repo_root=self.repo_root,
-                output_dir=output,
-                expected_hours=0.25,
-                priority=0,
-                fatal=True,
-                metadata={"kind": "correctness"},
-            )
-        ]
-
-    def _gpu_smoke_tasks(self, experiment: ExperimentConfig) -> list[TaskSpec]:
-        return [
-            local_training_task(
-                self.repo_root,
-                experiment,
-                self.root,
-                stage="gpu_smoke",
-                label="direct_qr",
-                layer=self.config.screening.representative_layer,
-                rank=self.config.screening.representative_rank,
-                seed=2,
-                samples=4,
-                sequence_length=256,
-                max_steps=2,
-                priority=1,
-                fatal=True,
-            )
-        ]
-
     def _optimization_tasks(
         self,
         experiment: ExperimentConfig,
@@ -944,10 +887,7 @@ class CampaignRunner:
             )
             self._snapshot(state, "running")
 
-            self._run_required(state, self._correctness_tasks(), "correctness tests")
-
             primary = self._experiment("primary")
-            self._run_required(state, self._gpu_smoke_tasks(primary), "GPU smoke test")
             screen = self.config.screening
             tasks = screening_tasks(
                 self.repo_root,

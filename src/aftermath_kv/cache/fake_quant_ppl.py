@@ -412,7 +412,7 @@ def setup_parser() -> argparse.ArgumentParser:
         help="Fake quantization scheme. asymmetric_per_head is per-head/group with zero-point.",
     )
     parser.add_argument("--group_size", type=int, default=64)
-    parser.add_argument("--max_chunks", type=int, default=None, help="Optional smoke-test limit")
+    parser.add_argument("--max_chunks", type=int, default=None, help="Optional evaluation chunk limit")
     parser.add_argument("--device", type=str, default="0")
     parser.add_argument("--multigpu", action="store_true")
     parser.add_argument("--devices", type=str, default="")

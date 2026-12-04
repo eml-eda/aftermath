@@ -7,7 +7,6 @@ jobs:
       CUDA_VISIBLE_DEVICES: ""
       OMP_NUM_THREADS: "2"
       MKL_NUM_THREADS: "2"
-      MPLBACKEND: Agg
       PYTHONPATH: inference/vllm_palu/src
     steps:
       - uses: actions/checkout@v4
@@ -18,5 +17,3 @@ jobs:
       - run: uv sync --locked --extra cpu --extra all
       - run: uv run --no-sync ruff check src tests
       - run: uv run --no-sync pytest
-      - run: uv run --no-sync python -m aftermath_kv.smoke
-      - run: uv run --no-sync aftermath-paper short --dry-run

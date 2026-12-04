@@ -460,26 +460,22 @@ def run(args: argparse.Namespace) -> None:
         })
 
     baseline = Trial(seed=args.seed)
-    if args.smoke:
-        evaluate("smoke", [replace(baseline, learning_rate=lr, steps=2, batch_size=1)
-                           for lr in (1e-5, 3e-5)])
-    else:
-        rates = [replace(baseline, learning_rate=lr) for lr in plan["learning_rates"]]
-        evaluate("learning_rate", rates)
-        best_rates = winners(rates, args.output_dir, args.layers, 2)
-        evaluate("duration", [replace(trial, steps=steps) for trial in best_rates for steps in (16, 256)])
-        lr_winner = best_rates[0]
-        evaluate("batch_matched_256_sequences", [
-            replace(lr_winner, batch_size=batch, steps=256 // batch) for batch in (1, 8)
-        ])
-        current = winners(tried, args.output_dir, args.layers)[0]
-        evaluate("trainable_factors", [replace(current, scope=scope) for scope in ("key", "encoders")]
-                 + [replace(current, output_lr_scale=0.1)])
-        current = winners(tried, args.output_dir, args.layers)[0]
-        evaluate("objective", [replace(current, loss=loss) for loss in ("relative", "per_token")])
-        current = winners(tried, args.output_dir, args.layers)[0]
-        evaluate("stability", [replace(current, gradient_clip=0.1),
-                               replace(current, weight_decay=1e-4)])
+    rates = [replace(baseline, learning_rate=lr) for lr in plan["learning_rates"]]
+    evaluate("learning_rate", rates)
+    best_rates = winners(rates, args.output_dir, args.layers, 2)
+    evaluate("duration", [replace(trial, steps=steps) for trial in best_rates for steps in (16, 256)])
+    lr_winner = best_rates[0]
+    evaluate("batch_matched_256_sequences", [
+        replace(lr_winner, batch_size=batch, steps=256 // batch) for batch in (1, 8)
+    ])
+    current = winners(tried, args.output_dir, args.layers)[0]
+    evaluate("trainable_factors", [replace(current, scope=scope) for scope in ("key", "encoders")]
+             + [replace(current, output_lr_scale=0.1)])
+    current = winners(tried, args.output_dir, args.layers)[0]
+    evaluate("objective", [replace(current, loss=loss) for loss in ("relative", "per_token")])
+    current = winners(tried, args.output_dir, args.layers)[0]
+    evaluate("stability", [replace(current, gradient_clip=0.1),
+                           replace(current, weight_decay=1e-4)])
     rows = aggregate(tried, args.output_dir, args.layers)
     _json(args.output_dir / "status.json", {
         "status": "complete" if all(row["status"] == "succeeded" for row in rows)
@@ -508,7 +504,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=2)
     parser.add_argument("--cpu-threads", type=int, default=8)
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--smoke", action="store_true", help="Two 2-step trials; set small data/layers too")
+
     return parser.parse_args()
 
 

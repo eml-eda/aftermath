@@ -105,8 +105,6 @@ def build(args: argparse.Namespace) -> None:
     from aftermath_kv.data.calibration import get_loaders
 
     variant = VARIANTS[args.variant]
-    if args.smoke:
-        variant = Variant(**{**asdict(variant), "steps": min(variant.steps, 2)})
     model, config, device, rotary = _load(args)
     state = Path(args.calibration_state)
     rank_path = getattr(args, "rank_config", None) or state / f"palu_config_target_{args.ratio}.json"
@@ -242,23 +240,21 @@ def prepare(args: argparse.Namespace) -> None:
     dataset = load_wikitext_dataset("wikitext-2-raw-v1", split="validation",
                                    cache_dir=str(Path(args.cache_dir).parent / "datasets"))
     encoded = tokenizer("\n\n".join(dataset["text"]), return_tensors="pt").input_ids
-    samples = nonoverlapping_windows(encoded, 2 if args.smoke else getattr(args, "validation_samples", 8),
-                                     128 if args.smoke else 2048, 81021)
+    samples = nonoverlapping_windows(encoded, (getattr(args, "validation_samples", 8)),
+                                     (2048), 81021)
     cases = [{"group": "wiki_validation", "tokens": sample[None], "start": 0} for sample in samples]
     device = model.get_input_embeddings().weight.device
-    prompts = ([{"group": "instruction_continuations", "prompt": prompt}
-                for prompt in (PROMPTS[:2] if args.smoke else PROMPTS)])
+    prompts = [{"group": "instruction_continuations", "prompt": prompt}
+               for prompt in PROMPTS]
     if getattr(args, "prompts_file", None):
         prompts = json.loads(args.prompts_file.read_text())
-        if args.smoke:
-            prompts = list({entry["group"]: entry for entry in prompts}.values())
     for entry in prompts:
         prompt = entry["prompt"]
         ids = tokenizer.apply_chat_template([{"role": "user", "content": prompt}],
                                             add_generation_prompt=True, return_tensors="pt",
                                             return_dict=True)["input_ids"]
         generated = model.generate(ids.to(device), attention_mask=torch.ones_like(ids, device=device),
-                                   max_new_tokens=16 if args.smoke else 64,
+                                   max_new_tokens=64,
                                    do_sample=False, use_cache=True, pad_token_id=tokenizer.eos_token_id)
         cases.append({"group": entry["group"], "tokens": generated.cpu(), "start": ids.shape[1] - 1})
         print(f"Generated teacher continuation {len(cases) - len(samples)}/{len(prompts)}", flush=True)
@@ -277,7 +273,7 @@ def prepare(args: argparse.Namespace) -> None:
     (args.output_dir / "probe_manifest.json").write_text(json.dumps({
         "model": args.model, "revision": args.revision, "wiki_split": "validation", "seed": 81021,
         "instruction_prompts": prompts, "validation_samples": len(samples),
-        "teacher_max_new_tokens": 16 if args.smoke else 64,
+        "teacher_max_new_tokens": 64,
         "metric": "top-64 plus aggregated-tail KL (lower bound on full-vocabulary KL)",
         "benchmark_test_data": False,
     }, indent=2) + "\n")
@@ -338,7 +334,7 @@ def main() -> None:
     parser.add_argument("--variant", choices=VARIANTS, default="old_recipe")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--probes", type=Path)
-    parser.add_argument("--smoke", action="store_true")
+
     args = parser.parse_args()
     if args.stage == "build":
         if args.calibration_state is None:

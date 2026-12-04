@@ -542,7 +542,7 @@ def setup_parser() -> argparse.ArgumentParser:
     parser.add_argument("--math_total_tokens", type=int, default=None,
                         help="Cap each math prompt plus generation to this many tokens")
     parser.add_argument("--math_max_new_tokens", type=int, default=None,
-                        help="Optional lower math generation cap for a smoke test")
+                        help="Optional cap on math answer generation tokens")
     parser.add_argument(
         "--longbench_protocol",
         choices=("lm_eval", "palu"),

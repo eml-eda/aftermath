@@ -5,15 +5,11 @@ Use Python 3.12 and the locked environment. For CPU work:
 ```bash
 uv sync --locked --extra cpu --extra all
 source .venv/bin/activate
-python -m aftermath_kv.smoke
 ruff check src tests
 pytest
 ```
 
-The smoke test runs a tiny random Qwen model through a forward/backward update
-and compares cached decode against a full forward pass. It needs no model or
-dataset downloads. `scripts/check_release.sh` runs these same fast checks plus a
-paper-recipe dry run. Real-model and GPU tests are opt-in:
+Real-model and GPU tests are opt-in:
 
 ```bash
 pytest -m "gpu or integration"
@@ -50,9 +46,8 @@ directly; use the paper runner when validated resume is needed.
 
 ## Validation scope
 
-Release checks cover CPU tests, installed-wheel imports and commands, and
-the numerical smoke test. CUDA memory, throughput, and full paper campaigns
-require validation on the target hardware. The optional vLLM runtime is tested
+Unit tests do not validate target-GPU memory, throughput, or full paper campaigns.
+Those require validation on the target hardware. The optional vLLM runtime is tested
 and installed separately; see [its guide](../inference/vllm_palu/README.md).
 
 See [contributing](../.github/CONTRIBUTING.md) for submission conventions.

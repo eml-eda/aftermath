@@ -39,20 +39,15 @@ def jobs(settings: dict) -> list[dict]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--worker-id", required=True)
-    parser.add_argument("--smoke-test", action="store_true")
+
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     settings = tomllib.loads(DEFAULT_CONFIG.read_text())["study"]
     root = REPO / "artifacts/campaigns/qwen3-8b-cache-combined-v1"
-    if args.smoke_test:
-        root = root.with_name(root.name + "-smoke")
     old = REPO / "artifacts/campaigns/qwen3-8b-cache-composition-v1"
     paths = {method: old / method / "experiments" / method / adapter / "models/target_kv_ratio_0.7"
              for method, adapter in (("aftermath", "palu"), ("recalkv", "recalkv"))}
     matrix = jobs(settings)
-    if args.smoke_test:
-        matrix = [{**job, "smoke_samples": 1} for job in matrix
-                  if job["task"] == settings["tasks"][0]]
     if args.dry_run:
         print(json.dumps({"jobs": matrix, "checkpoints": {k: str(v) for k, v in paths.items()}}, indent=2))
         return
@@ -87,8 +82,6 @@ def main() -> None:
                        "--worker", "--method", "recalkv", "--spec", json.dumps(spec),
                        "--model-path", str(paths.get(spec["parent"], "native")),
                        "--result", str(result)]
-            if args.smoke_test:
-                command.append("--smoke-test")
             started = time.monotonic()
             print(f"START {job_name(spec)}", flush=True)
             try:

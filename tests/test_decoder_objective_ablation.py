@@ -108,9 +108,9 @@ def test_invalid_target_is_rejected():
 
 
 @pytest.mark.gpu
-@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA smoke test")
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="Requires CUDA")
 @pytest.mark.parametrize("arm", ["attention", "decoder"])
-def test_cuda_fp32_sdpa_training_smoke(arm):
+def test_cuda_fp32_sdpa_training(arm):
     target, inputs, positions, references, attention = fixture()
     target.cuda()
     result = refine_layer(target, inputs, references, None, positions, device="cuda:0", layer_index=0,

@@ -90,8 +90,7 @@ See [configs](configs/README.md) for the available recipes and
 | [`docs/`](docs/) | Reproduction, protocols, development, and third-party notices |
 | [`inference/`](inference/) | Optional vLLM runtime |
 
-For a CPU smoke test and development instructions, see
-[development](docs/DEVELOPMENT.md).
+For development and unit-test instructions, see [development](docs/DEVELOPMENT.md).
 
 ## Citation
 

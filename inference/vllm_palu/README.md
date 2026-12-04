@@ -31,7 +31,7 @@ CUDA_VISIBLE_DEVICES=0 uv run --project inference/vllm_palu --no-sync palu-vllm 
 The reference interpreter must have the **release** root package installed.
 Source scripts from the retired flat layout are not required. Validation
 compares cached and uncached logits on identical prefixes. Synthetic prompts
-are a smoke test, not evidence of perplexity preservation; supply held-out
+only check runtime equivalence, not perplexity preservation; supply held-out
 tokens with `--tokens` for a real-model numerical check.
 
 The default backend is SDPA. Experimental Triton modes are explicit CLI choices,

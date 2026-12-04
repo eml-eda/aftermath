@@ -154,7 +154,7 @@ def build(args):
                 model.model.norm.to(device=device, dtype=torch.float32).requires_grad_(False)
                 model.lm_head.to(device=device, dtype=torch.float32).requires_grad_(False)
             row = refine_block(targets, inputs, references, rotary, device=device, seed=args.seed+first,
-                               steps=2 if args.smoke else 64, kl_weight=args.kl_weight if last else 0,
+                               steps=64, kl_weight=args.kl_weight if last else 0,
                                norm=model.model.norm, head=model.lm_head)
             if not row["accepted"]:
                 for offset, target in enumerate(targets):
@@ -177,7 +177,7 @@ def build(args):
     model.model.norm.to(device="cpu", dtype=torch.bfloat16)
     model.lm_head.to(device="cpu", dtype=torch.bfloat16)
     payload["decoder_finetune"] = {"variant": "block2_tail_kl" if args.kl_weight else "block2",
-          "block_size": 2, "steps": 2 if args.smoke else 64, "kl_weight": args.kl_weight,
+          "block_size": 2, "steps": 64, "kl_weight": args.kl_weight,
           "kl_scope": "last_two_decoder_layers_only", "acceptance": "decoder_LN_MSE",
           "reused_prefix_blocks": (config.num_hidden_layers - 2) // 2 if prefix is not None else 0,
           "update_samples": len(tokens), "update_length": int(tokens.shape[1]),
@@ -204,7 +204,7 @@ def main():
     parser.add_argument("--update-tokens", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--kl-weight", type=float, default=0)
-    parser.add_argument("--smoke", action="store_true")
+
     build(parser.parse_args())
 
 

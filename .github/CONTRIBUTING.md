@@ -11,7 +11,7 @@ Use package imports and `python -m ...`; do not mutate `sys.path`.
 
 Add CPU tests for numerical changes, serialization compatibility and CLI/config
 changes. Model downloads and real GPU tests require the `integration` / `gpu`
-markers and must be run explicitly. Run `scripts/check_release.sh` before a PR.
+markers and must be run explicitly. Run `ruff check src tests` and `pytest` before a PR.
 
 Never commit datasets, token tensors, checkpoint weights, logs, generated plots
 or private paths/credentials. Put all generated work under `artifacts/`.
@@ -21,5 +21,5 @@ changing its protocol. Report achieved ratios, dtype and incomplete coverage.
 See [development](../docs/DEVELOPMENT.md) for the code layout and validation scope.
 
 Keep commits focused and explain numerical/protocol changes in the PR. Do not
-claim a successful CPU smoke test reproduces a GPU paper result. Publication,
+claim passing CPU unit tests reproduces a GPU paper result. Publication,
 licensing, history cleanup and remote pushes require maintainer review.
