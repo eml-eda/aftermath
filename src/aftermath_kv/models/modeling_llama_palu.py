@@ -1,3 +1,12 @@
+# SPDX-License-Identifier: MIT AND Apache-2.0
+# Copyright 2022 EleutherAI and the HuggingFace Inc. team. All rights reserved.
+# This code is based on EleutherAI's GPT-NeoX library and the GPT-NeoX
+# and OPT implementations in this library. It has been modified from its
+# original forms to accommodate minor architectural differences compared
+# to GPT-NeoX and OPT used by the Meta AI team that trained the model.
+# Portions adapted from Hugging Face Transformers; modified for AfterMath's
+# grouped KV factors and latent cache. See docs/licenses/Apache-2.0.txt.
+
 """Serializable Llama model with Palu grouped latent KV caching."""
 
 from __future__ import annotations

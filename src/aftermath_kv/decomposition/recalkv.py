@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MIT AND Apache-2.0
+# Portions adapted from ReCalKV (Apache-2.0); modified for AfterMath.
+# See docs/THIRD_PARTY_NOTICES.md and docs/licenses/Apache-2.0.txt.
+
 """ReCalKV head reordering and offline value calibration primitives."""
 
 from __future__ import annotations

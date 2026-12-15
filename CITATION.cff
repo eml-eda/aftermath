@@ -3,7 +3,7 @@ message: "If you use AfterMath, please cite the paper below."
 title: "AfterMath: KV Cache Compression Is More Than Attention Reconstruction"
 type: software
 version: 0.2.0
-license: MIT
+license: [MIT, Apache-2.0]
 authors:
   - family-names: Benfenati
     given-names: Luca

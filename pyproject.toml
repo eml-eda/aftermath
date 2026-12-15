@@ -7,8 +7,8 @@ name = "aftermath-kv"
 version = "0.2.0"
 description = "AfterMath: decoder-output-aware low-rank KV-cache compression"
 readme = "README.md"
-license = "MIT"
-license-files = ["LICENSE", "docs/THIRD_PARTY_NOTICES.md", "docs/RULER_NOTICE.md"]
+license = "MIT AND Apache-2.0"
+license-files = ["LICENSE", "docs/THIRD_PARTY_NOTICES.md", "docs/RULER_NOTICE.md", "docs/licenses/Apache-2.0.txt"]
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "accelerate==1.10.1",

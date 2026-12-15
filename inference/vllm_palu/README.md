@@ -75,4 +75,4 @@ PYTHONPATH=inference/vllm_palu/src uv run --no-sync pytest tests/test_palu_infer
 
 Real-engine tests require the separately installed vLLM environment and explicit
 `-m gpu` / `-m integration` selection as appropriate. No real-model throughput
-or target-GPU validation is claimed by the CPU release checks.
+or target-GPU validation is claimed by the CPU unit tests.

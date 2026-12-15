@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: MIT AND Apache-2.0
+# Copyright 2025 The Qwen team, Alibaba Group and the HuggingFace Inc. team. All rights reserved.
+# Portions adapted from Hugging Face Transformers; modified for AfterMath's
+# low-rank projections and compressed KV cache. See docs/licenses/Apache-2.0.txt.
+
 """
 Qwen3ForCausalLM with low-rank attention - for loading saved compressed aftermath_kv.models.
 

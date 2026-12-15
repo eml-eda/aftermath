@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-
 from aftermath_kv.campaign.phi_diagnostic import _screen_summary
 
 

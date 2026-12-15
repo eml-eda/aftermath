@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: MIT AND Apache-2.0
+# Copyright 2025 The Qwen team, Alibaba Group and the HuggingFace Inc. team. All rights reserved.
+# Portions adapted from Hugging Face Transformers; modified for AfterMath's
+# grouped KV factors and latent cache. See docs/licenses/Apache-2.0.txt.
+
 """Serializable Qwen3 model with Palu grouped latent KV caching."""
 
 from __future__ import annotations

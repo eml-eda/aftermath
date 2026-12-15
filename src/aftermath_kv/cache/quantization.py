@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MIT AND Apache-2.0
+# Portions adapted from ReCalKV (Apache-2.0); modified for AfterMath.
+# See docs/THIRD_PARTY_NOTICES.md and docs/licenses/Apache-2.0.txt.
+
 """Per-token latent quantization, with a portable packed reference cache.
 
 Rounding follows ReCalKV ea548d5/palu/model/modules/quant.py (asymmetric
