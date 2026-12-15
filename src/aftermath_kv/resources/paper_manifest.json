@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "method_name": "AfterMath",
-  "publication_metadata": "Current citation: arXiv:2601.21686; AfterMath-specific citation forthcoming",
+  "publication_metadata": "arXiv:2601.21686v3, revised 2026-12-14",
   "repository": "https://github.com/eml-eda/aftermath",
   "results_bundled": false,
   "ratio_convention": "retained KV-cache activation elements, not percentage removed",
@@ -211,7 +211,8 @@
     ],
     "reporting": "Local validation preservation and downstream test perplexities separately; preserve failures and reversals"
   },
-  "paper_title": "AfterMath: KV Cache Compression Beyond Attention Reconstruction",
-  "figures_bundled": false,
+  "paper_title": "AfterMath: KV Cache Compression Is More Than Attention Reconstruction",
+  "figures_bundled": true,
+  "figure_scope": "Method overview only; result figures are not bundled",
   "plotting_code_bundled": false
 }

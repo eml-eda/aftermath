@@ -2,20 +2,33 @@
 
 *Mind what comes after attention.*
 
-**AfterMath compresses the KV cache by learning low-rank factors that preserve
-the complete decoder-layer output.** Starting from PALU factors, it refines the
-K/V projections while keeping the base model frozen. The objective accounts for
-attention, residual connections, and the MLP.
+Official implementation of [**AfterMath: KV Cache Compression Is More Than
+Attention Reconstruction**](https://arxiv.org/abs/2601.21686).
 
-AfterMath: *KV Cache Compression Beyond Attention Reconstruction*.
-Each layer's update is retained only if it reduces decoder-output reconstruction
-error on the update set; benchmark labels are never used for this selection.
+**AfterMath compresses the KV cache by learning low-rank factors that preserve
+the complete decoder-block output.** Starting from PALU factors at fixed ranks,
+it refines the compressed attention parameters while keeping the rest of the
+model frozen. The objective accounts for attention, residual connections, and
+the MLP.
+
+Each block's update is retained only if it reduces decoder-output reconstruction
+error on the full refinement set; benchmark labels are never used for selection.
 
 [Paper](https://arxiv.org/abs/2601.21686) · [Reproduce experiments](docs/REPRODUCE.md) ·
 [Protocols](docs/PROTOCOLS.md) · [MIT license](LICENSE)
 
-The linked preprint is the current citation; an AfterMath-specific citation
-will be added when available.
+![AfterMath method overview: a frozen teacher and compressed decoder block share inputs; the loss at the complete block output trains only the highlighted attention parameters.](docs/assets/method.png)
+
+*Method overview from the paper. Query projections, normalization, and the MLP
+stay frozen; the highlighted low-rank factors and fused output projection are
+refined using the complete decoder-block output.*
+
+Highlights from the paper:
+
+- At 50% retained cache, Qwen3-14B WikiText-2 perplexity falls from **21.90
+  (PALU) to 10.16 (AfterMath)**.
+- On 32K-token RULER, Qwen3-32B at 70% retained cache scores **89.82**, compared
+  with **89.85** for the full-cache model.
 
 ## Install
 
@@ -94,12 +107,12 @@ For development and unit-test instructions, see [development](docs/DEVELOPMENT.m
 
 ## Citation
 
-For now, please cite the original preprint ([BibTeX](docs/CITATION.bib)):
+If you use AfterMath, please cite the paper ([BibTeX](docs/CITATION.bib)):
 
 ```bibtex
-@misc{benfenati2026dontstieflearningkv,
-  title={Don't be so Stief! Learning KV Cache low-rank approximation over the Stiefel manifold},
-  author={Luca Benfenati and Matteo Risso and Andrea Vannozzi and Ahmet Caner Yüzügüler and Lukas Cavigelli and Enrico Macii and Daniele Jahier Pagliari and Alessio Burrello},
+@misc{benfenati2026aftermathkvcachecompression,
+  title={AfterMath: KV Cache Compression Is More Than Attention Reconstruction},
+  author={Luca Benfenati and Matteo Risso and Michele Magno and Andrea Vannozzi and Ahmet Caner Yüzügüler and Lukas Cavigelli and Daniele Jahier Pagliari and Alessio Burrello},
   year={2026},
   eprint={2601.21686},
   archivePrefix={arXiv},

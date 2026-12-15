@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use AfterMath, please cite the paper below. This is the current maintainer-supplied citation; an AfterMath-specific citation will follow."
-title: "AfterMath: Decoder-Output-Aware KV-Cache Compression"
+message: "If you use AfterMath, please cite the paper below."
+title: "AfterMath: KV Cache Compression Is More Than Attention Reconstruction"
 type: software
 version: 0.2.0
 license: MIT
@@ -9,34 +9,34 @@ authors:
     given-names: Luca
   - family-names: Risso
     given-names: Matteo
+  - family-names: Magno
+    given-names: Michele
   - family-names: Vannozzi
     given-names: Andrea
   - family-names: Yüzügüler
     given-names: Ahmet Caner
   - family-names: Cavigelli
     given-names: Lukas
-  - family-names: Macii
-    given-names: Enrico
   - family-names: Pagliari
     given-names: Daniele Jahier
   - family-names: Burrello
     given-names: Alessio
 preferred-citation:
   type: preprint
-  title: "Don't be so Stief! Learning KV Cache low-rank approximation over the Stiefel manifold"
+  title: "AfterMath: KV Cache Compression Is More Than Attention Reconstruction"
   authors:
     - family-names: Benfenati
       given-names: Luca
     - family-names: Risso
       given-names: Matteo
+    - family-names: Magno
+      given-names: Michele
     - family-names: Vannozzi
       given-names: Andrea
     - family-names: Yüzügüler
       given-names: Ahmet Caner
     - family-names: Cavigelli
       given-names: Lukas
-    - family-names: Macii
-      given-names: Enrico
     - family-names: Pagliari
       given-names: Daniele Jahier
     - family-names: Burrello
