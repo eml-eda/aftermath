@@ -95,13 +95,6 @@ def run(args) -> None:
     validate_pair(metadata["palu"], metadata["aftermath"])
     if min(args.nsamples, args.seqlen) <= 0:
         raise ValueError("Sample count and sequence length must be positive")
-    if args.dry_run:
-        print(json.dumps({"model": args.model, "revision": args.revision,
-                          "checkpoints": {key: str(path) for key, path in checkpoints.items()},
-                          "nsamples": args.nsamples, "seqlen": args.seqlen,
-                          "dataset": "wikitext-2-raw-v1 validation", "prefix": "uncompressed teacher",
-                          "training": False}, indent=2))
-        return
     if args.output.exists():
         raise FileExistsError("Choose a fresh diagnostic output directory; never overwrite evidence")
     for path in checkpoints.values():
@@ -194,7 +187,6 @@ def main() -> None:
     parser.add_argument("--dataset-cache-dir")
     parser.add_argument("--dataset-revision")
     parser.add_argument("--offline", action="store_true")
-    parser.add_argument("--dry-run", action="store_true")
     run(parser.parse_args())
 
 

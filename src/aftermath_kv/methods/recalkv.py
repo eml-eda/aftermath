@@ -85,18 +85,17 @@ def build(context) -> None:
             "--ovc_ridge",
             float(options.get("ovc_ridge", 1e-5)),
         )
-        if not context.dry_run:
-            import json
+        import json
 
-            method_config = json.loads((model_dir / "recalkv_config.json").read_text())
-            write_artifact_manifest(
-                model_dir,
-                artifact_type="compressed_model",
-                method_id="recalkv",
-                model_id=context.config.model.model_id,
-                model_revision=context.config.model.revision,
-                method_config=method_config,
-            )
+        method_config = json.loads((model_dir / "recalkv_config.json").read_text())
+        write_artifact_manifest(
+            model_dir,
+            artifact_type="compressed_model",
+            method_id="recalkv",
+            model_id=context.config.model.model_id,
+            model_revision=context.config.model.revision,
+            method_config=method_config,
+        )
 
 
 def evaluate(context) -> None:

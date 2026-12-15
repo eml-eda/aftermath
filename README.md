@@ -52,9 +52,6 @@ The example compresses **Qwen3-8B to 70% of its original KV cache** and evaluate
 HellaSwag, MMLU, PIQA, WikiText-2, and C4.
 
 ```bash
-# Preview the stages without downloading models or running training.
-aftermath-kv run --config configs/aftermath-qwen3-8b.toml --dry-run
-
 # Calibrate, allocate ranks, refine, and evaluate on GPU 0.
 CUDA_VISIBLE_DEVICES=0 aftermath-kv run --config configs/aftermath-qwen3-8b.toml
 ```

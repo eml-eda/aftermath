@@ -136,32 +136,12 @@ def _write_reports(
 def run_focused_comparison(
     runner: CampaignRunner,
     *,
-    dry_run: bool = False,
     resume_after_code_change: bool = False,
 ) -> None:
     """Tune direct QR, then compare baseline, MLP QR, direct QR, and Palu."""
     screen = runner.config.screening
     rates = runner.config.optimization.learning_rates
     initializations = screen.initializations
-    if dry_run:
-        print(
-            json.dumps(
-                {
-                    "campaign": runner.config.name,
-                    "direct_qr_tuning_tasks": (
-                        len(screen.layers) * len(screen.ranks) * len(rates) * len(initializations)
-                    ),
-                    "initializations": initializations,
-                    "learning_rates": rates,
-                    "comparison_methods": ["baseline", "mlp_qr", "direct_qr", "palu"],
-                    "final_seeds": runner.config.validation.final_seeds,
-                    "target_ratios": runner.config.validation.target_ratios,
-                },
-                indent=2,
-                sort_keys=True,
-            )
-        )
-        return
 
     runner.root.mkdir(parents=True, exist_ok=True)
     runner._install_signal_handlers()

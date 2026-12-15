@@ -47,13 +47,15 @@ def test_all_weekend_model_configs_use_decoder_output_selection(tmp_path):
         assert options["target_kv_ratios"] == [0.7]
 
 
-def test_new_adapter_does_not_call_uniform_basis_extraction(tmp_path):
+def test_new_adapter_does_not_call_uniform_basis_extraction(tmp_path, monkeypatch):
     from aftermath_kv.methods import eigen
 
     commands = []
+    metadata = []
+    monkeypatch.setattr(eigen, "write_model_metadata", lambda context, path: metadata.append(path))
     config = experiment(tmp_path, "llama3_8b", "eigen", 0.7)
     context = SimpleNamespace(
-        config=config, options=config.method_options["eigen"], dry_run=True,
+        config=config, options=config.method_options["eigen"],
         model_name="Llama-3-8B",
         paths=SimpleNamespace(models=tmp_path / "models", state=tmp_path / "state", logs=tmp_path / "logs"),
         run_python=lambda *args: commands.append(args),
@@ -63,6 +65,7 @@ def test_new_adapter_does_not_call_uniform_basis_extraction(tmp_path):
     assert len(commands) == 1
     assert commands[0][0] == "aftermath_kv.commands.eigen_budget"
     assert "--target_kv_ratio" in commands[0]
+    assert metadata == [tmp_path / "models/target_kv_ratio_0.7"]
 
 
 @pytest.mark.parametrize("family", ["llama", "qwen", "phi3"])

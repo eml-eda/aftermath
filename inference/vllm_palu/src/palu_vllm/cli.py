@@ -56,7 +56,6 @@ def main() -> None:
                           help="Keep the full cached-logit gate; omit full-prefix diagnostics")
     benchmark = commands.add_parser("benchmark", help="Run or resume independent performance cells")
     benchmark.add_argument("--config", type=Path, required=True)
-    benchmark.add_argument("--dry-run", action="store_true")
     benchmark.add_argument("--retry-failed", action="store_true")
     doctor = commands.add_parser(
         "doctor", help="Check environment and synthetic Triton correctness"
@@ -116,7 +115,7 @@ def main() -> None:
     elif args.command == "benchmark":
         from palu_vllm.benchmark import run_campaign
 
-        result = run_campaign(args.config, args.dry_run, args.retry_failed)
+        result = run_campaign(args.config, retry_failed=args.retry_failed)
     elif args.command == "_cell":
         from palu_vllm.benchmark import measure_cell
 

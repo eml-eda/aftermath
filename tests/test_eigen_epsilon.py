@@ -78,18 +78,20 @@ def test_checkpoint_reuse_does_not_retrain_or_rewrite_old_provenance(tmp_path, m
         state.close()
 
 
-def test_adapter_records_original_decoder_selected_rank_profile(tmp_path):
+def test_adapter_records_original_decoder_selected_rank_profile(tmp_path, monkeypatch):
     from aftermath_kv.methods import eigen
 
     seen = []
+    metadata = []
+    monkeypatch.setattr(eigen, "write_model_metadata", lambda context, path: metadata.append(path))
     context, _, profile = campaign.paths(tmp_path, "llama2_7b", 0.025)
-    context.dry_run = True
     context.run_python = lambda *args: seen.append(args)
     eigen.fit(context)
     assert len(seen) == 1
     assert seen[0][0] == "aftermath_kv.commands.main_training"
     assert seen[0][seen[0].index("--eigen_profile_report") + 1] == profile
     assert "--eigen_profile_only" not in seen[0]
+    assert len(metadata) == 1
 
 
 def test_failures_are_retried_and_recorded_not_raised(tmp_path, monkeypatch):

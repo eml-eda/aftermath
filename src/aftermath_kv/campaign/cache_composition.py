@@ -137,7 +137,7 @@ def experiment_payload(settings: dict[str, Any], method: str, ratio: float, root
 
 
 def planned_jobs(settings: dict[str, Any], method: str, study: str) -> list[dict[str, Any]]:
-    """Pure experiment matrix used by dry runs and coverage tests."""
+    """Build the experiment matrix for execution and coverage tests."""
     jobs = []
     if study in {"all", "quantization"}:
         for ratio in settings["ratios"]:
@@ -412,11 +412,6 @@ def _write_reports(root):
 def run(args: argparse.Namespace, settings: dict[str, Any]) -> None:
     root = Path(settings["output_root"]) / settings["name"] / args.method
     jobs = planned_jobs(settings, args.method, args.study)
-    if args.dry_run:
-        print(json.dumps({"root": str(root), "method": args.method, "settings": settings,
-                          "jobs": jobs, "evaluation_jobs": len(jobs),
-                          "note": "Additional per-checkpoint numerical gates and tail-fitting prerequisites"}, indent=2))
-        return
     root.mkdir(parents=True, exist_ok=True)
     with (root / "worker.lock").open("w") as lock:
         try:
@@ -588,7 +583,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--method", choices=("aftermath", "recalkv"), required=True)
     parser.add_argument("--study", choices=("all", "quantization", "eviction"), default="all")
-    parser.add_argument("--dry-run", action="store_true")
 
     parser.add_argument("--checkpoint-root", type=Path,
                         help="Compatible models parent containing target_kv_ratio_* directories")
@@ -620,7 +614,7 @@ def main(argv: list[str] | None = None) -> None:
             run(args, settings)
         except (KeyboardInterrupt, Exception) as error:
             root = Path(settings["output_root"]) / settings["name"] / args.method
-            if root.exists() and not args.dry_run:
+            if root.exists():
                 with (root / "worker.lock").open("w") as lock:
                     try:
                         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

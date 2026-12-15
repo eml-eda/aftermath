@@ -337,9 +337,6 @@ def run(args: argparse.Namespace) -> None:
         "ranking": "mean held-out BF16 loss / initial PALU loss across all selected layers",
         "warning": "Local screen only; validate finalists end-to-end before adoption",
     }
-    if args.dry_run:
-        print(json.dumps({**vars(args), "plan": plan}, default=str, indent=2))
-        return
     if not torch.cuda.is_available():
         raise RuntimeError("Real Phi screening requires CUDA; CPU unit tests use tiny Phi fixtures")
     device = torch.device(args.device)
@@ -348,7 +345,7 @@ def run(args: argparse.Namespace) -> None:
     random.seed(args.seed)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     identity = {key: value for key, value in vars(args).items()
-                if key not in {"dry_run", "cpu_threads", "device"}}
+                if key not in {"cpu_threads", "device"}}
     identity = json.loads(json.dumps(identity, default=str))
     if args.rank_config:
         identity["rank_config_sha256"] = hashlib.sha256(args.rank_config.read_bytes()).hexdigest()
@@ -503,7 +500,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--sequence-length", type=int, default=2048)
     parser.add_argument("--seed", type=int, default=2)
     parser.add_argument("--cpu-threads", type=int, default=8)
-    parser.add_argument("--dry-run", action="store_true")
 
     return parser.parse_args()
 

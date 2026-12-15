@@ -34,14 +34,12 @@ def run_matched_budget(
     runner,
     *,
     partition: str,
-    dry_run: bool = False,
     resume_after_code_change: bool = False,
 ) -> None:
     """Run one independently resumable GPU partition of the matched-budget study."""
     methods, include_baseline = PARTITIONS[partition]
     run_method_overview(
         runner,
-        dry_run=dry_run,
         resume_after_code_change=resume_after_code_change,
         methods=methods,
         include_baseline=include_baseline,

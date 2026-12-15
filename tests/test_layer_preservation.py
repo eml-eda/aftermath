@@ -1,6 +1,5 @@
 import copy
 import json
-from types import SimpleNamespace
 
 import pytest
 import torch
@@ -11,7 +10,6 @@ from transformers.models.qwen3.modeling_qwen3 import Qwen3DecoderLayer
 from aftermath_kv.evaluation.layer_preservation import (
     PreservationMetrics,
     evaluate_layer_pair,
-    run,
     validate_pair,
 )
 from aftermath_kv.reporting.preservation import read_results, report
@@ -51,18 +49,11 @@ def test_identical_layers_and_all_samples(family):
     assert not source.self_attn._forward_hooks and not target.self_attn._forward_hooks
 
 
-def test_rank_profile_control_and_dry_run(tmp_path, capsys):
+def test_rank_profile_control():
     profile = {"layers": [{"k": [4], "v": [4]}]}
     validate_pair(profile, profile)
     with pytest.raises(ValueError, match="identical"):
         validate_pair(profile, {"layers": [{"k": [3], "v": [4]}]})
-    for method in ("palu", "ours"):
-        path = tmp_path / method
-        path.mkdir()
-        (path / "palu_config.json").write_text(json.dumps(profile))
-    run(SimpleNamespace(palu=tmp_path / "palu", ours=tmp_path / "ours", recalkv=None,
-        model="example", revision="pinned", nsamples=64, seqlen=2048, dry_run=True))
-    assert json.loads(capsys.readouterr().out)["nsamples"] == 64
 
 
 def diagnostic_fixture(tmp_path):

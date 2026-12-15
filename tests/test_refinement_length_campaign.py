@@ -1,31 +1,13 @@
 from __future__ import annotations
 
-import json
 import tomllib
 from pathlib import Path
 
 from aftermath_kv.campaign.config import CampaignConfig
 from aftermath_kv.campaign.engine import CampaignRunner
-from aftermath_kv.cli import main
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CONFIG = REPO_ROOT / "configs/campaigns/palu_refinement_length_qwen3_8b.toml"
-
-
-def test_refinement_length_campaign_dry_run(capsys):
-    main(["campaign", "refinement-length", "--config", str(CONFIG), "--dry-run"])
-    payload = json.loads(capsys.readouterr().out)
-    assert payload["standard_tasks"] == ["mmlu", "wikitext2"]
-    assert payload["longbench_tasks"] == [
-        "longbench_hotpotqa",
-        "longbench_narrativeqa",
-    ]
-    assert payload["pipeline_tasks"] == 4
-    assert payload["longbench_evaluation_tasks"] == 8
-    assert [
-        (row["refinement_length"], row["update_samples"])
-        for row in payload["variants"][1:]
-    ] == [(2048, 256), (4096, 128), (8192, 64)]
 
 
 def test_generated_config_overrides_only_update_shape(tmp_path):

@@ -6,19 +6,10 @@ from pathlib import Path
 from aftermath_kv.campaign.config import CampaignConfig
 from aftermath_kv.campaign.engine import CampaignRunner
 from aftermath_kv.campaign.focused import _result_rows, _select_direct_configuration
-from aftermath_kv.cli import main
 from aftermath_kv.config import ExperimentConfig
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FOCUSED_CONFIG = REPO_ROOT / "configs/campaigns/direct_qr_palu_b200.toml"
-
-
-def test_focused_dry_run_describes_bounded_matrix(capsys):
-    main(["campaign", "compare", "--config", str(FOCUSED_CONFIG), "--dry-run"])
-
-    description = json.loads(capsys.readouterr().out)
-    assert description["direct_qr_tuning_tasks"] == 180
-    assert description["comparison_methods"] == ["baseline", "mlp_qr", "direct_qr", "palu"]
 
 
 def test_direct_configuration_requires_full_cells_and_uses_mean_loss():

@@ -437,20 +437,10 @@ def _variants(partition: str) -> list[tuple[str, str, float | None]]:
     ]
 
 
-def run(root: Path, partition: str, *, dry_run: bool = False,
-        evaluate_only: bool = False, method: str | None = None) -> None:
+def run(root: Path, partition: str, *, evaluate_only: bool = False, method: str | None = None) -> None:
     variants = _variants(partition)
     if method is not None:
         variants = [variant for variant in variants if variant[1] == method]
-    if dry_run:
-        print(json.dumps({
-            "partition": partition, "variants": len(variants),
-            "short_evaluations": len(variants) * len(SHORT_TASKS),
-            "math_evaluations": 0 if evaluate_only else len(variants) * len(MATH_TASKS),
-            "models": PARTITIONS[partition], "root": str(root),
-            "evaluate_only": evaluate_only,
-        }, indent=2))
-        return
     if evaluate_only:
         missing = [(model, label, ratio) for model, label, ratio in variants
                    if ratio is not None and not _valid_build(root, model, label, ratio)]
@@ -566,7 +556,6 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--method", choices=("baseline", "eigen", "palu", "aftermath", "recalkv"))
     parser.add_argument("--ratio", type=float)
     parser.add_argument("--stage", choices=("fit", "select", "build"))
-    parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--evaluate-only", action="store_true", help="Reuse checkpoints; never train or run math")
     parser.add_argument("--report-root", action="append", default=[])
     args = parser.parse_args(argv)
@@ -576,17 +565,14 @@ def main(argv: list[str] | None = None) -> None:
     elif args.action == "run":
         if args.partition is None:
             parser.error("run requires --partition")
-        if args.dry_run:
-            run(root, args.partition, dry_run=True, evaluate_only=args.evaluate_only, method=args.method)
-        else:
-            lock = root / "partitions" / args.partition / "runner.lock"
-            lock.parent.mkdir(parents=True, exist_ok=True)
-            with lock.open("w") as handle:
-                try:
-                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                except BlockingIOError as exc:
-                    raise SystemExit(f"Partition {args.partition} already has a runner") from exc
-                run(root, args.partition, evaluate_only=args.evaluate_only, method=args.method)
+        lock = root / "partitions" / args.partition / "runner.lock"
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        with lock.open("w") as handle:
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise SystemExit(f"Partition {args.partition} already has a runner") from exc
+            run(root, args.partition, evaluate_only=args.evaluate_only, method=args.method)
     elif args.action == "worker":
         if args.model is None or args.method is None or args.stage is None:
             parser.error("worker requires --model, --method, and --stage")

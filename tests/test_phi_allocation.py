@@ -113,7 +113,7 @@ def test_screen_gate_precedes_confirmation_resumes_and_cleans(tmp_path, monkeypa
 
     monkeypatch.setattr(campaign.subprocess, "run", fake_run)
     args = Namespace(root=root, prior=prior, state_root=tmp_path / "state",
-                     dry_run=False, retain_models=False, resume_after_code_change=False)
+                     retain_models=False, resume_after_code_change=False)
     campaign.run(args)
     status = json.loads((root / "status.json").read_text())
     assert status["status"] == "complete"

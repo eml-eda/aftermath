@@ -22,13 +22,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     run_parser = subparsers.add_parser("run", help="Run the configured experiment pipeline")
     _add_config_argument(run_parser)
-    run_parser.add_argument("--dry-run", action="store_true")
 
     for stage in SUPPORTED_STAGES:
         stage_parser = subparsers.add_parser(stage, help=f"Run only the {stage} stage")
         _add_config_argument(stage_parser)
         stage_parser.add_argument("--method", help="Run the stage for one configured method")
-        stage_parser.add_argument("--dry-run", action="store_true")
 
 
     campaign_parser = subparsers.add_parser(
@@ -52,7 +50,6 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     _add_config_argument(campaign_parser)
-    campaign_parser.add_argument("--dry-run", action="store_true")
     campaign_parser.add_argument(
         "--resume-after-code-change",
         action="store_true",
@@ -96,7 +93,6 @@ def main(argv: list[str] | None = None) -> None:
         campaign = CampaignRunner(CampaignConfig.from_toml(args.config))
         if args.action == "run":
             campaign.run(
-                dry_run=args.dry_run,
                 resume_after_code_change=args.resume_after_code_change,
             )
         elif args.action == "compare":
@@ -104,7 +100,6 @@ def main(argv: list[str] | None = None) -> None:
 
             run_focused_comparison(
                 campaign,
-                dry_run=args.dry_run,
                 resume_after_code_change=args.resume_after_code_change,
             )
         elif args.action == "hybrid":
@@ -112,7 +107,6 @@ def main(argv: list[str] | None = None) -> None:
 
             run_hybrid_comparison(
                 campaign,
-                dry_run=args.dry_run,
                 resume_after_code_change=args.resume_after_code_change,
             )
         elif args.action == "overview":
@@ -120,7 +114,6 @@ def main(argv: list[str] | None = None) -> None:
 
             run_method_overview(
                 campaign,
-                dry_run=args.dry_run,
                 resume_after_code_change=args.resume_after_code_change,
             )
         elif args.action == "sota":
@@ -128,7 +121,6 @@ def main(argv: list[str] | None = None) -> None:
 
             run_sota_comparison(
                 campaign,
-                dry_run=args.dry_run,
                 resume_after_code_change=args.resume_after_code_change,
                 method=args.sota_method,
             )
@@ -137,7 +129,6 @@ def main(argv: list[str] | None = None) -> None:
 
             run_ruler_campaign(
                 campaign,
-                dry_run=args.dry_run,
                 resume_after_code_change=args.resume_after_code_change,
             )
         elif args.action == "longbench":
@@ -145,7 +136,6 @@ def main(argv: list[str] | None = None) -> None:
 
             run_longbench_campaign(
                 campaign,
-                dry_run=args.dry_run,
                 resume_after_code_change=args.resume_after_code_change,
             )
         elif args.action == "refinement-length":
@@ -153,7 +143,6 @@ def main(argv: list[str] | None = None) -> None:
 
             run_refinement_length_campaign(
                 campaign,
-                dry_run=args.dry_run,
                 resume_after_code_change=args.resume_after_code_change,
             )
         elif args.action == "phi-diagnostic":
@@ -161,7 +150,6 @@ def main(argv: list[str] | None = None) -> None:
 
             run_phi_diagnostic_campaign(
                 campaign,
-                dry_run=args.dry_run,
                 resume_after_code_change=args.resume_after_code_change,
             )
         elif args.action == "matched":
@@ -172,7 +160,6 @@ def main(argv: list[str] | None = None) -> None:
             run_matched_budget(
                 campaign,
                 partition=args.matched_partition,
-                dry_run=args.dry_run,
                 resume_after_code_change=args.resume_after_code_change,
             )
         elif args.action == "status":
@@ -195,7 +182,6 @@ def main(argv: list[str] | None = None) -> None:
         config,
         selected_stage=None if args.command == "run" else args.command,
         selected_method=selected_method,
-        dry_run=args.dry_run,
     )
 
 

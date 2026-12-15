@@ -22,7 +22,6 @@ class RunContext:
     method: MethodSpec
     paths: ArtifactPaths
     repo_root: Path
-    dry_run: bool = False
 
     @property
     def options(self) -> dict[str, Any]:
@@ -48,8 +47,6 @@ class RunContext:
     def run_python(self, script: str, *args: object) -> None:
         command = python_command(script, *args)
         print("$", " ".join(command))
-        if self.dry_run:
-            return
         subprocess.run(command, cwd=self.repo_root, env=self.environment(), check=True)
 
     def hardware_info(self) -> dict[str, Any]:
@@ -76,13 +73,11 @@ class RunContext:
         return info
 
 
-def create_context(
-    config: ExperimentConfig, method_id: str, *, dry_run: bool = False
-) -> RunContext:
+def create_context(config: ExperimentConfig, method_id: str) -> RunContext:
     repo_root = work_root()
     method = get_method(method_id)
     paths = ArtifactPaths.for_method(config.output_root, config.name, method.method_id)
-    return RunContext(config, method, paths, repo_root, dry_run)
+    return RunContext(config, method, paths, repo_root)
 
 
 def describe_run(config: ExperimentConfig, selected_stage: str | None = None) -> dict[str, Any]:
@@ -99,14 +94,11 @@ def run_pipeline(
     *,
     selected_stage: str | None = None,
     selected_method: str | None = None,
-    dry_run: bool = False,
 ) -> None:
     methods = (selected_method,) if selected_method else config.methods
     stages = (selected_stage,) if selected_stage else config.stages
 
     print(json.dumps({"experiment": config.name, "plan": describe_run(config, selected_stage)}, indent=2))
-    if dry_run:
-        return
 
     for method_id in methods:
         context = create_context(config, method_id)

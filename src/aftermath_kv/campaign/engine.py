@@ -842,10 +842,7 @@ class CampaignRunner:
         decision["measurements"] = rows
         return decision
 
-    def run(self, *, dry_run: bool = False, resume_after_code_change: bool = False) -> None:
-        if dry_run:
-            print(json.dumps(self.describe(), indent=2, sort_keys=True))
-            return
+    def run(self, *, resume_after_code_change: bool = False) -> None:
         self.root.mkdir(parents=True, exist_ok=True)
         self._install_signal_handlers()
         state = CampaignState(self.root / "campaign.sqlite3")

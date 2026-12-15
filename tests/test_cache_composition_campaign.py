@@ -49,16 +49,6 @@ def test_pipeline_configuration(settings, tmp_path, method):
         assert parsed.options_for("palu")["decoder_finetune"]
 
 
-def test_dry_run_does_not_create_root(tmp_path, settings, capsys):
-    settings["output_root"] = str(tmp_path / "absent")
-    path = tmp_path / "study.toml"
-    path.write_text(toml_text({"study": settings}))
-    main(["--config", str(path), "--method", "aftermath", "--dry-run"])
-    result = json.loads(capsys.readouterr().out)
-    assert result["evaluation_jobs"] == 70
-    assert not Path(settings["output_root"]).exists()
-
-
 def test_checkpoint_rejects_plain_palu(settings, tmp_path):
     model = tmp_path / "palu" / "models" / "target_kv_ratio_0.7"
     model.mkdir(parents=True)

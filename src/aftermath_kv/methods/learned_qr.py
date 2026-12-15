@@ -153,8 +153,7 @@ def _build_one(context, strategy: str, label: str, extra_args: list[object]) -> 
         *extra_args,
     ]
     context.run_python("aftermath_kv.commands.build_compressed_model", *args)
-    if not context.dry_run:
-        write_model_metadata(context, model_dir)
+    write_model_metadata(context, model_dir)
 
 
 def build(context) -> None:
@@ -204,4 +203,3 @@ register_method(
         handlers={"fit": fit, "select": select, "build": build, "evaluate": evaluate},
     )
 )
-

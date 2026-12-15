@@ -16,8 +16,8 @@ from aftermath_kv import reproduce
 from aftermath_kv.artifacts import sha256_file
 from aftermath_kv.campaign.config import CampaignConfig
 from aftermath_kv.campaign.engine import CampaignRunner
+from aftermath_kv.campaign.longbench import _settings
 from aftermath_kv.campaign.state import CampaignState
-from aftermath_kv.cli import main
 from aftermath_kv.data.calibration import get_loaders
 from aftermath_kv.data.evaluation import c4_window_spec
 from aftermath_kv.data.prepare import token_identity, token_key
@@ -55,12 +55,11 @@ def test_refined_only_builds_parent_state_not_redundant_model(tmp_path):
 
 
 @pytest.mark.parametrize("model", ("qwen3_8b", "qwen3_32b", "phi4_14b"))
-def test_longbench_baseline_only(model, capsys):
-    main(["campaign", "longbench", "--config", f"paper/longbench/{model}_baseline.toml", "--dry-run"])
-    payload = json.loads(capsys.readouterr().out)
-    assert payload["methods"] == ["baseline"]
-    assert payload["build_tasks"] == 0
-    assert payload["evaluation_tasks"] == 21
+def test_longbench_baseline_only(model):
+    config = CampaignConfig.from_toml(f"paper/longbench/{model}_baseline.toml")
+    _, _, methods, include_baseline, _, _ = _settings(CampaignRunner(config))
+    assert methods == ("baseline",)
+    assert include_baseline
 
 
 def test_module_entrypoints():

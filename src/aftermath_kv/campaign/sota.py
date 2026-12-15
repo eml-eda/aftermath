@@ -14,13 +14,12 @@ SOTA_METHOD_BY_ID = {row[1]: row for row in SOTA_METHODS}
 
 
 def run_sota_comparison(
-    runner, *, dry_run=False, resume_after_code_change=False, method: str | None = None
+    runner, *, resume_after_code_change=False, method: str | None = None
 ) -> None:
     """Run the three-method comparison using the overview campaign machinery."""
     methods = SOTA_METHODS if method is None else (SOTA_METHOD_BY_ID[method],)
     run_method_overview(
         runner,
-        dry_run=dry_run,
         resume_after_code_change=resume_after_code_change,
         methods=methods,
         include_baseline=method is None,

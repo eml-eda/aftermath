@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import csv
-import json
 import shutil
 import sys
 import tomllib
@@ -228,33 +227,10 @@ def _method_complete(runner: CampaignRunner, label: str, ratios: tuple[float, ..
 
 
 def run_ruler_campaign(
-    runner: CampaignRunner, *, dry_run: bool = False, resume_after_code_change: bool = False
+    runner: CampaignRunner, *, resume_after_code_change: bool = False
 ) -> None:
     cfg, ratios = _config(runner), runner.config.validation.target_ratios
     experiment = runner._experiment("primary")
-    if dry_run:
-        variants = int(cfg.include_baseline) + len(cfg.methods) * len(ratios)
-        print(
-            json.dumps(
-                {
-                    "campaign": runner.config.name,
-                    "model": experiment.model.model_id,
-                    "methods": [
-                        *(["baseline"] if cfg.include_baseline else []),
-                        *cfg.method_ids,
-                    ],
-                    "ratios": ratios,
-                    "lengths": cfg.lengths,
-                    "tasks": list(TASKS),
-                    "samples_per_task": cfg.samples,
-                    "model_variants": variants,
-                    "generations": variants * len(cfg.lengths) * len(TASKS) * cfg.samples,
-                },
-                indent=2,
-                sort_keys=True,
-            )
-        )
-        return
     runner.root.mkdir(parents=True, exist_ok=True)
     runner._install_signal_handlers()
     state = CampaignState(runner.root / "campaign.sqlite3")

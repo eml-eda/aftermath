@@ -102,16 +102,15 @@ def build(context) -> None:
             "--save_dir",
             model_dir,
         )
-        if not context.dry_run:
-            method_config = json.loads((model_dir / "matryoshka_config.json").read_text())
-            write_artifact_manifest(
-                model_dir,
-                artifact_type="compressed_model",
-                method_id="matryoshka_kv",
-                model_id=context.config.model.model_id,
-                model_revision=context.config.model.revision,
-                method_config=method_config,
-            )
+        method_config = json.loads((model_dir / "matryoshka_config.json").read_text())
+        write_artifact_manifest(
+            model_dir,
+            artifact_type="compressed_model",
+            method_id="matryoshka_kv",
+            model_id=context.config.model.model_id,
+            model_revision=context.config.model.revision,
+            method_config=method_config,
+        )
 
 
 def evaluate(context) -> None:

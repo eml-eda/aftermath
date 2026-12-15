@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: short.sh GPU MODEL [--methods baseline palu recalkv aftermath eigen] [--dry-run]
+# Usage: short.sh GPU MODEL [--methods baseline palu recalkv aftermath eigen]
 source "$(dirname -- "$0")/../_python.sh"
 gpu="${1:?GPU required}"; model="${2:?model key required, e.g. qwen3_8b}"; shift 2
 export CUDA_VISIBLE_DEVICES="$gpu"

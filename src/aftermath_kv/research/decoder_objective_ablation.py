@@ -155,9 +155,6 @@ def prepare(args):
                    "training_dtype": "float32", "evaluation_dtype": "float16",
                    "loss": "tokenwise LN-MSE, epsilon=1e-5", "gate": "strict decoder LN-MSE decrease",
                    "source_sha256": _source_identity(), "cache_dir": args.cache_dir}
-    if args.dry_run:
-        print(json.dumps(description, indent=2))
-        return
     if (args.root / "resolved.json").exists():
         raise FileExistsError("Study already prepared; resume its worker, or choose a new root")
     parent = args.parent
@@ -475,14 +472,11 @@ def main():
     parser.add_argument("--archived-refined", type=Path)
     parser.add_argument("--arm", choices=("attention", "decoder"))
     parser.add_argument("--cache-dir", default=str(Path.home() / ".cache/huggingface/hub"))
-    parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     args.root = args.root.expanduser().resolve()
     if args.stage == "prepare":
         prepare(args)
         return
-    if args.dry_run:
-        parser.error("--dry-run applies to prepare")
     if args.stage == "worker" and not args.arm:
         parser.error("worker requires --arm")
     args.root.mkdir(parents=True, exist_ok=True)

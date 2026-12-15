@@ -306,11 +306,6 @@ def measure_cell(cell: dict, args, abx) -> tuple[dict, list[dict]]:
 
 def run(args) -> None:
     grid = cells(args)
-    if args.dry_run:
-        print(json.dumps({"cells": len(grid), "rounds": args.rounds,
-                          "timed_calls": len(grid) * args.rounds * 3 * args.repeats,
-                          "scope": __doc__, "grid": grid}, indent=2))
-        return
     import transformers
     import triton
 
@@ -400,9 +395,8 @@ def parse_args(argv=None):
     parser.add_argument("--rounds", type=int, default=3)
     parser.add_argument("--seed", type=int, default=1373)
     parser.add_argument("--tolerance", type=float, default=.02)
-    parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
-    if args.paper_shapes and not args.profile_sources and not args.dry_run:
+    if args.paper_shapes and (not args.profile_sources):
         parser.error("Figure 7 requires --profile-sources from the trained Llama-2 rank allocation")
     if args.paper_shapes and args.model_config:
         parser.error("--paper-shapes and --model-config are separate geometry protocols")

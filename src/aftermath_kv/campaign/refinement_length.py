@@ -107,7 +107,7 @@ def _write_report(
 
 
 def run_refinement_length_campaign(
-    runner: CampaignRunner, *, dry_run: bool = False, resume_after_code_change: bool = False
+    runner: CampaignRunner, *, resume_after_code_change: bool = False
 ) -> None:
     lengths, token_budget, longbench_tasks, ratio = _settings(runner)
     experiment = runner._experiment("primary")
@@ -119,21 +119,6 @@ def run_refinement_length_campaign(
         (f"aftermath_{length // 1024}k", length, token_budget // length, True)
         for length in lengths
     )
-    if dry_run:
-        print(json.dumps({
-            "campaign": runner.config.name,
-            "model": experiment.model.model_id,
-            "target_ratio": ratio,
-            "variants": [
-                {"method": label, "refinement_length": length, "update_samples": samples}
-                for label, length, samples, _ in variants
-            ],
-            "standard_tasks": ["mmlu", "wikitext2"],
-            "longbench_tasks": list(longbench_tasks),
-            "pipeline_tasks": len(variants),
-            "longbench_evaluation_tasks": len(variants) * len(longbench_tasks),
-        }, indent=2, sort_keys=True))
-        return
 
     runner.root.mkdir(parents=True, exist_ok=True)
     runner._install_signal_handlers()

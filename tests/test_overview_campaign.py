@@ -1,11 +1,9 @@
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from aftermath_kv.campaign.config import CampaignConfig
 from aftermath_kv.campaign.engine import CampaignRunner
-from aftermath_kv.cli import main
 from aftermath_kv.config import ExperimentConfig
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -14,19 +12,6 @@ CONFIGS = (
     (REPO_ROOT / "configs/campaigns/method_overview_llama3_8b.toml", "llama3_8b"),
     (REPO_ROOT / "configs/campaigns/method_overview_qwen3_32b.toml", "qwen3_32b"),
 )
-
-
-def test_overview_dry_runs_describe_complete_matrix(capsys):
-    for config, expected_model in CONFIGS:
-        main(["campaign", "overview", "--config", str(config), "--dry-run"])
-        description = json.loads(capsys.readouterr().out)
-        assert description["model"] == expected_model
-        assert description["methods"] == [
-            "mlp_qr", "direct_qr", "palu", "aftermath",
-        ]
-        assert description["target_ratios"] == [0.9, 0.8, 0.7, 0.6]
-        assert description["pipeline_tasks"] == 13
-        assert description["expected_result_rows"] == 49
 
 
 def test_overview_generated_configs_encode_the_four_methods(tmp_path):

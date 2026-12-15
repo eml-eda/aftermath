@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import csv
-import json
 import shutil
 from collections import defaultdict
 from pathlib import Path
@@ -93,7 +92,6 @@ def _write_reports(root: Path, model: str, rows: list[dict[str, Any]]) -> None:
 def run_method_overview(
     runner: CampaignRunner,
     *,
-    dry_run: bool = False,
     resume_after_code_change: bool = False,
     methods=OVERVIEW_METHODS,
     include_baseline: bool = True,
@@ -106,23 +104,6 @@ def run_method_overview(
         raise FatalCampaignError("Overview campaign requires a primary model")
     model_name = primary_model.name
     expected_rows = len(seeds) * len(methods) * len(ratios) + int(include_baseline)
-    if dry_run:
-        print(
-            json.dumps(
-                {
-                    "campaign": runner.config.name,
-                    "model": model_name,
-                    "methods": [variant[0] for variant in methods],
-                    "seeds": seeds,
-                    "target_ratios": ratios,
-                    "pipeline_tasks": len(seeds) * len(methods) + int(include_baseline),
-                    "expected_result_rows": expected_rows,
-                },
-                indent=2,
-                sort_keys=True,
-            )
-        )
-        return
 
     runner.root.mkdir(parents=True, exist_ok=True)
     runner._install_signal_handlers()

@@ -441,12 +441,10 @@ def cells(config: dict, *, check_gates: bool = True) -> list[dict]:
     return result
 
 
-def run_campaign(config_path: Path, dry_run=False, retry_failed=False) -> dict:
+def run_campaign(config_path: Path, retry_failed=False) -> dict:
     config = tomllib.loads(config_path.read_text())
-    specs = cells(config, check_gates=not dry_run)
+    specs = cells(config)
     root = Path(config["benchmark"].get("output", "artifacts/inference/benchmarks"))
-    if dry_run:
-        return {"cells": len(specs), "output": str(root), "specifications": specs}
     root.mkdir(parents=True, exist_ok=True)
     records = []
     for spec in specs:

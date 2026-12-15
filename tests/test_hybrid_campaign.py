@@ -8,7 +8,6 @@ from transformers import Qwen3Config, Qwen3ForCausalLM
 
 from aftermath_kv.campaign.config import CampaignConfig
 from aftermath_kv.campaign.engine import CampaignRunner
-from aftermath_kv.cli import main
 from aftermath_kv.config import ExperimentConfig
 from aftermath_kv.decomposition.palu import allocate_uniform_ranks
 from aftermath_kv.models.modeling_qwen3_palu import Qwen3PaluForCausalLM
@@ -41,22 +40,6 @@ def _tiny_palu_config():
         "head_group_size": 2,
         "layers": [{"k": [16], "v": [16]}, {"k": [16], "v": [16]}],
     }
-
-
-def test_hybrid_dry_run_describes_controlled_matrix(capsys):
-    main(["campaign", "hybrid", "--config", str(HYBRID_CONFIG), "--dry-run"])
-
-    description = json.loads(capsys.readouterr().out)
-    assert description["pipeline_tasks"] == 16
-    assert description["expected_result_rows"] == 46
-    assert description["methods"] == [
-        "baseline",
-        "direct_qr",
-        "palu_fisher",
-        "palu_fisher_finetuned",
-        "palu_uniform",
-        "palu_uniform_finetuned",
-    ]
 
 
 def test_uniform_palu_allocator_is_block_aligned():

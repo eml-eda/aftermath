@@ -150,7 +150,7 @@ def _retain_models(runner: CampaignRunner, label: str, method_root: Path) -> Non
 
 
 def run_longbench_campaign(
-    runner: CampaignRunner, *, dry_run: bool = False, resume_after_code_change: bool = False
+    runner: CampaignRunner, *, resume_after_code_change: bool = False
 ) -> None:
     methods, _ = PARTITIONS["all"]
     ratio = runner.config.validation.target_ratios[0]
@@ -166,26 +166,6 @@ def run_longbench_campaign(
     variants = (*baseline, *selected_methods) if include_baseline or "baseline" in selected else selected_methods
     if len(runner.config.validation.target_ratios) != 1:
         raise FatalCampaignError("LongBench campaign requires exactly one target ratio")
-    if dry_run:
-        print(
-            json.dumps(
-                {
-                    "campaign": runner.config.name,
-                    "model": runner._experiment("primary").model.model_id,
-                    "methods": [item[0] for item in variants],
-                    "target_ratio": ratio,
-                    "tasks": list(LONGBENCH_TASKS),
-                    "max_length": max_length,
-                    "calibration_seed": seed,
-                    "head_group_size": head_group_size,
-                    "build_tasks": sum(item[1] != "baseline" for item in variants),
-                    "evaluation_tasks": len(variants) * len(LONGBENCH_TASKS),
-                },
-                indent=2,
-                sort_keys=True,
-            )
-        )
-        return
 
     runner.root.mkdir(parents=True, exist_ok=True)
     runner._install_signal_handlers()

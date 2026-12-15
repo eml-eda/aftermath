@@ -88,8 +88,6 @@ def run(args):
         "retain_models": args.retain_models,
     }
     print(json.dumps(identity, indent=2), flush=True)
-    if args.dry_run:
-        return
     root.mkdir(parents=True, exist_ok=True)
     with (root / "runner.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -344,7 +342,6 @@ def main():
     parser.add_argument("--state-root", type=Path, default=Path("artifacts/campaigns/phi4-tuned-short-v1/state"))
     parser.add_argument("--prior", type=Path, default=Path("artifacts/campaigns/phi4-recovery-v1"))
 
-    parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--retain-models", action="store_true")
     parser.add_argument("--resume-after-code-change", action="store_true")
     args = parser.parse_args()

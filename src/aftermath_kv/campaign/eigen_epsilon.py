@@ -301,7 +301,7 @@ def report(root: Path, models: tuple[str, ...], reuse_root: Path | None = None) 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("run", "dry-run", "worker"))
+    parser.add_argument("action", choices=("run", "worker"))
     parser.add_argument("--partition", choices=tuple(PARTITIONS))
     parser.add_argument("--model", choices=tuple(MODELS))
     parser.add_argument("--epsilon", type=float)
@@ -340,8 +340,6 @@ def main() -> None:
         description["target_ratios"] = [0.9, 0.75, 0.6]
         description["require_exact_calibrated_ranks"] = True
     print(json.dumps(description, indent=2), flush=True)
-    if args.action == "dry-run":
-        return
     root.mkdir(parents=True, exist_ok=True)
     with (root / "runner.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

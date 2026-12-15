@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: cache_composition.sh GPU {aftermath|recalkv} [--dry-run]
+# Usage: cache_composition.sh GPU {aftermath|recalkv}
 source "$(dirname -- "$0")/../_python.sh"
 gpu="${1:?GPU required}"; method="${2:?method required}"; shift 2
 export CUDA_VISIBLE_DEVICES="$gpu"

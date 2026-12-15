@@ -98,15 +98,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--partition", choices=tuple(PARTITIONS), required=True)
-    parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     root = args.root.expanduser().resolve()
     description = {"partition": args.partition, "models": PARTITIONS[args.partition],
                    "targets": TARGETS, "tolerance": TOLERANCE, "calibration_only": True,
                    "calibration": "256 x 1024 WikiText2", "seed": 1}
     print(json.dumps(description, indent=2), flush=True)
-    if args.dry_run:
-        return
     root.mkdir(parents=True, exist_ok=True)
     with (root / "runner.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

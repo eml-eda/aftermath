@@ -52,10 +52,10 @@ CUDA_VISIBLE_DEVICES=0 uv run --project inference/vllm_palu --no-sync palu-vllm 
   --config artifacts/inference/comparison/benchmark.toml \
   --reference-python /absolute/path/to/training/environment/bin/python
 CUDA_VISIBLE_DEVICES=0 uv run --project inference/vllm_palu --no-sync palu-vllm benchmark \
-  --config artifacts/inference/comparison/benchmark.toml --dry-run
+  --config artifacts/inference/comparison/benchmark.toml
 ```
 
-Inspect the generated config and remove `--dry-run` to time it. Use one
+Inspect the generated config before launching timing. Use one
 uncontended GPU and a different output root for each numerical/backend policy.
 A missing or failed correctness gate must not be presented as a speedup.
 Keep checkpoint identities, input tokens, dtype, context lengths, cache budget,

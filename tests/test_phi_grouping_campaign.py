@@ -73,7 +73,7 @@ def test_adaptive_campaign_gates_advanced_stages_and_resumes(tmp_path, monkeypat
 
     monkeypatch.setattr(campaign.Jobs.run.__globals__["subprocess"], "run", fake_run)
     args = Namespace(root=root, state_root=tmp_path / "state", prior=tmp_path / "prior",
-                     dry_run=False, retain_models=False, resume_after_code_change=False)
+                     retain_models=False, resume_after_code_change=False)
     campaign.run(args)
     status = json.loads((root / "status.json").read_text())
     assert status["status"] == ("complete_with_failures" if mixture_fails else "complete")

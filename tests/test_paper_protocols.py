@@ -195,7 +195,14 @@ def test_one_failed_dataset_does_not_hide_the_other_perplexity(tmp_path, monkeyp
 
 
 def test_figure7_geometries_and_rope_are_native_and_explicit(tmp_path):
-    args = parse_args(["--paper-shapes", "--policies", "growing", "--output", str(tmp_path), "--dry-run"])
+    source = tmp_path / "timing.json"
+    ratios = [.3, .4, .5, .6, .7]
+    source.write_text(json.dumps({
+        "status": "succeeded", "ratios": ratios, "model": "Llama-2-7B", "layers": [0],
+        "checks": [{"ratio": ratio, "layer": 0, "rank_k": 128, "rank_v": 128} for ratio in ratios],
+    }))
+    args = parse_args(["--paper-shapes", "--policies", "growing", "--output", str(tmp_path),
+                       "--profile-sources", str(source)])
     grid = cells(args)
     assert len(grid) == 20
     models = {row["model"]: row for row in grid}

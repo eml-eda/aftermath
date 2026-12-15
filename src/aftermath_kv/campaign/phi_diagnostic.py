@@ -131,7 +131,7 @@ def _copy_palu_diagnostics(root: Path, name: str) -> None:
 
 
 def run_phi_diagnostic_campaign(
-    runner: CampaignRunner, *, dry_run: bool = False, resume_after_code_change: bool = False
+    runner: CampaignRunner, *, resume_after_code_change: bool = False
 ) -> None:
     primary_experiment = runner._experiment("primary")
     if primary_experiment.model.family != "phi3":
@@ -142,30 +142,6 @@ def run_phi_diagnostic_campaign(
     local_count = (
         len(PARAMETERIZATIONS) * len(rates) * len(screen.layers) * len(screen.ranks) * len(seeds)
     )
-    if dry_run:
-        print(
-            json.dumps(
-                {
-                    "campaign": runner.config.name,
-                    "model": primary_experiment.model.model_id,
-                    "local_tasks": local_count,
-                    "parameterizations": PARAMETERIZATIONS,
-                    "learning_rates": rates,
-                    "layers": screen.layers,
-                    "ranks": screen.ranks,
-                    "seeds": seeds,
-                    "full_pipeline_tasks": 1 + len(PALU_VARIANTS) + len(PARAMETERIZATIONS),
-                    "palu_variants": [item[0] for item in PALU_VARIANTS],
-                    "expected_end_to_end_rows": (
-                        1 + sum(len(item[3]) for item in PALU_VARIANTS)
-                        + 2 * len(PARAMETERIZATIONS)
-                    ),
-                },
-                indent=2,
-                sort_keys=True,
-            )
-        )
-        return
 
     runner.root.mkdir(parents=True, exist_ok=True)
     runner._install_signal_handlers()

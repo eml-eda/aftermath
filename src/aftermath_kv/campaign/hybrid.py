@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import csv
-import json
 import shutil
 from collections import defaultdict
 from pathlib import Path
@@ -87,32 +86,11 @@ def _write_reports(root: Path, rows: list[dict[str, Any]]) -> None:
 def run_hybrid_comparison(
     runner: CampaignRunner,
     *,
-    dry_run: bool = False,
     resume_after_code_change: bool = False,
 ) -> None:
     """Run the bounded PALU factorization/allocation/objective comparison."""
     ratios = runner.config.validation.target_ratios
     seeds = runner.config.validation.final_seeds
-    if dry_run:
-        print(
-            json.dumps(
-                {
-                    "campaign": runner.config.name,
-                    "methods": [
-                        "baseline",
-                        "direct_qr",
-                        *(variant[0] for variant in PALU_VARIANTS),
-                    ],
-                    "seeds": seeds,
-                    "target_ratios": ratios,
-                    "pipeline_tasks": len(seeds) * (1 + len(PALU_VARIANTS)) + 1,
-                    "expected_result_rows": len(seeds) * (1 + len(PALU_VARIANTS)) * len(ratios) + 1,
-                },
-                indent=2,
-                sort_keys=True,
-            )
-        )
-        return
 
     runner.root.mkdir(parents=True, exist_ok=True)
     runner._install_signal_handlers()

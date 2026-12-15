@@ -216,15 +216,9 @@ def _validated_outputs(job: Job) -> list[Path]:
     return paths
 
 
-def run_short(profile: Path, root: Path, *, methods: tuple[str, ...] = DEFAULT_METHODS,
-              dry_run: bool = False) -> None:
+def run_short(profile: Path, root: Path, *, methods: tuple[str, ...] = DEFAULT_METHODS) -> None:
     root = root.expanduser().resolve()
     plan = make_plan(profile, root, methods)
-    if dry_run:
-        print(json.dumps({"profile": str(profile), "root": str(root), "jobs": [
-            {"key": job.key, "stage": job.stage, "depends_on": job.dependencies,
-             "config": job.config.to_dict()} for job in plan]}, indent=2))
-        return
     root.mkdir(parents=True, exist_ok=True)
     with (root / "runner.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -306,14 +300,13 @@ def main(argv: list[str] | None = None) -> None:
     short.add_argument("--methods", nargs="+", choices=METHODS,
                        default=list(DEFAULT_METHODS),
                        help="Methods to run")
-    short.add_argument("--dry-run", action="store_true")
     commands.add_parser("list", help="List pinned protocols and their scope")
     args = parser.parse_args(argv)
     if args.action == "list":
         from importlib.resources import files
         print(files("aftermath_kv.resources").joinpath("paper_manifest.json").read_text())
     else:
-        run_short(config_path(args.profile), args.output, methods=tuple(args.methods), dry_run=args.dry_run)
+        run_short(config_path(args.profile), args.output, methods=tuple(args.methods))
 
 
 if __name__ == "__main__":

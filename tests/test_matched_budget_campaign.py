@@ -1,70 +1,14 @@
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
 
 from aftermath_kv.campaign.config import CampaignConfig
 from aftermath_kv.campaign.engine import CampaignRunner
-from aftermath_kv.cli import main
 from aftermath_kv.config import ExperimentConfig
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PARTITIONS = {
-    "baseline_palu": ("palu", 4, 13),
-    "recalkv": ("recalkv", 3, 12),
-    "matryoshka_kv": ("matryoshka_kv", 3, 12),
-    "aftermath": ("aftermath", 3, 12),
-}
-
-
-MULTI_MODEL_PARTITIONS = (
-    (
-        "recalkv_budget_llama3_8b_all.toml",
-        "all",
-        ["palu", "aftermath", "matryoshka_kv", "recalkv"],
-        13,
-        49,
-    ),
-    (
-        "recalkv_budget_qwen3_14b_palu_pair.toml",
-        "palu_pair",
-        ["palu", "aftermath"],
-        7,
-        25,
-    ),
-    ("recalkv_budget_qwen3_14b_sota_pair.toml", "sota_pair", ["matryoshka_kv", "recalkv"], 6, 24),
-    (
-        "recalkv_budget_qwen3_32b_palu_pair.toml",
-        "palu_pair",
-        ["palu", "aftermath"],
-        7,
-        25,
-    ),
-    ("recalkv_budget_qwen3_32b_sota_pair.toml", "sota_pair", ["matryoshka_kv", "recalkv"], 6, 24),
-)
-
-
-@pytest.mark.parametrize("partition,expected", PARTITIONS.items())
-def test_matched_budget_partition_dry_run(capsys, partition, expected):
-    method, tasks, rows = expected
-    config = REPO_ROOT / f"configs/campaigns/recalkv_budget_qwen3_8b_{partition}.toml"
-    main(
-        [
-            "campaign",
-            "matched",
-            "--config",
-            str(config),
-            "--matched-partition",
-            partition,
-            "--dry-run",
-        ]
-    )
-    payload = json.loads(capsys.readouterr().out)
-    assert payload["methods"] == [method]
-    assert payload["pipeline_tasks"] == tasks
-    assert payload["expected_result_rows"] == rows
 
 
 def test_generated_config_contains_both_data_budgets(tmp_path):
@@ -95,25 +39,6 @@ def test_generated_config_contains_both_data_budgets(tmp_path):
     assert "seed_offset = 10000" in payload
 
 
-@pytest.mark.parametrize("filename,partition,methods,tasks,rows", MULTI_MODEL_PARTITIONS)
-def test_multi_model_matched_budget_dry_runs(capsys, filename, partition, methods, tasks, rows):
-    main(
-        [
-            "campaign",
-            "matched",
-            "--config",
-            str(REPO_ROOT / "configs/campaigns" / filename),
-            "--matched-partition",
-            partition,
-            "--dry-run",
-        ]
-    )
-    payload = json.loads(capsys.readouterr().out)
-    assert payload["methods"] == methods
-    assert payload["pipeline_tasks"] == tasks
-    assert payload["expected_result_rows"] == rows
-
-
 @pytest.mark.parametrize(
     "experiment_path,expected",
     (
@@ -142,8 +67,6 @@ def test_matryoshka_checkpointing_is_enabled_only_for_32b(tmp_path, experiment_p
         group_size=4,
     ).read_text()
     assert ("gradient_checkpointing = true" in payload) is expected
-
-
 
 
 def test_phi4_generated_configs_preserve_bfloat16_and_group_size(tmp_path):

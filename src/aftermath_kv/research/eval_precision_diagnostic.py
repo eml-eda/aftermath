@@ -49,9 +49,6 @@ def run(args: argparse.Namespace) -> None:
                      for name in ("torch", "transformers", "lm-eval", "datasets", "accelerate")},
         "cuda_runtime": torch.version.cuda,
     }
-    if args.dry_run:
-        print(json.dumps({"protocol": protocol, "tasks": args.tasks, "precisions": args.precisions}, indent=2))
-        return
     tasks = TaskManager()
     definitions = get_task_dict(args.tasks, task_manager=tasks)
     for name, definition in definitions.items():
@@ -156,7 +153,6 @@ def main() -> None:
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--cache-dir", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--force", action="store_true")
     run(parser.parse_args())
 

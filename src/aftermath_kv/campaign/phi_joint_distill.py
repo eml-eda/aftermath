@@ -84,8 +84,6 @@ def run(args: argparse.Namespace) -> None:
         },
     }
     print(json.dumps(manifest, indent=2), flush=True)
-    if args.dry_run:
-        return
     root.mkdir(parents=True, exist_ok=True)
     with (root / "runner.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -225,7 +223,6 @@ def main() -> None:
     parser.add_argument("--root", type=Path, default=Path("artifacts/campaigns/phi4-joint-distill-v1"))
     parser.add_argument("--prior", type=Path, default=Path("artifacts/campaigns/phi4-headgroups-v1"))
     parser.add_argument("--state", type=Path, default=Path("artifacts/campaigns/phi4-tuned-short-v1/state/seed_1"))
-    parser.add_argument("--dry-run", action="store_true")
 
     parser.add_argument("--retain-models", action="store_true")
     args = parser.parse_args()

@@ -33,7 +33,7 @@ def worker_context():
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["run", "dry-run", "worker"])
+    parser.add_argument("action", choices=["run", "worker"])
     parser.add_argument("--model", choices=list(MODELS), required=True)
     parser.add_argument("--root", type=Path)
     parser.add_argument("--ratios", help="Comma-separated retained-cache ratios")
@@ -59,8 +59,6 @@ def main() -> None:
                        "max_budget_trials": 12, "ratio_tolerance": 0.01,
                        "unreachable_budget": "explicit failure, never uniform fallback"}
         print(json.dumps(description, indent=2), flush=True)
-        if args.action == "dry-run":
-            return
         root.mkdir(parents=True, exist_ok=True)
         with (root / "runner.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

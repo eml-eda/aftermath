@@ -61,7 +61,7 @@ def campaign_context():
             setattr(base, key, value)
 
 
-def dry_plan(partition: str) -> dict:
+def partition_plan(partition: str) -> dict:
     return {"model": MODEL, "seed": 1, "partition": partition,
             "variants": [{"method": label, "ratio": ratio} for label, ratio in PLAN[partition]],
             "tasks": list(base.SHORT_TASKS), "evaluations": len(PLAN[partition]) * len(base.SHORT_TASKS),
@@ -97,7 +97,7 @@ def run(root: Path, partition: str, method: str | None = None) -> None:
                          "active_job": job.key if job else None,
                          "method_filter": method,
                          "task_summary": state.summary(), "updated_at": time.time(),
-                         "plan": dry_plan(partition)})
+                         "plan": partition_plan(partition)})
 
     def job(label, ratio, stage, task=None):
         specification = base.Job(MODEL, label, ratio, stage, task)
@@ -187,7 +187,7 @@ def report(roots: list[Path]) -> None:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["run", "worker", "status", "report", "dry-run"])
+    parser.add_argument("action", choices=["run", "worker", "status", "report"])
     parser.add_argument("--root", type=Path, default=Path("artifacts/campaigns/llama2-7b-short-v1"))
     parser.add_argument("--partition", choices=list(PLAN))
     parser.add_argument("--model", choices=[MODEL])
@@ -208,9 +208,7 @@ def main():
         else:
             if not args.partition:
                 parser.error("partition required")
-            if args.action == "dry-run":
-                print(json.dumps(dry_plan(args.partition), indent=2))
-            elif args.action == "status":
+            if args.action == "status":
                 path = root / "partitions" / args.partition / "status.json"
                 print(path.read_text() if path.exists() else '{"status":"not_started"}')
             else:

@@ -35,7 +35,7 @@ def setup(tmp_path):
     (state / "fisher.json").write_text(json.dumps({"model": MODEL, "revision": REVISION,
                                                    "seed": 1, "nsamples": 256, "seqlen": 1024}))
     return argparse.Namespace(root=tmp_path / "run", prior=prior, state=state,
-                              dry_run=False, retain_models=False)
+                              retain_models=False)
 
 
 @pytest.mark.parametrize("improves", [False, True])

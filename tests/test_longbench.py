@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from argparse import Namespace
 from pathlib import Path
 
@@ -9,8 +8,7 @@ import torch
 
 from aftermath_kv.campaign.config import CampaignConfig
 from aftermath_kv.campaign.engine import CampaignRunner
-from aftermath_kv.campaign.longbench import LONGBENCH_TASKS, _retain_models
-from aftermath_kv.cli import main
+from aftermath_kv.campaign.longbench import LONGBENCH_TASKS, _retain_models, _settings
 from aftermath_kv.config import ExperimentConfig
 from aftermath_kv.evaluation.evaluate import _result_payload_for_task
 from aftermath_kv.evaluation.longbench import apply_model_chat_template, middle_truncate_prompt
@@ -63,25 +61,6 @@ def test_longbench_inventory_has_all_official_tasks():
     assert all(task.startswith("longbench_") for task in LONGBENCH_TASKS)
 
 
-def test_longbench_campaign_dry_run(capsys):
-    main(
-        [
-            "campaign",
-            "longbench",
-            "--config",
-            str(REPO_ROOT / "configs/campaigns/longbench_qwen3_32b_ratio_0_7.toml"),
-            "--dry-run",
-        ]
-    )
-    payload = json.loads(capsys.readouterr().out)
-    assert payload["model"] == "Qwen/Qwen3-32B"
-    assert payload["target_ratio"] == 0.7
-    assert payload["max_length"] == 32768
-    assert payload["build_tasks"] == 4
-    assert payload["evaluation_tasks"] == 105
-    assert payload["tasks"] == list(LONGBENCH_TASKS)
-
-
 def test_longbench_group_serialization_retains_leaf_tasks():
     results = {
         "lm_eval": {
@@ -117,27 +96,8 @@ def test_external_model_retention_copies_completed_models(tmp_path):
     assert model.is_dir()
 
 
-def test_method_specific_longbench_campaign_dry_run(capsys):
-    main(
-        [
-            "campaign",
-            "longbench",
-            "--config",
-            str(
-                REPO_ROOT
-                / "configs/campaigns/longbench_qwen3_8b_ratio_0_7_matryoshka_kv_keep_model.toml"
-            ),
-            "--dry-run",
-        ]
-    )
-    payload = json.loads(capsys.readouterr().out)
-    assert payload["methods"] == ["matryoshka_kv"]
-    assert payload["build_tasks"] == 1
-    assert payload["evaluation_tasks"] == 21
-
-
 @pytest.mark.parametrize("ratio", (0.6, 0.7, 0.8))
-def test_qwen3_32b_matched_8k_longbench_campaign(capsys, ratio):
+def test_qwen3_32b_matched_8k_longbench_campaign(ratio):
     ratio_id = str(ratio).replace(".", "_")
     path = REPO_ROOT / f"configs/campaigns/longbench_qwen3_32b_ratio_{ratio_id}_matched_8k.toml"
     campaign = CampaignConfig.from_toml(path)
@@ -153,22 +113,19 @@ def test_qwen3_32b_matched_8k_longbench_campaign(capsys, ratio):
                 "wikitext2", 64, 8192, 10002
             )
 
-    main(["campaign", "longbench", "--config", str(path), "--dry-run"])
-    payload = json.loads(capsys.readouterr().out)
-    assert payload["target_ratio"] == ratio
-    assert payload["methods"] == ["palu", "aftermath", "recalkv"]
-    assert payload["build_tasks"] == 3
-    assert payload["evaluation_tasks"] == 63
+    _, _, methods, include_baseline, _, _ = _settings(CampaignRunner(campaign, REPO_ROOT))
+    assert methods == ("palu", "aftermath", "recalkv")
+    assert not include_baseline
 
 
 @pytest.mark.parametrize(
-    ("gpu", "methods", "build_tasks"),
+    ("gpu", "methods"),
     (
-        (0, ["baseline", "palu"], 1),
-        (1, ["recalkv", "aftermath"], 2),
+        (0, ["baseline", "palu"]),
+        (1, ["recalkv", "aftermath"]),
     ),
 )
-def test_phi4_14b_longbench_campaign_dry_run(capsys, gpu, methods, build_tasks):
+def test_phi4_14b_longbench_campaign_settings(gpu, methods):
     path = REPO_ROOT / f"configs/campaigns/longbench_phi4_14b_ratio_0_7_fixed_rope_gpu{gpu}.toml"
     campaign = CampaignConfig.from_toml(path)
     experiment = ExperimentConfig.from_toml(campaign.model("primary").config_path)
@@ -180,12 +137,9 @@ def test_phi4_14b_longbench_campaign_dry_run(capsys, gpu, methods, build_tasks):
     assert experiment.update is not None
     assert experiment.update.sequence_length == 2048
 
-    main(["campaign", "longbench", "--config", str(path), "--dry-run"])
-    payload = json.loads(capsys.readouterr().out)
-    assert payload["methods"] == methods
-    assert payload["calibration_seed"] == 2
-    assert payload["target_ratio"] == 0.7
-    assert payload["max_length"] == 14336
-    assert payload["head_group_size"] == 5
-    assert payload["build_tasks"] == build_tasks
-    assert payload["evaluation_tasks"] == 42
+    seed, length, selected, include_baseline, group_size, _ = _settings(CampaignRunner(campaign, REPO_ROOT))
+    actual_methods = (["baseline"] if include_baseline and "baseline" not in selected else []) + list(selected)
+    assert actual_methods == methods
+    assert seed == 2
+    assert length == 14336
+    assert group_size == 5

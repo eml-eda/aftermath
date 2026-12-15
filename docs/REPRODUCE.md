@@ -52,7 +52,6 @@ aftermath-evaluate --model_path PATH_TO_CHECKPOINT --model_type palu \
 ## Short benchmarks
 
 ```bash
-scripts/paper/short.sh 0 qwen3_8b --dry-run
 scripts/paper/short.sh 0 qwen3_8b
 scripts/paper/short.sh 1 llama3_8b
 # Other main profiles: qwen3_14b, qwen3_32b, phi4_14b
@@ -62,8 +61,7 @@ python -m aftermath_kv.reporting.paper short \
 
 Defaults run baseline, PALU, ReCalKV, AfterMath, and Eigen at retained ratios
 0.9/0.8/0.7/0.6/0.5. Restrict methods with `--methods`. Resume with the same
-command; keep `experiments/` and `jobs/`. A dry run downloads nothing, writes
-nothing, and does not inspect a GPU. Source/recipe changes require a new root.
+command; keep `experiments/` and `jobs/`. Source/recipe changes require a new root.
 
 Main profiles use seed 1. Phi additionally runs seeds 2/3 for PALU, ReCalKV,
 and AfterMath at 0.6–0.9 on HellaSwag/MMLU/WikiText-2/C4; its PIQA and 0.5 cells
@@ -107,8 +105,7 @@ failures and continue independent methods; incomplete task sets have no macro.
 ## RULER
 
 ```bash
-scripts/paper/campaign.sh 0 ruler paper/ruler/qwen3_32b.toml --dry-run
-# Remove --dry-run to execute.
+scripts/paper/campaign.sh 0 ruler paper/ruler/qwen3_32b.toml
 ```
 
 This final profile uses Qwen3-32B, ratio 0.7, calibration seed 2, 100 paired
@@ -196,7 +193,7 @@ Trained timing uses 30–70% retained ratios and 512/4K/16K prefixes, all 32 lay
 3 rounds, 25 warmups, and 100 calls. The four synthetic geometries are Llama2-7B,
 Llama2-13B, Llama3-8B, and Llama3-70B at a 16K prefix; their K/V rank split is
 transferred from trained Llama2 allocations. `--paper-shapes` requires those
-timing reports for an actual run; a dry-run grid alone is not measured evidence.
+timing reports from a completed run.
 The pinned upstream Triton kernel is checked for tail safety and numerical
 correctness. These are attention-module/operator timings, not full-model
 tokens/second or long-context model-quality claims. Use an uncontended GPU.

@@ -33,7 +33,6 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--seed", type=int, help="Override the base config seed (paper short profiles use 1)")
     parser.add_argument("--include-ppl", action="store_true")
     parser.add_argument("--download-model", action="store_true")
-    parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     config = ExperimentConfig.from_toml(args.config)
     if args.seed is not None:
@@ -46,10 +45,6 @@ def main(argv: list[str] | None = None) -> None:
     identities = [(role, token_identity(spec.dataset, spec.num_samples, seed,
                   spec.sequence_length, config.model.model_id, config.model.revision))
                   for role, spec, seed in plan]
-    if args.dry_run:
-        print(json.dumps({"output": str(args.output), "splits": identities,
-                          "ppl": args.include_ppl, "download_weights": args.download_model}, indent=2))
-        return
     if (args.output / "data_manifest.json").exists():
         raise FileExistsError("A data manifest already exists; reuse it or choose a new output directory")
     args.output.mkdir(parents=True, exist_ok=True)

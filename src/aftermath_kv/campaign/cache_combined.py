@@ -40,7 +40,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--worker-id", required=True)
 
-    parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     settings = tomllib.loads(DEFAULT_CONFIG.read_text())["study"]
     root = REPO / "artifacts/campaigns/qwen3-8b-cache-combined-v1"
@@ -48,9 +47,6 @@ def main() -> None:
     paths = {method: old / method / "experiments" / method / adapter / "models/target_kv_ratio_0.7"
              for method, adapter in (("aftermath", "palu"), ("recalkv", "recalkv"))}
     matrix = jobs(settings)
-    if args.dry_run:
-        print(json.dumps({"jobs": matrix, "checkpoints": {k: str(v) for k, v in paths.items()}}, indent=2))
-        return
     root.mkdir(parents=True, exist_ok=True)
     fingerprint = source_fingerprint(settings)
     fingerprint["sources"][source_key(Path(__file__))] = hashlib.sha256(

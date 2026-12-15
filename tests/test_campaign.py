@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
@@ -17,20 +16,6 @@ from aftermath_kv.campaign.tasks import command_task
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CAMPAIGN_CONFIG = REPO_ROOT / "configs/campaigns/learned_qr_simplification_b200.toml"
-
-
-def test_checked_in_campaign_is_valid_and_dry_run_is_read_only(capsys):
-    config = CampaignConfig.from_toml(CAMPAIGN_CONFIG)
-    runner = CampaignRunner(config, REPO_ROOT)
-    existed = config.root.exists()
-
-    runner.run(dry_run=True)
-
-    description = json.loads(capsys.readouterr().out)
-    assert description["branch"] == "any (installed source is hash-pinned)"
-    assert "qwen3_32b_optional" in description["later_stages"]
-    assert description["screening_tasks"] > 0
-    assert config.root.exists() is existed
 
 
 def test_campaign_state_recovers_running_tasks(tmp_path):

@@ -59,8 +59,7 @@ def fit(context) -> None:
             "--seed", context.config.seed, "--error_budget", budget,
             "--eigen_profile_report", context.paths.state / f"error_budget_{budget}.json",
         )
-        if not context.dry_run:
-            write_model_metadata(context, model_dir)
+        write_model_metadata(context, model_dir)
 
 
 def build(context) -> None:
@@ -82,8 +81,7 @@ def build(context) -> None:
                 "--max_trials", int(context.options.get("max_budget_trials", 12)),
                 "--ratio_tolerance", float(context.options.get("ratio_tolerance", 0.01)),
             )
-            if not context.dry_run:
-                write_model_metadata(context, model_dir)
+            write_model_metadata(context, model_dir)
         return
     if strategy == "budget":
         return
@@ -99,8 +97,7 @@ def build(context) -> None:
             "--output_dir", context.paths.logs, "--rank_k", rank, "--rank_v", rank,
             "--seed", context.config.seed,
         )
-        if not context.dry_run:
-            write_model_metadata(context, model_dir)
+        write_model_metadata(context, model_dir)
 
 
 def evaluate(context) -> None:
@@ -119,4 +116,3 @@ register_method(
         handlers={"fit": fit, "build": build, "evaluate": evaluate},
     )
 )
-

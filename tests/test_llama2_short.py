@@ -11,7 +11,7 @@ def test_plan_covers_requested_combinations_once():
                 for ratio in (0.5, 0.6, 0.7, 0.9)} | {("baseline", None)}
     assert len(variants) == len(set(variants)) == 17
     assert set(variants) == expected
-    assert sum(campaign.dry_plan(p)["evaluations"] for p in campaign.PLAN) == 85
+    assert sum(campaign.partition_plan(p)["evaluations"] for p in campaign.PLAN) == 85
 
 
 def test_context_restores_original_campaign_and_rewrites_worker(tmp_path):
@@ -55,7 +55,6 @@ def test_failed_build_does_not_stop_other_variants(tmp_path, monkeypatch):
         campaign.run(tmp_path, "huawei")
     assert any(job.ratio == 0.5 and job.stage == "evaluate" for job in seen)
     assert not any(job.ratio == 0.6 and job.stage == "evaluate" for job in seen)
-
 
 
 def test_worker_resolves_scripts_from_repository(tmp_path, monkeypatch):
